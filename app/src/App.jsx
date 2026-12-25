@@ -7,9 +7,9 @@ import AppShellWrapper from "./components/AppShellWrapper";
 const SearchModal = lazy(() => import("./components/SearchModal"));
 import useTheme from "./hooks/useTheme";
 import SaveWarning from "./components/SaveWarning";
-import {
-  GENERATED_STORAGE_KEY, addGeneratedCompany, loadGeneratedCompanies,
-} from "./utils/generatedCompanies";
+import GenerationNotice from "./components/GenerationNotice";
+import { useStore } from "./hooks/progressStore";
+import { generatedStore } from "./utils/generatedCompanies";
 
 export default function App() {
   const navigate = useNavigate();
@@ -17,17 +17,7 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   // Mounts the lazy SearchModal chunk on first open; stays mounted after.
   const [searchMounted, setSearchMounted] = useState(false);
-  // Lives here (not HomeScreen) so generated companies survive navigation;
-  // persisted so they survive a reload and deep links work.
-  const [generatedCompanies, setGeneratedCompanies] = useState(loadGeneratedCompanies);
-
-  useEffect(() => {
-    const onStorage = (e) => {
-      if (e.key === GENERATED_STORAGE_KEY) setGeneratedCompanies(loadGeneratedCompanies());
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  const generatedCompanies = useStore(generatedStore).companies;
 
   // Cmd+K global shortcut
   useEffect(() => {
@@ -57,13 +47,10 @@ export default function App() {
     [navigate],
   );
 
-  const handleGeneratedCompany = useCallback((company) => {
-    setGeneratedCompanies(addGeneratedCompany(company));
-  }, []);
-
   return (
     <>
       <SaveWarning />
+      <GenerationNotice />
       {searchMounted && (
         <Suspense fallback={null}>
           <SearchModal
@@ -87,7 +74,6 @@ export default function App() {
                 setSearchOpen(true);
               }}
               generatedCompanies={generatedCompanies}
-              onGeneratedCompany={handleGeneratedCompany}
             />
           }
         />

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { COMPANIES } from "../data/companies";
 import { CASE_SKILLS, QUESTION_TYPES } from "../data/questionTypes";
 import { useScoringState } from "../contexts/ScoringContext";
-import { answerLog, average, mastery, skillsByType } from "../utils/scoreMath";
+import { answerLog, average, mastery, skillsByType, weakSkills } from "../utils/scoreMath";
 import MasteryCard from "./MasteryCard";
 import ProgressBackup from "./ProgressBackup";
 import StatCard from "./StatCard";
@@ -12,16 +12,12 @@ import AnswerHistory from "./progress/AnswerHistory";
 import RecurringGaps from "./progress/RecurringGaps";
 import SkillTable from "./progress/SkillTable";
 
-const FOCUS_BELOW = 3;
-
-// Weakest case skills first, each with a case that asks for it (untried if possible).
+// Each weak skill with a case that asks for it (untried if possible).
 function focusItems(skills, attempted) {
-  return CASE_SKILLS.filter((type) => skills[type] && skills[type].recent < FOCUS_BELOW)
-    .map((type) => {
-      const cases = COMPANIES.filter((c) => c.questions.some((q) => q.type === type));
-      return { type, recent: skills[type].recent, company: cases.find((c) => !attempted.has(c.id)) ?? cases[0] };
-    })
-    .sort((a, b) => a.recent - b.recent);
+  return weakSkills(skills).map(({ type, avg }) => {
+    const cases = COMPANIES.filter((c) => c.questions.some((q) => q.type === type));
+    return { type, recent: avg, company: cases.find((c) => !attempted.has(c.id)) ?? cases[0] };
+  });
 }
 
 export default function ProgressDashboard() {

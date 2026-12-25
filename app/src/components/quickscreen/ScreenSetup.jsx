@@ -8,7 +8,12 @@ const CALLS = [
   ["no-go", "No normal price fixes the problem."],
 ];
 
-export default function ScreenSetup({ total, showGate, onStart }) {
+const PRIMARY = "min-h-12 px-6 rounded-lg font-semibold bg-primary text-on-primary hover:opacity-90 transition-opacity";
+const SECONDARY =
+  "min-h-12 px-6 rounded-lg font-semibold border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors";
+
+/** `saved`: a round left unfinished ({ queue, results }), or null. */
+export default function ScreenSetup({ total, showGate, onStart, saved, onContinue }) {
   const navigate = useNavigate();
   return (
     <div className="max-w-2xl">
@@ -33,16 +38,19 @@ export default function ScreenSetup({ total, showGate, onStart }) {
           </div>
         ))}
       </dl>
+      {saved && (
+        <p className="text-sm text-on-surface mb-3">
+          Your last round stopped after {saved.results.length} of {saved.queue.length} companies. Starting a new one drops it; the calls you made stay in your record.
+        </p>
+      )}
       <div className="flex flex-wrap gap-3">
-        <button
-          onClick={() => onStart(5)}
-          className="min-h-12 px-6 rounded-lg font-semibold bg-primary text-on-primary hover:opacity-90 transition-opacity"
-        >
+        {saved && <button onClick={onContinue} className={PRIMARY}>Continue your round</button>}
+        <button onClick={() => onStart(5)} className={saved ? SECONDARY : PRIMARY}>
           Screen 5 companies
         </button>
         <button
           onClick={() => onStart(total)}
-          className="min-h-12 px-6 rounded-lg font-semibold border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors"
+          className={SECONDARY}
         >
           Screen all {total}
         </button>

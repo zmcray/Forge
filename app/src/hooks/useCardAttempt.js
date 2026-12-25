@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { getDraft, readStoredCard, saveCard } from "../utils/draftStore";
-import {
-  cancelGrade, ensureGrade, gradeKeyFor, recordOnce, startGrade, useGrade,
-} from "../utils/gradeRunner";
+import { getDraft, saveCard } from "../utils/draftStore";
+import { cancelGrade, ensureGrade, gradeKeyFor, startGrade, useGrade } from "../utils/gradeRunner";
+import { gradedCard, recordAttempt } from "../utils/recordAttempt";
 
 const EMPTY = {
   phase: "commit", // commit, hint, reveal, scored
@@ -48,21 +47,23 @@ export default function useCardAttempt({ draftKey, questionId, payload, onGraded
     persist(next);
   };
 
-  const gradeCallback = (committed) => (result) => {
-    const record = () => {
-      // Another tab may have scored this run while the grade was in flight.
-      const stored = runId ? readStoredCard(draftKey, runId, questionId) : null;
-      if (stored && (stored.phase === "scored" || (stored.retry && !committed.retry))) {
-        setState({ ...EMPTY, ...stored });
-        return;
-      }
-      onGraded(result, committed);
-      const next = { ...committed, phase: "scored", selfScore: result.score, result };
-      persist(next);
+  // Record a score once, however many tabs show this card, then show what stands.
+  const settleCard = (committed, next, record) => {
+    if (!runId) {
+      record();
       setState(next);
-    };
-    return runId ? recordOnce(gradeKey, record) : record();
+      return undefined;
+    }
+    return recordAttempt({
+      draftKey, runId, questionId, committed, next, record,
+      onSettled: (card) => setState({ ...EMPTY, ...card }),
+    });
   };
+  const gradeCallback = (committed) => (result) =>
+    settleCard(committed, gradedCard(committed, result), () => onGraded(result, committed));
+
+  /** Finish the attempt with a score known here (numeric or self-given). */
+  const settle = (patch, record) => settleCard(state, { ...state, ...patch }, record);
 
   const commit = () => {
     const committed = {
@@ -112,6 +113,7 @@ export default function useCardAttempt({ draftKey, questionId, payload, onGraded
     llmError: errored && (job.error ?? true),
     retried: state.retry,
     update,
+    settle,
     commit,
     restart,
   };

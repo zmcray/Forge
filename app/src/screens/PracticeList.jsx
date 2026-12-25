@@ -36,9 +36,9 @@ function CaseGroup({ title, note, children }) {
 }
 
 /** Every case in one place: the nine companies, their scenarios, and generated ones. */
-export default function PracticeList({ startPractice, generatedCompanies, onGeneratedCompany }) {
+export default function PracticeList({ startPractice, generatedCompanies }) {
   const { sessions } = useScoringState();
-  const generation = useCompanyGeneration({ onGeneratedCompany });
+  const generation = useCompanyGeneration();
   const progress = useMemo(() => caseProgress(sessions), [sessions]);
   const isGenerating = generation.status === "loading";
 

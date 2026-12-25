@@ -34,7 +34,7 @@ export default function QuestionFocus({ session }) {
         onShowAll={isRetryRound ? session.showAllQuestions : null}
       />
       <QuestionCard
-        key={`${session.draftKey}/${current.key}`}
+        key={`${session.draftKey}/${session.runId}/${current.key}`}
         question={current.question}
         index={current.number - 1}
         onScore={session.handleScore}

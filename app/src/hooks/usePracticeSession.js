@@ -5,10 +5,13 @@ import { shuffleArray } from "../utils/format";
 import { mergeScenario } from "../utils/scenarios";
 import { questionKey, withQuestionIds } from "../utils/questionIds";
 import {
-  addResult, clearDraft, countPendingInput, draftStore, getDraft, isSpentDraft, openDraft, patchDraft,
+  addResult, clearDraft, countPendingInput, draftStore, getDraft, openDraft, patchDraft, runStatus,
   saveCard, selectResults,
 } from "../utils/draftStore";
 import { cancelGrade, gradeKeyFor, gradeStatus, subscribe as subscribeGrades } from "../utils/gradeRunner";
+import { buildCompanyContext } from "../utils/buildCompanyContext";
+import { caseGradeMeta, casePayload } from "../utils/caseGrade";
+import { resumeGrade } from "../utils/recordAttempt";
 import { buildEntries, isMiss } from "../components/practice/debriefEntries";
 import { useScoringDispatch } from "../contexts/ScoringContext";
 import useTimer from "./useTimer";
@@ -18,6 +21,12 @@ const LEAVE_PROMPT =
   "Leave this case? Your unsubmitted answers are saved on this device and will be here when you return.";
 const discardPrompt = (n) =>
   `Finish this case? ${n === 1 ? "1 answer is" : `${n} answers are`} not submitted and scored, and will not count.`;
+const closePrompt = (n) =>
+  `Close this case? ${n === 1 ? "1 answer has" : `${n} answers have`} no score yet and will not count. Go back and score ${n === 1 ? "it" : "them"} to keep ${n === 1 ? "it" : "them"}.`;
+const START_OVER_PROMPT =
+  "Start this case over? Scores you already have are kept. Anything you have not submitted and scored is discarded.";
+
+const isEarlierDay = (time) => new Date(time).toDateString() !== new Date().toDateString();
 
 // Keep the saved order if it still matches the question set, else shuffle anew.
 function orderQuestions(questions, saved) {
@@ -96,24 +105,56 @@ export default function usePracticeSession() {
     if (!meta?.retry) addResult(draftKey, { type, ...entry }, runId);
   }, [draftKey, runId, addScore]);
 
-  const startPractice = useCallback((company, scenarioId) => {
-    const scenario = scenarioId && SCENARIOS.find(s => s.id === scenarioId);
-    const practiceCompany = withQuestionIds(scenario ? mergeScenario(company, scenario) : company);
+  // A reload loses requests in flight but not the committed answers. Ask again
+  // for every one, not just the question on screen, whose card does it itself.
+  useEffect(() => {
+    if (!selectedCompany || !runId) return;
+    const companyContext = buildCompanyContext(selectedCompany);
+    for (const { key, status, question } of entries) {
+      if (status !== "grading") continue;
+      const card = getDraft(draftKey)?.cards[key];
+      if (card?.phase !== "reveal") continue;
+      resumeGrade({
+        draftKey, runId, questionId: key, card,
+        payload: casePayload({ question, company: selectedCompany, companyContext, userAnswer: card.committedText }),
+        onGraded: (grade, committed) => handleScore(question.type, grade.score, caseGradeMeta(question, grade, committed)),
+      });
+    }
+  }, [entries, selectedCompany, draftKey, runId, handleScore]);
+
+  // Opening a case never discards a run: runStatus says whether it goes on, shows
+  // its debrief, or was closed, in which case a new one starts.
+  const openRun = useCallback((practiceCompany) => {
     const key = practiceCompany._scenarioId || practiceCompany.id;
-    if (isSpentDraft(key, practiceCompany.questions.map((q) => q.id))) clearDraft(key);
+    if (runStatus(getDraft(key)) === "closed") clearDraft(key);
     const saved = openDraft(key);
     const questions = orderQuestions(practiceCompany.questions, saved.order);
     patchDraft(key, { order: questions.map((q) => q.id) });
     setSelectedCompany(practiceCompany);
     setShuffledQuestions(questions);
     setRetryKeys(null);
-    setStage("answering");
     timer.start(saved.elapsed);
+    const finished = runStatus(getDraft(key)) === "finished";
+    patchDraft(key, { finished, closed: false });
+    if (finished) timer.stop();
+    setStage(finished ? "debrief" : "answering");
     // Warmup ping to reduce cold-start latency on first evaluation
     fetch("/api/evaluate", { method: "OPTIONS" }).catch(() => {});
     setStatementView("income");
     // URL is owned by the caller (PracticeRoute syncs it), not the session.
   }, [timer]);
+
+  const startPractice = useCallback((company, scenarioId) => {
+    const scenario = scenarioId && SCENARIOS.find(s => s.id === scenarioId);
+    openRun(withQuestionIds(scenario ? mergeScenario(company, scenario) : company));
+  }, [openRun]);
+
+  /** Drop a run resumed from an earlier day and begin a new one. */
+  const startOver = () => {
+    if (!window.confirm(START_OVER_PROMPT)) return;
+    clearDraft(draftKey);
+    openRun(selectedCompany);
+  };
 
   // Leaving unmounts the route, and the session with it. Do not clear the
   // selected company here: the router navigates in a transition, so the route
@@ -132,6 +173,7 @@ export default function usePracticeSession() {
     if (pending > 0 && !window.confirm(discardPrompt(pending))) return;
     timer.stop();
     if (entries.some((e) => ["scored", "grading", "unscored"].includes(e.status))) {
+      patchDraft(draftKey, { finished: true });
       setStage("debrief");
       return;
     }
@@ -141,14 +183,18 @@ export default function usePracticeSession() {
 
   /** End the run from the debrief. "left" blanks the screen until the route changes. */
   const leaveDebrief = (path = "/") => {
-    if (draftKey) clearDraft(draftKey);
+    const unscored = entries.filter((e) => e.status === "unscored").length;
+    if (unscored > 0 && !window.confirm(closePrompt(unscored))) return;
+    // An answer still with the grader keeps its draft, so a reload can ask again.
+    if (entries.some((e) => e.status === "grading")) patchDraft(draftKey, { closed: true });
+    else clearDraft(draftKey);
     setStage("left");
     exit(path);
   };
 
   const resume = (key, onlyKeys) => {
     setRetryKeys(onlyKeys);
-    goTo(key);
+    patchDraft(draftKey, { current: key, finished: false, closed: false });
     setStage("answering");
     timer.start(timer.elapsed);
   };
@@ -183,6 +229,9 @@ export default function usePracticeSession() {
   return {
     selectedCompany,
     draftKey,
+    runId,
+    isOlderRun: Boolean(draft) && isEarlierDay(draft.startedAt),
+    startOver,
     statementView,
     setStatementView,
     stage,

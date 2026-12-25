@@ -41,9 +41,10 @@ describe("App routing", () => {
     ).toBeInTheDocument();
   });
 
-  it("bounces an unknown company id back to home", async () => {
+  it("says so when no case has the address", async () => {
     renderWithProviders(<App />, { route: "/practice/not-a-company" });
-    expect(await screen.findByText("PE Financial Analyst")).toBeInTheDocument();
+    expect(await screen.findByText("There is no case at this address.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See all cases" })).toHaveAttribute("href", "/practice");
   });
 
   it("renders the progress dashboard at /progress", async () => {

@@ -14,17 +14,31 @@ import { hasSaveFailed, loadJSON, saveJSON } from "../utils/storage";
  * unmounts, so tests that reset localStorage between renders get a fresh read.
  *
  * Every write re-reads storage first, and `storage` events refresh subscribers,
- * so a second tab cannot overwrite this one's records with a stale copy. `key`
- * narrows the event filter; without it any forge-* change triggers a reload.
+ * so a second tab cannot overwrite this one's records with a stale copy. With no
+ * subscriber nobody hears those events, so reads compare the stored text under
+ * `key` with the text the snapshot came from, and reload when it differs.
  */
 export function createStore({ load, save, key }) {
   let state;
   let loaded = false;
+  let raw = null; // the stored text behind `state`
   const listeners = new Set();
 
+  const readRaw = () => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null; // storage is blocked: load() reports it, and memory is all there is
+    }
+  };
+
+  // After a failed write storage is behind memory, so memory wins.
+  const isStale = () => listeners.size === 0 && !hasSaveFailed() && readRaw() !== raw;
+
   const getSnapshot = () => {
-    if (!loaded) {
+    if (!loaded || isStale()) {
       state = load();
+      raw = readRaw();
       loaded = true;
     }
     return state;
@@ -33,9 +47,7 @@ export function createStore({ load, save, key }) {
   const notify = () => listeners.forEach((listener) => listener());
 
   const onStorage = (event) => {
-    const relevant =
-      event.key === null || (key ? event.key === key : event.key.startsWith("forge-"));
-    if (!relevant) return;
+    if (event.key !== null && event.key !== key) return;
     loaded = false;
     notify();
   };
@@ -48,6 +60,7 @@ export function createStore({ load, save, key }) {
       // No save, but keep what the re-read found: callers read it straight back.
       if (loaded && JSON.stringify(prev) !== JSON.stringify(state)) {
         state = prev;
+        raw = readRaw();
         notify();
       }
       return;
@@ -55,11 +68,15 @@ export function createStore({ load, save, key }) {
     state = next;
     loaded = true;
     save(next);
+    raw = readRaw();
     notify();
   };
 
   const subscribe = (listener) => {
-    if (listeners.size === 0) window.addEventListener("storage", onStorage);
+    if (listeners.size === 0) {
+      if (loaded && isStale()) loaded = false;
+      window.addEventListener("storage", onStorage);
+    }
     listeners.add(listener);
     return () => {
       listeners.delete(listener);

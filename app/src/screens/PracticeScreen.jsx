@@ -7,6 +7,7 @@ import CaseDebrief from "../components/practice/CaseDebrief";
 import CaseHeader from "../components/practice/CaseHeader";
 import PracticeToolbar from "../components/practice/PracticeToolbar";
 import QuestionFocus from "../components/practice/QuestionFocus";
+import ResumedRun from "../components/practice/ResumedRun";
 import StatementPanel from "../components/practice/StatementPanel";
 import StatementSheet from "../components/practice/StatementSheet";
 import useLearnProgress from "../hooks/useLearnProgress";
@@ -57,6 +58,7 @@ export default function PracticeScreen({ session, debriefActions }) {
         )}
         {/* AI-generated companies can ship with flagged inconsistencies; surface them */}
         {co._generated && <GeneratedWarningsBanner key={co.id} warnings={co._warnings} />}
+        {answering && session.isOlderRun && <ResumedRun session={session} />}
       </div>
 
       <div className="mb-3 lg:col-start-1 lg:row-start-1">

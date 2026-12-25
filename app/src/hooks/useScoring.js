@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { isRecord } from "../utils/normalizeRecordMap";
-import { average, numericAccuracy, attemptedCompanyIds } from "../utils/scoreMath";
+import { answerLog, attemptedCompanyIds, isCaseEntry, numericAccuracy, skillsByType, weakSkills } from "../utils/scoreMath";
 import { hasSaveFailed, loadJSON, saveJSON } from "../utils/storage";
 import { liveStreak, updateStreak } from "../utils/streak";
 
@@ -223,31 +223,18 @@ export default function useScoring() {
     [data.sessions],
   );
 
+  // Case answers only, oldest first: Learn and Consult grades are other skills.
+  const log = useMemo(() => answerLog(data.sessions), [data.sessions]);
   const scoresByType = useMemo(() => {
     const byType = {};
-    for (const q of allScores) {
-      if (!byType[q.type]) byType[q.type] = [];
-      byType[q.type].push(q.score);
-    }
+    for (const q of log.filter(isCaseEntry)) (byType[q.type] ??= []).push(q.score);
     return byType;
-  }, [allScores]);
+  }, [log]);
 
   const weakSpots = useMemo(() => {
-    // Intentional minimum sample size: weak spots are noise until at least
-    // 10 total scored questions exist, regardless of per-type counts.
-    if (allScores.length < 10) return null;
-
-    const weaknesses = Object.entries(scoresByType)
-      .map(([type, scores]) => ({
-        type,
-        avg: average(scores),
-        count: scores.length,
-      }))
-      .filter(w => w.avg < 3.5 && w.count >= 2)
-      .sort((a, b) => a.avg - b.avg);
-
-    return weaknesses.length > 0 ? weaknesses : null;
-  }, [allScores, scoresByType]);
+    const weak = weakSkills(skillsByType(log));
+    return weak.length > 0 ? weak : null;
+  }, [log]);
 
   const quantitativeAccuracy = useMemo(() => numericAccuracy(allScores), [allScores]);
 

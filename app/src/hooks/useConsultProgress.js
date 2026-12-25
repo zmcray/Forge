@@ -58,10 +58,14 @@ export function saveConsultGrade(companyId, runId, result) {
   store.patchRecord(companyId, { result });
 }
 
-/** Reads storage directly, so a grade saved by another tab counts. */
+// Reads storage directly, so a score saved by another tab counts.
+const readStored = (companyId) =>
+  loadJSON(STORAGE_KEY, { validate: isRecord, fallback: {} }).companies?.[companyId];
+
+export const isConsultRanked = (companyId) => Number.isFinite(readStored(companyId)?.rankScore);
+
 export function isConsultGraded(companyId, runId) {
-  const saved = loadJSON(STORAGE_KEY, { validate: isRecord, fallback: {} });
-  const record = saved.companies?.[companyId];
+  const record = readStored(companyId);
   return record?.runId === runId && isRecord(record.result);
 }
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  average, averageScore, numericAccuracy, attemptedCompanyIds, caseProgress, answerLog, skillStanding, skillsByType, mastery,
+  average, averageScore, numericAccuracy, attemptedCompanyIds, caseProgress, answerLog, skillStanding, skillsByType, mastery, weakSkills,
 } from "./scoreMath";
 
 describe("average", () => {
@@ -111,6 +111,20 @@ describe("skillStanding", () => {
     expect(skillStanding([2, 2, 4, 4]).trend).toBe("up");
     expect(skillStanding([4, 4, 2, 2]).trend).toBe("down");
     expect(skillStanding([3, 3, 3, 3]).trend).toBe("flat");
+  });
+});
+
+describe("weakSkills", () => {
+  it("lists case skills under 3 on their last five answers, weakest first", () => {
+    const skills = skillsByType([
+      ...[1, 1, 1, 1, 1, 4, 4, 4, 4, 4].map((score) => ({ type: "metric", score })), // recovered
+      ...[2, 3].map((score) => ({ type: "thesis", score })),
+      ...[1, 2].map((score) => ({ type: "risk", score, atomType: "company-question" })),
+      ...[1, 1].map((score) => ({ type: "valuation", score, atomType: "lever" })), // Learn
+      { type: "diagnostic", score: 1 }, // one answer is not a skill
+    ]);
+    expect(weakSkills(skills)).toEqual([{ type: "risk", avg: 1.5, count: 2 }, { type: "thesis", avg: 2.5, count: 2 }]);
+    expect(skills.lever.count).toBe(2);
   });
 });
 

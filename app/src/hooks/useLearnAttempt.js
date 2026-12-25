@@ -1,12 +1,9 @@
 import { useCallback, useState } from "react";
 import { useScoringDispatch } from "../contexts/ScoringContext";
-import { openDraft } from "../utils/draftStore";
+import { LEARN_DRAFT_KEY, openDraft } from "../utils/draftStore";
 import { BAND_SCORES, gradeNumeric } from "../utils/expectedAnswer";
 import { LEARN_SESSION_ID } from "../utils/learnScores";
 import useCardAttempt from "./useCardAttempt";
-
-/** One draft holds every Learn answer, keyed by atom id (unique across Learn). */
-export const LEARN_DRAFT_KEY = "learn";
 
 /** Write a Learn grade to the shared score record. */
 export function useRecordLearnScore() {
@@ -61,23 +58,24 @@ export default function useLearnAttempt({
     }
     const grade = gradeNumeric(attempt.numeric, expected);
     const score = BAND_SCORES[grade.band];
-    attempt.update({
+    const scored = {
       phase: "scored",
       committedText: attempt.text,
       committedNumeric: attempt.numeric,
       selfScore: score,
-    });
-    finish(attempt, score, {
-      delta: grade.delta,
-      unit: expected.unit,
-      band: grade.band,
-      answer: [attempt.numeric, attempt.text].filter((part) => part !== "").join("\n"),
-    });
+    };
+    attempt.settle(scored, () =>
+      finish(attempt, score, {
+        delta: grade.delta,
+        unit: expected.unit,
+        band: grade.band,
+        answer: [attempt.numeric, attempt.text].filter((part) => part !== "").join("\n"),
+      }));
   };
 
   const selfGrade = (score) => {
-    attempt.update({ phase: "scored", selfScore: score, needsSelfScore: false });
-    finish(attempt, score, { answer: attempt.committedText });
+    attempt.settle({ phase: "scored", selfScore: score, needsSelfScore: false }, () =>
+      finish(attempt, score, { answer: attempt.committedText }));
   };
 
   return { ...attempt, band, delta, commit, selfGrade };

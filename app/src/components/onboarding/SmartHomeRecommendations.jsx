@@ -20,9 +20,8 @@ function findIncompleteLesson(getSubsectionProgress) {
   return null;
 }
 
-// Where to practice a weak skill: its own mode, or a case that asks for it.
+// Where to practice a weak skill: a case that asks for it, untried if possible.
 function weakSpotTarget(type, attempted) {
-  if (type === "quick-screen") return { route: "/quickfire", place: "a Quick Screen" };
   const cases = COMPANIES.filter((c) => c.questions.some((q) => q.type === type));
   const company = cases.find((c) => !attempted.has(c.id)) ?? cases[0];
   return company && { route: `/practice/${company.id}`, place: company.name };

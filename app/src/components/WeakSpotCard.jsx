@@ -1,7 +1,7 @@
 import { QUESTION_TYPES } from "../data/questionTypes";
 
 /**
- * Skills whose recent average is below 3.0, weakest first, each with the case to
+ * Skills from scoreMath.weakSkills, weakest first, each with the case to
  * practice it on. `items`: [{ type, recent, company }]
  */
 export default function WeakSpotCard({ items, onPractice }) {
@@ -9,7 +9,7 @@ export default function WeakSpotCard({ items, onPractice }) {
     <section className="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-5">
       <h3 className="text-lg font-bold font-headline text-on-surface mb-3">Focus Areas</h3>
       {items.length === 0 ? (
-        <p className="text-sm text-on-surface-variant">No skill you have practiced averages below 3.0.</p>
+        <p className="text-sm text-on-surface-variant">No skill with two or more answers averages below 3.0.</p>
       ) : (
         <ul className="divide-y divide-outline-variant/40">
           {items.map(({ type, recent, company }) => (

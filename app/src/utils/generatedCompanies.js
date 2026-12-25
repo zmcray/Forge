@@ -2,6 +2,7 @@
  * AI-generated companies, persisted so a reload or deep link can reopen them.
  * Newest first, capped: each profile is a few kilobytes.
  */
+import { createStore } from "../hooks/progressStore";
 import { isRecord } from "./normalizeRecordMap";
 import { loadJSON, saveJSON } from "./storage";
 
@@ -24,11 +25,14 @@ export function loadGeneratedCompanies() {
   return parsed.companies.filter(isCompanyProfile);
 }
 
-export function addGeneratedCompany(company) {
-  const companies = [
-    company,
-    ...loadGeneratedCompanies().filter((c) => c.id !== company.id),
-  ].slice(0, GENERATED_CAP);
-  saveJSON(GENERATED_STORAGE_KEY, { version: 1, companies });
-  return companies;
-}
+export const generatedStore = createStore({
+  key: GENERATED_STORAGE_KEY,
+  load: () => ({ version: 1, companies: loadGeneratedCompanies() }),
+  save: (data) => saveJSON(GENERATED_STORAGE_KEY, data),
+});
+
+export const addGeneratedCompany = (company) =>
+  generatedStore.setState((prev) => ({
+    version: 1,
+    companies: [company, ...prev.companies.filter((c) => c.id !== company.id)].slice(0, GENERATED_CAP),
+  }));

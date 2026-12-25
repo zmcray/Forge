@@ -1,10 +1,11 @@
 /**
  * The one thing to do next, shown at the top of Home. In order: finish what is
- * started, clear due reviews, start the first case, then the recommended case.
+ * started, clear due reviews, look over a finished case, start the first case,
+ * then the recommended case.
  */
 import { COMPANIES } from "../data/companies";
 import { SCENARIOS } from "../data/scenarios";
-import { countPendingInput } from "./draftStore";
+import { pendingCount, runStatus, ungradedCount } from "./draftStore";
 import { attemptedCompanyIds, caseProgress } from "./scoreMath";
 
 const byDifficulty = [...COMPANIES].sort((a, b) => a.difficulty - b.difficulty);
@@ -20,16 +21,19 @@ function draftTarget(key, generated) {
     : { name: company.name, route: `/practice/${company.id}` };
 }
 
-function unfinishedCase(drafts, generated) {
+/** The latest case run in the given draftStore.runStatus. */
+function latestRun(drafts, generated, status) {
   return Object.entries(drafts)
+    .filter(([, draft]) => runStatus(draft) === status)
     .map(([key, draft]) => ({
       target: draftTarget(key, generated),
       updatedAt: draft.updatedAt,
       done: draft.results.length,
-      pending: countPendingInput(key),
+      pending: pendingCount(draft),
+      grading: ungradedCount(draft),
       total: draft.order?.length ?? 0,
     }))
-    .filter(({ target, done, pending }) => target && done + pending > 0)
+    .filter(({ target }) => target)
     .sort((a, b) => b.updatedAt - a.updatedAt)[0];
 }
 
@@ -44,11 +48,12 @@ export function recommendedCase(sessions) {
 }
 
 export function getNextAction({ sessions, drafts, dueCount, generatedCompanies = [], consultStarted = [] }) {
-  const open = unfinishedCase(drafts, generatedCompanies);
+  const open = latestRun(drafts, generatedCompanies, "open");
   if (open) {
     const parts = [
       open.total > 0 && `${open.done} of ${open.total} answered`,
       open.pending > 0 && `${plural(open.pending, "answer")} waiting to be submitted`,
+      open.grading > 0 && `${plural(open.grading, "answer")} waiting for a grade`,
     ].filter(Boolean);
     return {
       id: "resume", eyebrow: "Pick up where you left off", title: open.target.name,
@@ -69,6 +74,15 @@ export function getNextAction({ sessions, drafts, dueCount, generatedCompanies =
       id: "review", eyebrow: "Due today", title: `${plural(dueCount, "item")} to review`,
       description: "Short repeats of questions you have answered before, timed for when you start to forget them.",
       cta: "Start review", route: "/review",
+    };
+  }
+
+  const finished = latestRun(drafts, generatedCompanies, "finished");
+  if (finished) {
+    return {
+      id: "results", eyebrow: "Finished", title: finished.target.name,
+      description: "See what you got right and what you missed, then close the case.",
+      cta: "See your results", route: finished.target.route,
     };
   }
 

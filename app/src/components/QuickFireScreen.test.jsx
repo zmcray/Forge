@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { screen, fireEvent, act } from "@testing-library/react";
+import { screen, fireEvent, act, cleanup } from "@testing-library/react";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { COMPANIES } from "../data/companies";
 import { QUICK_SCREENS, VERDICT_LABELS } from "../data/quickScreen";
@@ -104,6 +104,56 @@ describe("QuickFireScreen", () => {
     renderWithProviders(<HomeScreen startPractice={vi.fn()} generatedCompanies={[]} />);
     expect(JSON.parse(localStorage.getItem(SRS_STORAGE_KEY) ?? '{"atoms":{}}').atoms).toEqual({});
     expect(screen.queryByText(/, avg/)).not.toBeInTheDocument();
+  });
+
+  it("records a repeat as practice, because the verdict was already shown", () => {
+    renderWithProviders(<QuickFireScreen />);
+    fireEvent.click(button(`Screen all ${COMPANIES.length}`));
+    const company = current();
+    commitDecision();
+    fireEvent.click(submitButton());
+    cleanup();
+    localStorage.removeItem("forge-quickscreen");
+    renderWithProviders(<QuickFireScreen />);
+    fireEvent.click(button(`Screen all ${COMPANIES.length}`));
+    while (current() !== company) {
+      commitDecision();
+      fireEvent.click(submitButton());
+      fireEvent.click(button("Next Company"));
+    }
+    commitDecision();
+    fireEvent.click(submitButton());
+    expect(saved().filter((q) => q.atomId === `quick-${company.id}`)).toHaveLength(1);
+    const { sessions } = JSON.parse(localStorage.getItem("forge-data"));
+    expect(sessions[0].retries).toEqual([expect.objectContaining({ atomId: `quick-${company.id}`, retry: true })]);
+  });
+
+  it("offers to continue a round after a reload, and forgets it once done", () => {
+    start();
+    const first = current();
+    commitDecision();
+    fireEvent.click(submitButton());
+    cleanup(); // reload on the verdict
+    renderWithProviders(<QuickFireScreen />);
+    expect(screen.getByText(/stopped after 1 of 5 companies/)).toBeInTheDocument();
+    fireEvent.click(button("Continue your round"));
+    expect(screen.getByText("Company 2 of 5")).toBeInTheDocument();
+    expect(current()).not.toBe(first);
+    for (let i = 1; i < 5; i++) {
+      commitDecision();
+      fireEvent.click(submitButton());
+      fireEvent.click(button(i === 4 ? "See Results" : "Next Company"));
+    }
+    expect(screen.getByText("Quick Screen Complete")).toBeInTheDocument();
+    cleanup();
+    renderWithProviders(<QuickFireScreen />);
+    expect(screen.queryByRole("button", { name: "Continue your round" })).not.toBeInTheDocument();
+  });
+
+  it("ignores a stored round it cannot continue", () => {
+    localStorage.setItem("forge-quickscreen", JSON.stringify({ queue: ["gone"], results: [null] }));
+    renderWithProviders(<QuickFireScreen />);
+    expect(screen.queryByRole("button", { name: "Continue your round" })).not.toBeInTheDocument();
   });
 
   it("resets the timer per company and reports the agreement rate", () => {

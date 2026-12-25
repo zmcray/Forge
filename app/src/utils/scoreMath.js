@@ -39,7 +39,7 @@ export function numericAccuracy(questions) {
 const NON_CASE_SESSIONS = new Set(["quickfire", "review"]);
 
 /** Legacy entries have no atomType; they all came from case questions. */
-const isCaseEntry = (q) => q.atomType == null || q.atomType === "company-question";
+export const isCaseEntry = (q) => q.atomType == null || q.atomType === "company-question";
 
 const caseSessions = (sessions) => sessions.filter((s) => !NON_CASE_SESSIONS.has(s.companyId));
 
@@ -98,16 +98,33 @@ export function skillStanding(scores) {
   return { count: scores.length, recent: average(scores.slice(-RECENT)), trend };
 }
 
-/** Standing per question type, for every type present in the log. */
+/**
+ * Standing per skill. Case answers count under their question type. Everything
+ * else (Learn, Quick Screen, Consult) counts under its atomType, because a lever
+ * exercise filed as "risk" says nothing about reading a case.
+ */
 export function skillsByType(log) {
   const scores = {};
-  for (const { type, score } of log) {
-    if (Number.isFinite(score)) (scores[type] ??= []).push(score);
+  for (const entry of log) {
+    const skill = isCaseEntry(entry) ? entry.type : entry.atomType;
+    if (Number.isFinite(entry.score)) (scores[skill] ??= []).push(entry.score);
   }
   return Object.fromEntries(Object.entries(scores).map(([type, s]) => [type, skillStanding(s)]));
 }
 
 const MIN_ANSWERS = 2; // one good answer is not a skill
+const WEAK_BELOW = 3;
+
+/**
+ * Case skills to work on, weakest first: [{ type, avg, count }], where avg is the
+ * recent average. The one definition of a weak skill, for Home and Progress alike.
+ */
+export function weakSkills(skills) {
+  return CASE_SKILLS.filter((type) => skills[type]?.count >= MIN_ANSWERS && skills[type].recent < WEAK_BELOW)
+    .map((type) => ({ type, avg: skills[type].recent, count: skills[type].count }))
+    .sort((a, b) => a.avg - b.avg);
+}
+
 export const MASTERY_LEVELS = [
   { name: "Beginner", skills: 0, score: 0 },
   { name: "Junior Analyst", skills: 2, score: 2.5 },

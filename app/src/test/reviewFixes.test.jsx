@@ -115,16 +115,28 @@ const allScored = () =>
 const YESTERDAY = () => Date.now() - 86_400_000;
 
 describe("re-entering a case", () => {
-  it("starts a new run when every question was scored", () => {
+  it("shows the debrief when every question was scored, and keeps the run", () => {
     seedDrafts({ "summit-hvac": draftWith(allScored()) });
-    expect(openCase().runId).not.toBe("r1");
-    expect(screen.queryByRole("button", { name: "Try Again" })).toBeNull();
+    expect(openCase().runId).toBe("r1");
+    expect(screen.getByRole("dialog", { name: "Session summary" })).toBeInTheDocument();
   });
 
-  it("starts a new run for an earlier day with nothing pending", () => {
-    const [first] = summit.questions;
-    seedDrafts({ "summit-hvac": draftWith({ [first.id]: { phase: "scored" } }, YESTERDAY()) });
+  it("starts a new run once the debrief was closed", () => {
+    seedDrafts({ "summit-hvac": { ...draftWith(allScored()), closed: true } });
     expect(openCase().runId).not.toBe("r1");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("keeps a run from an earlier day until the user starts over", () => {
+    vi.stubGlobal("confirm", vi.fn(() => true));
+    const [first] = summit.questions;
+    seedDrafts({ "summit-hvac": draftWith({ [first.id]: { phase: "scored", selfScore: 4 } }, YESTERDAY()) });
+    expect(openCase().runId).toBe("r1");
+    expect(screen.getByText(/1 of 4 questions scored/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Start over" }));
+    expect(storedDrafts()["summit-hvac"].runId).not.toBe("r1");
+    expect(screen.queryByRole("button", { name: "Start over" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /scored 4 of 5/ })).toBeNull();
   });
 
   it.each([

@@ -87,7 +87,7 @@ describe("ProgressDashboard", () => {
   it("claims only what was practiced when nothing is under 3.0", () => {
     seedSessions([q("metric", 5), q("risk", 4), q("thesis", 3)]);
     renderWithProviders(<ProgressDashboard />);
-    expect(within(section("Focus Areas")).getByText("No skill you have practiced averages below 3.0.")).toBeInTheDocument();
+    expect(within(section("Focus Areas")).getByText("No skill with two or more answers averages below 3.0.")).toBeInTheDocument();
   });
 
   it("lists consult, learn and quick screen by name, apart from the case skills", () => {
@@ -99,6 +99,13 @@ describe("ProgressDashboard", () => {
     for (const label of ["Process Decomposition", "Value Levers", "Quick Screen"]) {
       expect(other.getByText(label)).toBeInTheDocument();
     }
+  });
+
+  it("files a Learn answer under Learn, not under the case skill it is typed as", () => {
+    seedSessions([q("risk", 5, { atomType: "lever" }), q("risk", 5, { atomType: "lever" })]);
+    renderWithProviders(<ProgressDashboard />);
+    expect(within(section("Performance by Category")).getAllByText("None yet")).toHaveLength(6);
+    expect(within(section("Quick Screen, Learn and Consult")).getByText("Value Levers")).toBeInTheDocument();
   });
 
   it("groups AI gaps that repeat", () => {

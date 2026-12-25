@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { COMPANIES } from "../data/companies";
 import { QUICK_SCREENS, VERDICT_LABELS, quickScreenAtomId, scoreScreen } from "../data/quickScreen";
 import { shuffleArray } from "../utils/format";
+import { clearRound, loadRound, saveRound } from "../utils/quickScreenRound";
 import { useScoringDispatch, useScoringState } from "../contexts/ScoringContext";
 import ScreenSetup from "./quickscreen/ScreenSetup";
 import ScreenFacts from "./quickscreen/ScreenFacts";
@@ -38,8 +39,9 @@ function useCountdown(running, runKey) {
 }
 
 export default function QuickFireScreen() {
-  const { attemptedCompanyIds } = useScoringState();
+  const { attemptedCompanyIds, allScores } = useScoringState();
   const { addScore } = useScoringDispatch();
+  const [saved, setSaved] = useState(loadRound); // a round left unfinished
   const [queue, setQueue] = useState([]);
   const [results, setResults] = useState([]);
   const [phase, setPhase] = useState("setup"); // setup, screen, verdict, done
@@ -58,35 +60,62 @@ export default function QuickFireScreen() {
   };
 
   const start = (count) => {
-    setQueue(shuffleArray([...COMPANIES]).slice(0, count));
-    setResults([]);
+    const round = { queue: shuffleArray([...COMPANIES]).slice(0, count), results: [] };
+    saveRound(round);
+    openRound(round);
+  };
+
+  const openRound = (round) => {
+    setQueue(round.queue);
+    setResults(round.results);
     clearInput();
-    setPhase("screen");
+    if (round.results.length < round.queue.length) setPhase("screen");
+    else finish();
+  };
+
+  const finish = () => {
+    clearRound();
+    setSaved(null);
+    setPhase("done");
   };
 
   // Saved per decision, so leaving halfway keeps what was done.
   const submit = () => {
+    const atomId = quickScreenAtomId(company.id);
     addScore({
       companyId: "quickfire",
       questionType: "quick-screen",
       score: scoreScreen(decision, QUICK_SCREENS[company.id].verdict),
-      atomId: quickScreenAtomId(company.id),
+      atomId,
       atomType: "quick-screen",
       answer: `${VERDICT_LABELS[decision]}. ${reason}`,
+      // The verdict was shown the first time, so a repeat is practice.
+      retry: allScores.some((q) => q.atomId === atomId),
     });
-    setResults((prev) => [...prev, { company, decision, reasoning: reason }]);
+    const nextResults = [...results, { company, decision, reasoning: reason }];
+    saveRound({ queue, results: nextResults });
+    setResults(nextResults);
     setPhase("verdict");
     window.scrollTo?.(0, 0);
   };
 
   const next = () => {
     clearInput();
-    setPhase(results.length < queue.length ? "screen" : "done");
+    if (results.length < queue.length) setPhase("screen");
+    else finish();
     window.scrollTo?.(0, 0);
   };
 
   if (phase === "setup") {
-    return <ScreenSetup total={COMPANIES.length} showGate={attemptedCompanyIds.size < 3} onStart={start} />;
+    return (
+      <ScreenSetup
+        total={COMPANIES.length}
+        showGate={attemptedCompanyIds.size < 3}
+        onStart={start}
+        saved={saved}
+        onContinue={() => openRound(saved)}
+      />
+    );
   }
   if (phase === "done") return <ScreenResults results={results} onAgain={() => setPhase("setup")} />;
 

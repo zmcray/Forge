@@ -370,29 +370,36 @@ describe("getWeakSpots", () => {
       }))
     );
 
-  it("returns null below the 10-score minimum sample size (9 scores)", () => {
-    seedScores(Array.from({ length: 9 }, () => ["metric", 1]));
+  // Same rule as Focus Areas on Progress (scoreMath.weakSkills): last five
+  // answers averaging under 3, from two answers up.
+  it("judges a type on its last five answers", () => {
+    seedScores([...Array(5).fill(["metric", 1]), ...Array(5).fill(["metric", 4])]);
+    expect(renderScoring().current.getWeakSpots()).toBeNull();
+    seedScores([...Array(5).fill(["metric", 4]), ...Array(5).fill(["metric", 1])]);
+    expect(renderScoring().current.getWeakSpots()).toEqual([{ type: "metric", avg: 1, count: 10 }]);
+  });
+
+  it("ignores Learn answers typed as a case skill", () => {
+    seedSessions([{
+      date: day(0), companyId: "learn", duration: 0,
+      questions: [1, 1].map((score) => ({ ...question("risk", score), atomType: "lever" })),
+    }]);
     const result = renderScoring();
     expect(result.current.getWeakSpots()).toBeNull();
+    expect(result.current.getScoresByType()).toEqual({});
   });
 
-  it("surfaces weak spots at exactly 10 scores", () => {
-    seedScores(Array.from({ length: 10 }, () => ["metric", 1]));
-    const result = renderScoring();
-    expect(result.current.getWeakSpots()).toEqual([{ type: "metric", avg: 1, count: 10 }]);
-  });
-
-  it("only surfaces types with avg < 3.5 and 2+ attempts", () => {
+  it("only surfaces types with avg < 3 and 2+ attempts", () => {
     seedScores([
       // metric: avg 2 with 2 attempts → weak
       ["metric", 2], ["metric", 2],
       // risk: avg 4 → not weak
       ["risk", 4], ["risk", 4],
-      // thesis: avg 3.5 exactly → not weak (strict <)
-      ["thesis", 3], ["thesis", 4],
+      // thesis: avg 3 exactly → not weak (strict <)
+      ["thesis", 2], ["thesis", 4],
       // diagnostic: only 1 attempt at score 1 → excluded despite low avg
       ["diagnostic", 1],
-      // filler to clear the 10-score gate
+      // strong
       ["valuation", 5], ["valuation", 5], ["valuation", 5],
     ]);
     const result = renderScoring();
@@ -401,7 +408,7 @@ describe("getWeakSpots", () => {
 
   it("sorts weak spots ascending by average (weakest first)", () => {
     seedScores([
-      ["risk", 3], ["risk", 3],           // avg 3
+      ["risk", 3], ["risk", 2], ["risk", 3], // avg 2.7
       ["metric", 1], ["metric", 2],       // avg 1.5
       ["thesis", 2], ["thesis", 3],       // avg 2.5
       ["valuation", 5], ["valuation", 5], ["valuation", 5], ["valuation", 5],

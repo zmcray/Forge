@@ -52,6 +52,24 @@ describe("getNextAction", () => {
     expect(next().id).toBe("first-case");
   });
 
+  it("puts a finished case behind due reviews and calls it results", () => {
+    const sessions = [session("coastal-foods")];
+    openDraft("coastal-foods");
+    patchDraft("coastal-foods", { order: ["a"] });
+    addResult("coastal-foods", { type: "metric", score: 4 });
+    saveCard("coastal-foods", "a", { phase: "scored", selfScore: 4 });
+    expect(next({ sessions, dueCount: 2 }).id).toBe("review");
+    expect(next({ sessions })).toMatchObject({ id: "results", cta: "See your results", route: "/practice/coastal-foods" });
+    patchDraft("coastal-foods", { closed: true });
+    expect(next({ sessions }).id).toBe("next-case");
+  });
+
+  it("resumes a case whose only answer still waits for its grade", () => {
+    openDraft("coastal-foods");
+    saveCard("coastal-foods", "a", { phase: "reveal", committedText: "x" });
+    expect(next()).toMatchObject({ id: "resume", description: "1 answer waiting for a grade." });
+  });
+
   it("offers due reviews next, then the easiest untried case", () => {
     const sessions = [session("summit-hvac")];
     expect(next({ sessions, dueCount: 2 })).toMatchObject({ id: "review", title: "2 items to review", route: "/review" });

@@ -23,7 +23,10 @@ const SHAPES = {
   "forge-compare": (v) => isRecord(v.comparisons),
   "forge-consult": (v) => isRecord(v.companies),
   "forge-notes": () => true,
-  "forge-learn-progress": (v) => Array.isArray(v.completedExercises),
+  // Visits may be missing (the loader fills them in) but not malformed.
+  "forge-learn-progress": (v) =>
+    Array.isArray(v.completedExercises) && Array.isArray(v.visitedSubsections ?? []),
+  "forge-quickscreen": (v) => Array.isArray(v.queue) && Array.isArray(v.results),
   "forge-onboarding": (v) => Array.isArray(v.softGateBypasses),
 };
 

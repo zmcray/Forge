@@ -1,14 +1,14 @@
-import { average } from "../../utils/scoreMath";
+import { skillStanding } from "../../utils/scoreMath";
 
 const STRONG = 4;
 
 const asks = (company, type) => company.questions.some((q) => q.type === type);
 
-/** Lowest-scoring question type that at least one case can train. */
+/** Question type with the lowest recent average that at least one case can train. */
 export function weakestType(scoresByType, companies) {
   return Object.entries(scoresByType)
     .filter(([type, scores]) => scores.length > 0 && companies.some((c) => asks(c, type)))
-    .map(([type, scores]) => ({ type, avg: average(scores) }))
+    .map(([type, scores]) => ({ type, avg: skillStanding(scores).recent }))
     .reduce((low, next) => (!low || next.avg < low.avg ? next : low), null);
 }
 

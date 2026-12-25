@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import RankingResults from "./RankingResults";
+import { recordOnce } from "../../utils/gradeRunner";
 import { gradeRanking } from "../../utils/rankingScore";
 import { useScoringDispatch, useScoringState } from "../../contexts/ScoringContext";
-import useConsultProgress, { hasScored, patchConsult } from "../../hooks/useConsultProgress";
+import useConsultProgress, { hasScored, isConsultRanked, patchConsult } from "../../hooks/useConsultProgress";
 
 const ICON_BUTTON =
   "p-1 rounded text-on-surface-variant hover:text-on-surface aria-disabled:opacity-30 aria-disabled:cursor-not-allowed";
@@ -50,19 +51,25 @@ export default function RankingStage({ company, operations, aiOpportunities, imp
   const handleCommit = () => {
     const { score } = gradeRanking(ranked, aiOpportunities);
     const atomId = `stage2-rank-${company.id}`;
-    addScore({
-      companyId: company.id,
-      questionType: "opportunity-ranking",
-      score,
-      delta: null,
-      unit: null,
-      atomId,
-      atomType: "opportunity-ranking",
-      feedback: null,
-      retry: record.retry || hasScored(sessions, atomId),
+    recordOnce(atomId, () => {
+      if (isConsultRanked(company.id)) {
+        patchConsult(company.id, { stage: "rank" }); // re-reads storage: show the other tab's ranking
+        return;
+      }
+      addScore({
+        companyId: company.id,
+        questionType: "opportunity-ranking",
+        score,
+        delta: null,
+        unit: null,
+        atomId,
+        atomType: "opportunity-ranking",
+        feedback: null,
+        retry: record.retry || hasScored(sessions, atomId),
+      });
+      setJustCommitted(true);
+      patchConsult(company.id, { picks: ranked, rankScore: score, stage: "rank" });
     });
-    setJustCommitted(true);
-    patchConsult(company.id, { picks: ranked, rankScore: score, stage: "rank" });
   };
 
   if (record.rankScore !== null) {

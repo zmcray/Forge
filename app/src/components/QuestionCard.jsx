@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { QUESTION_TYPES } from "../data/questionTypes";
-import { buildGradeRef } from "../utils/buildCompanyContext";
+import { caseAtom, caseGradeMeta, casePayload } from "../utils/caseGrade";
 import { getScoreChipClass } from "../utils/format";
 import { BAND_SCORES, getExpected, gradeNumeric } from "../utils/expectedAnswer";
 import { questionKey } from "../utils/questionIds";
@@ -18,39 +18,16 @@ export default function QuestionCard({ question, index, onScore, companyContext,
   const cardRef = useRef(null);
   const typeInfo = QUESTION_TYPES[question.type];
   const isQuantitative = typeInfo.inputMode === "quantitative";
-  const atom = {
-    atomId: question.id ?? null,
-    atomType: question.id ? "company-question" : null,
-  };
 
   const attempt = useCardAttempt({
     draftKey,
     questionId: questionKey(question, index),
     payload: isQuantitative
       ? null
-      : (userAnswer) => ({
-          userAnswer,
-          modelAnswer: question.answer,
-          questionText: question.q,
-          questionType: question.type,
-          companyContext: companyContext || "",
-          ...buildGradeRef(company),
-        }),
+      : (userAnswer) => casePayload({ question, company, companyContext, userAnswer }),
     // Auto-score using the LLM's score
     onGraded: (data, committed) =>
-      onScore(question.type, data.score, {
-        ...atom,
-        delta: null,
-        unit: null,
-        aiScore: data.score,
-        feedback: {
-          strengths: data.strengths ?? [],
-          gaps: data.gaps ?? [],
-          suggestion: data.suggestion ?? "",
-        },
-        answer: committed.committedText,
-        retry: committed.retry,
-      }),
+      onScore(question.type, data.score, caseGradeMeta(question, data, committed)),
   });
   const { phase, selfScore, committedText, committedNumeric, llmError } = attempt;
 
@@ -59,16 +36,16 @@ export default function QuestionCard({ question, index, onScore, companyContext,
     expected && committedNumeric !== null ? gradeNumeric(committedNumeric, expected) : null;
 
   const handleSelfScore = (n) => {
-    attempt.update({ phase: "scored", selfScore: n, needsSelfScore: false });
-    onScore(question.type, n, {
-      ...atom,
-      delta: grade?.delta ?? null,
-      unit: grade ? expected.unit : null,
-      band: grade?.band ?? null,
-      feedback: null,
-      answer: [committedNumeric, committedText].filter((part) => part !== null && part !== "").join("\n"),
-      retry: attempt.retried,
-    });
+    attempt.settle({ phase: "scored", selfScore: n, needsSelfScore: false }, () =>
+      onScore(question.type, n, {
+        ...caseAtom(question),
+        delta: grade?.delta ?? null,
+        unit: grade ? expected.unit : null,
+        band: grade?.band ?? null,
+        feedback: null,
+        answer: [committedNumeric, committedText].filter((part) => part !== null && part !== "").join("\n"),
+        retry: attempt.retried,
+      }));
   };
 
   // Keyboard shortcuts, scoped to this card: Enter reveals a committable answer

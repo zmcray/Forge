@@ -38,7 +38,6 @@ export default function AppShellWrapper({
   toggleTheme,
   onSearchOpen,
   generatedCompanies,
-  onGeneratedCompany,
 }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -81,7 +80,6 @@ export default function AppShellWrapper({
                 <PracticeList
                   startPractice={startPractice}
                   generatedCompanies={generatedCompanies}
-                  onGeneratedCompany={onGeneratedCompany}
                 />
               }
             />
