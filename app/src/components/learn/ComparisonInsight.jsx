@@ -1,11 +1,10 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import SolutionPanel from "./SolutionPanel";
 
 const MIN_CHARS = 30;
 
-/** The key insight, shown only after the learner commits their own reading. */
-export default function ComparisonInsight({ insight, answer, onCommit }) {
-  const [draft, setDraft] = useState("");
+/** The key insight, shown only after the learner commits their own reading. The parent keeps the draft. */
+export default function ComparisonInsight({ insight, answer, draft, onDraftChange, onCommit }) {
   const inputId = useId();
   const ready = draft.trim().length >= MIN_CHARS;
 
@@ -31,7 +30,7 @@ export default function ComparisonInsight({ insight, answer, onCommit }) {
       <textarea
         id={inputId}
         value={draft}
-        onChange={(e) => setDraft(e.target.value)}
+        onChange={(e) => onDraftChange(e.target.value)}
         placeholder="Your reading of the numbers..."
         className="w-full min-h-[80px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant rounded-lg p-3 resize-y focus:outline-none focus:border-primary placeholder:text-on-surface-variant"
       />

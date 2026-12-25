@@ -1,6 +1,7 @@
 import CommitInput from "../CommitInput";
 import DeltaDisplay from "../DeltaDisplay";
 import { LLMGrading, LLMFeedbackSkeleton } from "../LLMFeedback";
+import useFocusOnChange from "../../hooks/useFocusOnChange";
 import useLearnAttempt from "../../hooks/useLearnAttempt";
 import { MAX_ANSWER_LENGTH } from "../../utils/answerLimits";
 import { BAND_CHIP_COLORS, BAND_LABELS, getScoreChipClass } from "../../utils/format";
@@ -52,6 +53,10 @@ export default function ExerciseCard({
   const { phase, selfScore, llmResult, llmLoading, llmError, committedText, committedNumeric } =
     attempt;
 
+  // An AI grade lands in a result that already has focus, so it is not a move.
+  const focusRef = useFocusOnChange(llmResult ? "reveal" : phase);
+  const result = phase === "scored" ? `Result, scored ${selfScore} of 5` : "Result";
+
   const canCommit = expected
     ? attempt.numeric !== null
     : attempt.text.trim().length >= CommitInput.MIN_QUALITATIVE_CHARS &&
@@ -84,7 +89,9 @@ export default function ExerciseCard({
       </div>
 
       <div className="p-4 bg-surface-container-lowest">
-        <p className="text-on-surface font-medium mb-3">{prompt}</p>
+        <p ref={answering ? focusRef : null} tabIndex={-1} className="text-on-surface font-medium mb-3 scroll-mt-20">
+          {prompt}
+        </p>
 
         {answering ? (
           <>
@@ -107,7 +114,7 @@ export default function ExerciseCard({
             </button>
           </>
         ) : (
-          <>
+          <div ref={focusRef} tabIndex={-1} role="group" aria-label={result} className="scroll-mt-20 rounded-lg outline-offset-4">
             {expected && (
               <DeltaDisplay committedNumeric={committedNumeric} modelExtracted={expected} />
             )}
@@ -138,7 +145,7 @@ export default function ExerciseCard({
               </button>
             )}
             {children}
-          </>
+          </div>
         )}
       </div>
     </div>

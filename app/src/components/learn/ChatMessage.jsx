@@ -4,6 +4,16 @@ import remarkGfm from "remark-gfm";
 import rehypeSanitize from "rehype-sanitize";
 import { MODE_LABEL } from "../../hooks/useChatMode";
 
+// Tailwind's reset strips list markers, heading sizes and paragraph gaps.
+const MARKDOWN_CLASS = [
+  "text-sm break-words",
+  "[&_p]:my-1 [&_li]:my-0.5",
+  "[&_ul]:my-1 [&_ul]:pl-5 [&_ul]:list-disc",
+  "[&_ol]:my-1 [&_ol]:pl-5 [&_ol]:list-decimal",
+  "[&_:is(h1,h2,h3,h4)]:my-2 [&_:is(h1,h2,h3,h4)]:font-semibold",
+  "[&_code]:text-xs [&_code]:bg-surface-container-low [&_code]:px-1 [&_code]:rounded",
+].join(" ");
+
 export default function ChatMessage({
   message,
   isStreaming,
@@ -57,7 +67,7 @@ export default function ChatMessage({
             <span className="inline-block w-1.5 h-4 bg-on-surface/60 animate-pulse ml-0.5 align-text-bottom" />
           </div>
         ) : (
-          <div className="text-sm prose prose-sm max-w-none prose-p:my-1 prose-headings:my-2 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-code:text-xs prose-code:bg-surface-container-low prose-code:px-1 prose-code:rounded">
+          <div className={MARKDOWN_CLASS}>
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               rehypePlugins={[rehypeSanitize]}

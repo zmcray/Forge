@@ -2,14 +2,13 @@ import {
   FEASIBILITY_WEIGHTS,
   computeIdealTop3,
   explainSwaps,
+  formatImpact,
   rankingRows,
 } from "../../utils/rankingScore";
 
 const WEIGHTS = Object.entries(FEASIBILITY_WEIGHTS)
   .map(([level, weight]) => `${level} ${weight.toFixed(1)}`)
   .join(", ");
-
-const money = (n) => `$${n.toFixed(2)}M`;
 
 function RankingColumn({ title, rows, nameOf, noteFor }) {
   return (
@@ -22,8 +21,8 @@ function RankingColumn({ title, rows, nameOf, noteFor }) {
             <div className="min-w-0">
               <p className="font-medium text-on-surface">{nameOf(row.id)}</p>
               <p className="text-xs text-on-surface-variant">
-                {money(row.midpoint)} midpoint &times; {row.feasibility} feasibility ({row.weight.toFixed(1)}) ={" "}
-                <span className="font-semibold text-on-surface">{money(row.value)} weighted</span>
+                {formatImpact(row.midpoint)} midpoint &times; {row.feasibility} feasibility ({row.weight.toFixed(1)}) ={" "}
+                <span className="font-semibold text-on-surface">{formatImpact(row.value)} weighted</span>
               </p>
               {noteFor && <p className="text-xs text-on-surface-variant">{noteFor(row.id)}</p>}
             </div>

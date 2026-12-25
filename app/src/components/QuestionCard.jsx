@@ -12,6 +12,7 @@ import SelfScore from "./practice/SelfScore";
 import TypeLabel from "./practice/TypeLabel";
 import useKeyboardShortcuts from "../hooks/useKeyboardShortcuts";
 import useCardAttempt from "../hooks/useCardAttempt";
+import useFocusOnChange from "../hooks/useFocusOnChange";
 
 /** `takeFocus` moves focus to the card on mount, for screens that swap cards. */
 export default function QuestionCard({ question, index, onScore, companyContext, company, draftKey, takeFocus = false }) {
@@ -65,6 +66,9 @@ export default function QuestionCard({ question, index, onScore, companyContext,
     onScore: canSelfScore ? handleSelfScore : null,
   });
 
+  // An AI grade lands in a result that already has focus, so it is not a move.
+  const focusRef = useFocusOnChange(attempt.llmResult ? "reveal" : phase);
+
   useEffect(() => {
     if (takeFocus) cardRef.current.focus({ preventScroll: true });
   }, [takeFocus]);
@@ -91,7 +95,9 @@ export default function QuestionCard({ question, index, onScore, companyContext,
         )}
       </div>
       <div className="p-4">
-        <p className="text-on-surface font-medium mb-3">{question.q}</p>
+        <p ref={phase === "commit" ? focusRef : null} tabIndex={-1} className="text-on-surface font-medium mb-3 scroll-mt-20">
+          {question.q}
+        </p>
 
         {isCommitting ? (
           <CommitPanel
@@ -100,6 +106,7 @@ export default function QuestionCard({ question, index, onScore, companyContext,
             inputMode={typeInfo.inputMode}
             expected={expected}
             canReveal={hasValidInput}
+            hintRef={focusRef}
           />
         ) : (
           <RevealPanel
@@ -107,6 +114,7 @@ export default function QuestionCard({ question, index, onScore, companyContext,
             question={question}
             expected={expected}
             isQuantitative={isQuantitative}
+            resultRef={focusRef}
           >
             {canSelfScore && (
               <SelfScore

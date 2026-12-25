@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { matchPath, useLocation, useNavigationType } from "react-router-dom";
+import { focusContent, isFocusLost } from "../../hooks/useFocusOnChange";
 import useLearnProgress from "../../hooks/useLearnProgress";
 import LearnHub from "./LearnHub";
 import LessonView from "./LessonView";
@@ -38,22 +39,43 @@ export default function LearnModule() {
     if (navigationType !== "POP") window.scrollTo(0, 0);
   }, [pathname, navigationType]);
 
+  // Opening a page puts keyboard focus on its heading, unless the user is on
+  // something outside it, such as the sidebar. The first load is left alone.
+  const pageRef = useRef(null);
+  const seenPath = useRef(navigationType === "POP" ? pathname : null);
+  useEffect(() => {
+    if (seenPath.current === pathname) return;
+    seenPath.current = pathname;
+    if (!isFocusLost() && !pageRef.current.contains(document.activeElement)) return;
+    const heading = pageRef.current.querySelector("h2");
+    if (!heading) return;
+    heading.tabIndex = -1;
+    if (navigationType === "POP") heading.focus({ preventScroll: true });
+    else focusContent(heading);
+  }, [pathname, navigationType]);
+
   const lesson = matchPath("/learn/lesson/:subsectionId", pathname);
   if (lesson) {
     const { subsectionId } = lesson.params;
     return (
-      <LessonView key={subsectionId} subsectionId={subsectionId} learnProgress={learnProgress} />
+      <div ref={pageRef}>
+        <LessonView key={subsectionId} subsectionId={subsectionId} learnProgress={learnProgress} />
+      </div>
     );
   }
 
   const Page = MODULE_PAGES.find(([pattern]) => matchPath(pattern, pathname))?.[1];
   if (Page) {
     return (
-      <div className="bg-surface-container-lowest ghost-border rounded-xl p-4 sm:p-6">
+      <div ref={pageRef} className="bg-surface-container-lowest ghost-border rounded-xl p-4 sm:p-6">
         <Page />
       </div>
     );
   }
 
-  return <LearnHub learnProgress={learnProgress} />;
+  return (
+    <div ref={pageRef}>
+      <LearnHub learnProgress={learnProgress} />
+    </div>
+  );
 }

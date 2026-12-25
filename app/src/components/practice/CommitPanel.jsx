@@ -1,12 +1,16 @@
 import CommitInput from "../CommitInput";
 
 /** Answer entry before the model answer is shown, with an optional hint. */
-export default function CommitPanel({ attempt, question, inputMode, expected, canReveal }) {
+export default function CommitPanel({ attempt, question, inputMode, expected, canReveal, hintRef }) {
   const hintShown = attempt.phase === "hint";
   return (
     <div>
       {hintShown && (
-        <div className="bg-warning-container border border-on-warning-container/20 rounded-lg p-3 mb-3 text-sm text-on-warning-container">
+        <div
+          ref={hintRef}
+          tabIndex={-1}
+          className="scroll-mt-20 bg-warning-container border border-on-warning-container/20 rounded-lg p-3 mb-3 text-sm text-on-warning-container"
+        >
           <span className="font-semibold">Hint:</span> {question.hint}
         </div>
       )}

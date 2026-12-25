@@ -79,7 +79,7 @@ describe("ReviewScreen", () => {
     // ... and the SRS rescheduled it out of the due queue.
     const srs = JSON.parse(localStorage.getItem("forge-srs"));
     expect(Date.parse(srs.atoms["ebitda-add-backs"].nextDue)).toBeGreaterThan(Date.now());
-    expect(screen.getByText(/1 atom reviewed/)).toBeTruthy();
+    expect(screen.getByText(/1 item reviewed/)).toBeTruthy();
   });
 
   it("replays company-question atoms through QuestionCard", () => {

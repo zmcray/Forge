@@ -71,6 +71,6 @@ describe("practice to review", () => {
     expect(screen.getByText("Size the exposure.")).toBeInTheDocument();
     expect(screen.getByText(prompt)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(screen.getByText(/1 atom reviewed/)).toBeInTheDocument();
+    expect(screen.getByText(/1 item reviewed/)).toBeInTheDocument();
   });
 });

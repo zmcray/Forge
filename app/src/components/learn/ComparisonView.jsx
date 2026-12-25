@@ -45,6 +45,7 @@ export default function ComparisonView() {
     );
   }
 
+  const readingId = `compare-${comparison.id}-reading`;
   const companies = comparison.companies.map((id) =>
     COMPANIES.find((c) => c.id === id)
   ).filter(Boolean);
@@ -133,6 +134,8 @@ export default function ComparisonView() {
         key={comparison.id}
         insight={comparison.keyInsight}
         answer={getAnswer(comparison.id)}
+        draft={getNoteText(readingId)}
+        onDraftChange={(text) => setNoteText(readingId, text)}
         onCommit={(answer) => commitAnswer(comparison.id, answer)}
       />
 

@@ -179,4 +179,13 @@ describe("CommitInput - qualitative mode", () => {
     fireEvent.change(textarea, { target: { value: "Test input" } });
     expect(onChange).toHaveBeenCalledWith("Test input");
   });
+
+  it("labels the free-text boxes", () => {
+    const props = { value: "", onChange: () => {}, onNumericChange: () => {} };
+    const { unmount } = render(<CommitInput mode="qualitative" {...props} />);
+    expect(screen.getByRole("textbox", { name: "Your analysis" })).toBeInTheDocument();
+    unmount();
+    render(<CommitInput mode="quantitative" {...props} />);
+    expect(screen.getByRole("textbox", { name: /Show your work/ })).toBeInTheDocument();
+  });
 });

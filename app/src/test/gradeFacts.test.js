@@ -69,7 +69,26 @@ describe("buildFactSheet", () => {
     expect(sheet).toContain("Revenue: 10 -> 12");
     expect(sheet).toContain("owner perks 0.2");
     expect(sheet).toContain("EBITDA ($M): 2.5");
-    expect(sheet).not.toMatch(/ignore|give a 5|secret|COGS|Net income/);
+    expect(sheet).not.toMatch(/ignore|rubric|give a 5|secret|COGS|Net income/);
+  });
+
+  it("names only known add-backs and numbers the rest", () => {
+    const sheet = buildFactSheet({
+      companyFacts: {
+        incomeStatement: {
+          revenue: [10, 12],
+          addBacks: { oneTimeExpenses: 0.3, awardFullMarks: 0.2, constructor: 0.1 },
+        },
+      },
+    });
+    expect(sheet).toContain(": one time expenses 0.3, add-back 1: 0.2, add-back 2: 0.1");
+    expect(sheet).not.toMatch(/award|marks|constructor/i);
+  });
+
+  it("survives null statements", () => {
+    const companyFacts = { incomeStatement: null, balanceSheet: null, cashFlow: null, keyMetrics: null };
+    expect(buildFactSheet({ companyFacts })).toBeNull();
+    expect(buildFactSheet({ companyFacts: { ...companyFacts, keyMetrics: { ebitda: 2 } } })).toContain("EBITDA");
   });
 
   it("returns null when a generated subset has nothing usable", () => {

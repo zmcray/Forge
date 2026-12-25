@@ -1,7 +1,13 @@
-import { bandScale, impactMidpoint } from "../../utils/rankingScore";
+import { bandScale, formatImpact, impactMidpoint } from "../../utils/rankingScore";
 
 const FEASIBILITY_ROWS = ["high", "medium", "low"];
 const IMPACT_BANDS = ["Lower impact", "Mid impact", "Higher impact"];
+
+// The phone list reads from high impact down, so cells are in that order and the
+// grid puts each one back in its column.
+const HIGH_FIRST = [2, 1, 0];
+const COLUMN = ["md:col-start-2", "md:col-start-3", "md:col-start-4"];
+const ROW = ["md:row-start-2", "md:row-start-3", "md:row-start-4"];
 
 const TIER_STYLES = {
   1: "bg-success-container text-on-success-container",
@@ -16,14 +22,14 @@ const PLAIN_STYLE = "ghost-border bg-surface-container-lowest";
 /**
  * Feasibility x impact grid. Rows are feasibility levels; columns are thirds of
  * the spread between the company's smallest and largest impact midpoint. Below
- * `md` the same cells stack into a list and empty ones are hidden.
+ * `md` the same cells stack into a list, high impact first, and empty ones are hidden.
  */
 export default function OpportunityMatrix({ operations, aiOpportunities, modelIds = [], pickIds = [] }) {
   const entries = operations
     .filter((op) => aiOpportunities[op.id])
     .map((op) => ({ op, opp: aiOpportunities[op.id], mid: impactMidpoint(aiOpportunities[op.id]) }));
   const { bandOf, edges } = bandScale(entries.map((e) => e.mid));
-  const range = (band) => `$${edges[band].toFixed(2)}M to $${edges[band + 1].toFixed(2)}M`;
+  const range = (band) => `${formatImpact(edges[band])} to ${formatImpact(edges[band + 1])}`;
 
   const marks = (id) => {
     const model = modelIds.indexOf(id);
@@ -65,21 +71,23 @@ export default function OpportunityMatrix({ operations, aiOpportunities, modelId
           </div>
         ))}
 
-        {FEASIBILITY_ROWS.map((feasibility) => {
+        {FEASIBILITY_ROWS.map((feasibility, i) => {
           const row = entries.filter((e) => e.opp.feasibility === feasibility);
           return (
             <div key={feasibility} className="contents">
               <div
-                className={`${row.length ? "block" : "hidden md:block"} text-[10px] uppercase tracking-widest text-on-surface-variant self-center pr-2 mt-2 md:mt-0`}
+                className={`${row.length ? "block" : "hidden md:block"} ${ROW[i]} md:col-start-1 text-[10px] uppercase tracking-widest text-on-surface-variant self-center pr-2 mt-2 md:mt-0`}
               >
                 {feasibility} <span className="md:block md:normal-case md:tracking-normal">feasibility</span>
               </div>
-              {[0, 1, 2].map((band) => {
-                  const cell = row.filter((e) => bandOf(e.mid) === band);
+              {HIGH_FIRST.map((band) => {
+                  const cell = row
+                    .filter((e) => bandOf(e.mid) === band)
+                    .sort((a, b) => b.mid - a.mid);
                   return (
                     <div
                       key={band}
-                      className={`${cell.length ? "block" : "hidden md:block"} bg-surface-container-low rounded-lg p-2 md:min-h-[64px] space-y-2 min-w-0`}
+                      className={`${cell.length ? "block" : "hidden md:block"} ${COLUMN[band]} ${ROW[i]} bg-surface-container-low rounded-lg p-2 md:min-h-[64px] space-y-2 min-w-0`}
                     >
                       {cell.length > 0 && (
                         <p className="md:hidden text-[10px] text-on-surface-variant">
@@ -93,7 +101,7 @@ export default function OpportunityMatrix({ operations, aiOpportunities, modelId
                             <p className="font-medium text-on-surface break-words">{op.name}</p>
                             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-0.5">
                               <span className="text-[10px] text-on-surface-variant font-mono">
-                                ~${mid.toFixed(2)}M EBITDA
+                                {formatImpact(mid)} EBITDA
                               </span>
                               <span
                                 className={`text-[10px] px-1.5 py-0.5 rounded-full whitespace-nowrap ${TIER_STYLES[opp.recommendedTier] || ""}`}

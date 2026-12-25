@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect, lazy, Suspense } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import { buildPracticeChatContext } from "../utils/chatPrompts";
 import TimerBar from "../components/TimerBar";
@@ -29,6 +29,8 @@ export default function PracticeScreen({ session, debriefActions }) {
   const [chatMessages, setChatMessages] = useState([]);
   const practiceChatContext = useMemo(() => buildPracticeChatContext(co), [co]);
   const answering = stage === "answering";
+  const debriefed = useRef(false);
+  if (stage === "debrief") debriefed.current = true;
   const chatOpen = answering && overlay === "chat";
   const closeOverlay = useCallback(() => setOverlay(null), []);
 
@@ -79,7 +81,7 @@ export default function PracticeScreen({ session, debriefActions }) {
               <StatementPanel {...statements} />
             </div>
             {/* Unmounted during the debrief so a retry reloads its card from the draft */}
-            {answering && <QuestionFocus session={session} />}
+            {answering && <QuestionFocus session={session} takeFocus={debriefed.current} />}
           </div>
 
           {chatOpen && (

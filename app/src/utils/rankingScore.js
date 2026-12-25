@@ -10,6 +10,8 @@
  * - score = clamp(1 + overlapWithIdeal + (userNo1 === idealNo1 ? 1 : 0), 1, 5)
  */
 
+import { formatCurrency } from "./format.js";
+
 export const FEASIBILITY_WEIGHTS = { high: 1.0, medium: 0.7, low: 0.4 };
 
 const weightOf = (opp) => FEASIBILITY_WEIGHTS[opp.feasibility] ?? 0;
@@ -18,7 +20,7 @@ const weightOf = (opp) => FEASIBILITY_WEIGHTS[opp.feasibility] ?? 0;
 const round = (n) => Math.round(n * 1e6) / 1e6;
 
 export function impactMidpoint(opp) {
-  return (opp.ebitdaImpactRange.low + opp.ebitdaImpactRange.high) / 2;
+  return round((opp.ebitdaImpactRange.low + opp.ebitdaImpactRange.high) / 2);
 }
 
 /** Weighted expected EBITDA impact of one opportunity ($M midpoint x feasibility). */
@@ -67,7 +69,7 @@ export function rankingRows(ids, aiOpportunities) {
     return {
       id,
       rank: i + 1,
-      midpoint: round(impactMidpoint(opp)),
+      midpoint: impactMidpoint(opp),
       feasibility: opp.feasibility,
       weight: weightOf(opp),
       value: opportunityValue(opp),
@@ -75,7 +77,8 @@ export function rankingRows(ids, aiOpportunities) {
   });
 }
 
-const money = (n) => `$${n.toFixed(2)}M`;
+/** The one way an EBITDA impact is written, so a figure reads the same everywhere. */
+export const formatImpact = (n) => formatCurrency(round(n), { decimals: 2 });
 
 function lossReason(pick, winner) {
   const feasibility = `(${winner.feasibility} vs ${pick.feasibility} feasibility)`;
@@ -86,9 +89,9 @@ function lossReason(pick, winner) {
   }
   if (winner.midpoint <= pick.midpoint) return `it is easier to deliver ${feasibility}`;
   if (winner.weight < pick.weight) {
-    return `a bigger ${money(winner.midpoint)} midpoint outweighs harder delivery ${feasibility}`;
+    return `a bigger ${formatImpact(winner.midpoint)} midpoint outweighs harder delivery ${feasibility}`;
   }
-  return `of its bigger ${money(winner.midpoint)} midpoint against ${money(pick.midpoint)}`;
+  return `of its bigger ${formatImpact(winner.midpoint)} midpoint against ${formatImpact(pick.midpoint)}`;
 }
 
 /**
@@ -105,7 +108,7 @@ export function explainSwaps(userIds, aiOpportunities, nameOf) {
     return {
       pickId,
       winnerId,
-      text: `${nameOf(pickId)} (${money(pick.value)} weighted) lost to ${nameOf(winnerId)} (${money(winner.value)}) because ${lossReason(pick, winner)}.`,
+      text: `${nameOf(pickId)} (${formatImpact(pick.value)} weighted) lost to ${nameOf(winnerId)} (${formatImpact(winner.value)}) because ${lossReason(pick, winner)}.`,
     };
   });
 }

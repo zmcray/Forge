@@ -60,6 +60,14 @@ describe("ComparisonView", () => {
     expect(screen.getByText("Key Insight")).toBeInTheDocument();
   });
 
+  it("keeps an uncommitted reading across a reload", () => {
+    const { unmount } = renderAtRoute("customer-concentration");
+    fireEvent.change(screen.getByLabelText(/Commit first/), { target: { value: "Half a thought" } });
+    unmount();
+    renderAtRoute("customer-concentration");
+    expect(screen.getByLabelText(/Commit first/)).toHaveValue("Half a thought");
+  });
+
   it("shows 'not found' for invalid comparison id", () => {
     renderAtRoute("nonexistent-id");
     expect(screen.getByText("Comparison not found.")).toBeInTheDocument();

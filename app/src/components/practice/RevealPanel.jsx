@@ -7,13 +7,15 @@ import AnswerComparison from "./AnswerComparison";
  * Everything shown once an answer is committed: the comparison, then the AI
  * grade, its loading state, or the self-check list when grading is unavailable.
  */
-export default function RevealPanel({ attempt, question, expected, isQuantitative, children }) {
+export default function RevealPanel({ attempt, question, expected, isQuantitative, resultRef, children }) {
   const { committedNumeric, committedText, llmResult, llmLoading, llmError } = attempt;
   const showFactors =
     !isQuantitative && !llmLoading && !llmResult && question.keywords && committedText;
 
+  const label = attempt.phase === "scored" ? `Result, scored ${attempt.selfScore} of 5` : "Result";
+
   return (
-    <div>
+    <div ref={resultRef} tabIndex={-1} role="group" aria-label={label} className="scroll-mt-20 rounded-lg outline-offset-4">
       {isQuantitative && (
         <DeltaDisplay committedNumeric={committedNumeric} modelExtracted={expected} />
       )}

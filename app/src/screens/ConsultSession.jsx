@@ -3,6 +3,7 @@ import { useParams, Navigate, Link } from "react-router-dom";
 import { COMPANIES } from "../data/companies";
 import { OPERATIONS_PROFILES } from "../data/companyOperations";
 import { formatCurrency } from "../utils/format";
+import useFocusOnChange from "../hooks/useFocusOnChange";
 import useConsultProgress, { patchConsult, restartConsult } from "../hooks/useConsultProgress";
 import DecompositionStage from "../components/consult/DecompositionStage";
 import RankingStage from "../components/consult/RankingStage";
@@ -16,9 +17,10 @@ const TEXT_BUTTON = "text-xs uppercase tracking-widest text-on-surface-variant h
 
 function RestartControl({ companyId }) {
   const [confirming, setConfirming] = useState(false);
+  const buttonRef = useFocusOnChange(confirming);
   if (!confirming) {
     return (
-      <button onClick={() => setConfirming(true)} className={TEXT_BUTTON}>
+      <button ref={buttonRef} onClick={() => setConfirming(true)} className={TEXT_BUTTON}>
         Restart exercise
       </button>
     );
@@ -51,12 +53,14 @@ export default function ConsultSession() {
   const { companyId } = useParams();
   const record = useConsultProgress().getRecord(companyId);
 
+  const { stage, committed, rankScore } = record;
+  const canRank = committed || rankScore !== null;
+  const stageRef = useFocusOnChange(`${companyId}/${stage}/${canRank}`);
+
   const company = COMPANIES.find((c) => c.id === companyId);
   const profile = OPERATIONS_PROFILES[companyId];
   if (!company || !profile) return <Navigate to="/consult" replace />;
 
-  const { stage, committed, rankScore } = record;
-  const canRank = committed || rankScore !== null;
   const goTo = (id) => patchConsult(companyId, { stage: id });
 
   const is = company.incomeStatement;
@@ -111,22 +115,30 @@ export default function ConsultSession() {
         {canRank && <RestartControl key={companyId} companyId={companyId} />}
       </div>
 
-      {stage === "decompose" ? (
-        <DecompositionStage
-          key={companyId}
-          company={company}
-          operations={profile.operations}
-          onComplete={() => goTo("rank")}
-        />
-      ) : (
-        <RankingStage
-          key={companyId}
-          company={company}
-          operations={profile.operations}
-          aiOpportunities={profile.aiOpportunities}
-          implementationContext={profile.implementationContext}
-        />
-      )}
+      <div
+        ref={stageRef}
+        tabIndex={-1}
+        role="group"
+        aria-label={STEPS.find((step) => step.id === stage)?.label}
+        className="scroll-mt-20 rounded-xl"
+      >
+        {stage === "decompose" ? (
+          <DecompositionStage
+            key={companyId}
+            company={company}
+            operations={profile.operations}
+            onComplete={() => goTo("rank")}
+          />
+        ) : (
+          <RankingStage
+            key={companyId}
+            company={company}
+            operations={profile.operations}
+            aiOpportunities={profile.aiOpportunities}
+            implementationContext={profile.implementationContext}
+          />
+        )}
+      </div>
     </div>
   );
 }

@@ -76,7 +76,7 @@ export const PLAYBOOKS = [
             leverId: "pricing-optimization",
             description:
               "Benchmark HVAC pricing vs competitors by customer segment and service type. Identify price increase opportunities. Install dynamic discount governance so sales cannot override list price without review.",
-            owner: "Founder/GM (transitions to VP Sales once hired via init-004)",
+            owner: "Founder/GM (hands over to the VP Sales once hired)",
             timeline: "Months 2-4",
             startCondition: "Weeks 1-2 of ownership",
             resources: "$15K consulting",

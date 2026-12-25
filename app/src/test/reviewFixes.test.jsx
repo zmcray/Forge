@@ -207,7 +207,7 @@ describe("review after leaving mid-grade", () => {
     review();
     await land();
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(screen.getByText(/1 atom reviewed/)).toBeInTheDocument();
+    expect(screen.getByText(/1 item reviewed/)).toBeInTheDocument();
   });
 });
 

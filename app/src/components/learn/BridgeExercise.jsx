@@ -79,7 +79,7 @@ export default function BridgeExercise({ exerciseTarget, userMoic, onCheck, last
                 Gap: {formatMultiple(Math.abs(lastResult.delta), { decimals: 2 })}. Adjust the sliders and try again.
               </p>
             )}
-            <p className="mt-2 text-xs opacity-90">
+            <p className="mt-2 text-xs">
               <span className="font-semibold uppercase tracking-wide">Hint:</span> {exerciseTarget.hint}
             </p>
           </div>

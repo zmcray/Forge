@@ -4,6 +4,7 @@ import { QUICK_SCREENS, VERDICT_LABELS, quickScreenAtomId, scoreScreen } from ".
 import { shuffleArray } from "../utils/format";
 import { clearRound, loadRound, saveRound } from "../utils/quickScreenRound";
 import { useScoringDispatch, useScoringState } from "../contexts/ScoringContext";
+import useFocusOnChange from "../hooks/useFocusOnChange";
 import ScreenSetup from "./quickscreen/ScreenSetup";
 import ScreenFacts from "./quickscreen/ScreenFacts";
 import ScreenVerdict from "./quickscreen/ScreenVerdict";
@@ -51,6 +52,7 @@ export default function QuickFireScreen() {
   const position = phase === "verdict" ? results.length - 1 : results.length;
   const company = queue[position];
   const left = useCountdown(phase === "screen", position);
+  const focusRef = useFocusOnChange(`${phase}/${position}`);
   const reason = reasoning.trim();
   const canSubmit = Boolean(decision) && reason.length >= MIN_REASON;
 
@@ -106,18 +108,23 @@ export default function QuickFireScreen() {
     window.scrollTo?.(0, 0);
   };
 
-  if (phase === "setup") {
+  if (phase === "setup" || phase === "done") {
     return (
-      <ScreenSetup
-        total={COMPANIES.length}
-        showGate={attemptedCompanyIds.size < 3}
-        onStart={start}
-        saved={saved}
-        onContinue={() => openRound(saved)}
-      />
+      <div ref={focusRef} tabIndex={-1} role="group" aria-label={phase === "setup" ? "Quick Screen setup" : "Quick Screen results"} className="scroll-mt-20">
+        {phase === "setup" ? (
+          <ScreenSetup
+            total={COMPANIES.length}
+            showGate={attemptedCompanyIds.size < 3}
+            onStart={start}
+            saved={saved}
+            onContinue={() => openRound(saved)}
+          />
+        ) : (
+          <ScreenResults results={results} onAgain={() => setPhase("setup")} />
+        )}
+      </div>
     );
   }
-  if (phase === "done") return <ScreenResults results={results} onAgain={() => setPhase("setup")} />;
 
   return (
     <div className="max-w-3xl">
@@ -138,7 +145,7 @@ export default function QuickFireScreen() {
       </div>
 
       {phase === "verdict" ? (
-        <div className="space-y-4">
+        <div ref={focusRef} tabIndex={-1} role="group" aria-label={`Verdict on ${company.name}`} className="space-y-4 scroll-mt-20">
           <ScreenVerdict company={company} decision={decision} reasoning={reason} />
           <button
             onClick={next}
@@ -148,7 +155,7 @@ export default function QuickFireScreen() {
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div ref={focusRef} tabIndex={-1} role="group" aria-label={`${company.name}, company ${position + 1} of ${queue.length}`} className="space-y-4 scroll-mt-20">
           <ScreenFacts company={company} />
           <section className="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-4 md:p-5">
             <h3 id="quick-screen-question" className="text-base font-semibold text-on-surface mb-3">

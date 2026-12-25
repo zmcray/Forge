@@ -29,6 +29,10 @@ export const LEARN_CONTENT = [
             content: "The formula is simple: Gross Profit divided by Revenue. Drag the correct items from Summit's P&L below to build the equation."
           },
           {
+            type: "text",
+            content: "A note on SG&A: the $7.3M here includes $2.0M of owner compensation. The Summit practice case shows the same money on two lines, $5.3M of SG&A and $2.0M of owner compensation. Gross margin is the same either way."
+          },
+          {
             type: "calculationExercise",
             id: "ex-1a-calc",
             layout: "division",

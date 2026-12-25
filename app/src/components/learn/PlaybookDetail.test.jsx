@@ -80,7 +80,7 @@ describe("PlaybookDetail", () => {
   it("renders initiative cards with all required fields", () => {
     renderPlaybooks(summitRoute);
     const firstInit = summit.timeline["months-1-6"].initiatives[0];
-    expect(screen.getByText(firstInit.name)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: firstInit.name })).toBeTruthy();
     expect(screen.getByText(firstInit.owner)).toBeTruthy();
     expect(screen.getByText(firstInit.timeline)).toBeTruthy();
   });
@@ -98,9 +98,10 @@ describe("PlaybookDetail", () => {
 
   it("renders dependencies on initiatives that have them", () => {
     renderPlaybooks(summitRoute);
-    // summit-init-002 depends on summit-init-001; may appear multiple times
-    const depElements = screen.getAllByText("summit-init-001");
-    expect(depElements.length).toBeGreaterThan(0);
+    // Pricing Optimization depends on summit-init-001, shown by name
+    const card = screen.getByRole("heading", { name: "Pricing Optimization" }).closest(".rounded-lg");
+    expect(within(card).getByText("Financial Reporting & Controls")).toBeTruthy();
+    expect(screen.queryByText(/init-0/)).toBeNull();
   });
 
   it("renders Golden Year analysis panel", () => {

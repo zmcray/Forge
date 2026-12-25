@@ -7,11 +7,11 @@ const HEADER_HEIGHT = 72;
 const SECONDARY =
   "min-h-11 px-4 text-sm font-semibold rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors disabled:opacity-40 disabled:pointer-events-none";
 
-/** One question at a time, with progress, direct jump, and previous / next. */
-export default function QuestionFocus({ session }) {
+/** One question at a time, with progress, direct jump, and previous / next. `takeFocus`: focus it on mount. */
+export default function QuestionFocus({ session, takeFocus = false }) {
   const { selectedCompany, visibleEntries, currentIndex, isRetryRound } = session;
   const sectionRef = useRef(null);
-  const moved = useRef(false);
+  const moved = useRef(takeFocus);
   const current = visibleEntries[currentIndex];
   const isLast = currentIndex === visibleEntries.length - 1;
   const isDone = current.status === "scored" && !current.retrying;

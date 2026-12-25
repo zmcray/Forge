@@ -5,7 +5,7 @@ import { MAX_ANSWER_LENGTH } from "../utils/answerLimits";
 const MIN_QUALITATIVE_CHARS = 50;
 
 const INPUT_CLASS =
-  "w-full border border-outline-variant rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary focus:border-transparent bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/80 disabled:bg-surface-container disabled:text-on-surface-variant/50";
+  "w-full border border-outline-variant rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary focus:border-transparent bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant disabled:bg-surface-container disabled:text-on-surface-variant/50";
 
 function NumericInput({ disabled, numericValue, onNumericChange, expected }) {
   const inputId = useId();
@@ -60,6 +60,8 @@ function NumericInput({ disabled, numericValue, onNumericChange, expected }) {
 
 /** `expected` (the answer key) is optional; only its unit and label are shown. */
 export default function CommitInput({ mode, disabled, value, onChange, numericValue, onNumericChange, expected }) {
+  const workId = useId();
+
   if (mode === "quantitative") {
     return (
       <div className="space-y-3">
@@ -70,8 +72,9 @@ export default function CommitInput({ mode, disabled, value, onChange, numericVa
           expected={expected}
         />
         <div>
-          <label className="block text-sm font-medium text-on-surface-variant mb-1">Show your work (optional)</label>
+          <label htmlFor={workId} className="block text-sm font-medium text-on-surface-variant mb-1">Show your work (optional)</label>
           <textarea
+            id={workId}
             className={`${INPUT_CLASS} min-h-[60px]`}
             placeholder="Walk through your calculation..."
             value={value}
@@ -89,6 +92,7 @@ export default function CommitInput({ mode, disabled, value, onChange, numericVa
   return (
     <div>
       <textarea
+        aria-label="Your analysis"
         className={`${INPUT_CLASS} min-h-[100px]`}
         placeholder="Write your analysis here... (minimum 50 characters)"
         value={value}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import useFocusOnChange from "../../hooks/useFocusOnChange";
 import { useRecordLearnScore } from "../../hooks/useLearnAttempt";
 import { getScoreChipClass } from "../../utils/format";
 import { scoreFromMisses } from "../../utils/learnScores";
@@ -36,6 +37,9 @@ export default function CalculationExercise({ exercise, isComplete, score, onCom
   const [expanded, setExpanded] = useState(!isComplete);
   const flashTimer = useRef(null);
   useEffect(() => () => clearTimeout(flashTimer.current), []);
+
+  // Opening the collapsed row and Try Again both remove the button that was pressed.
+  const focusRef = useFocusOnChange(`${expanded}/${retry && finalScore === null}`);
 
   const itemById = (id) => exercise.draggables.find((d) => d.id === id);
   const isRevealed = exercise.zones.every((zone) => filled[zone.id]);
@@ -116,7 +120,13 @@ export default function CalculationExercise({ exercise, isComplete, score, onCom
   const usesPnl = exercise.pnlLines === undefined || exercise.pnlLines.length > 0;
 
   return (
-    <div className="border border-outline-variant/40 rounded-lg overflow-hidden my-3">
+    <div
+      ref={focusRef}
+      tabIndex={-1}
+      role="group"
+      aria-label="Exercise"
+      className="scroll-mt-20 border border-outline-variant/40 rounded-lg overflow-hidden my-3"
+    >
       <div className="bg-secondary-container px-4 py-2 min-h-10 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-on-surface">Exercise</span>

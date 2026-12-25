@@ -209,6 +209,7 @@ export default function LeverCard() {
             setNoteText(noteId, e.target.value);
             setLeverNotes(leverId, e.target.value);
           }}
+          aria-label="My notes"
           placeholder="Capture your key takeaways..."
           className="w-full min-h-[80px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-on-surface-variant"
         />

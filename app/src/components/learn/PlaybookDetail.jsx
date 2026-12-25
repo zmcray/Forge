@@ -161,6 +161,7 @@ export default function PlaybookDetail() {
         <textarea
           value={getPlaybook(playbook.id).notes || ""}
           onChange={(e) => setPlaybookNotes(playbook.id, e.target.value)}
+          aria-label="My notes"
           placeholder="Capture your thoughts on this playbook..."
           className="w-full h-24 p-3 text-sm bg-surface-container-low border border-outline-variant/40 rounded-lg text-on-surface placeholder:text-on-surface-variant resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
         />

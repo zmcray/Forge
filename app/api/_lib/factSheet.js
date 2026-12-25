@@ -8,8 +8,17 @@ import { mergeScenario } from "../../src/utils/scenarios.js";
 const MAX_NAMED_COMPANIES = 3;
 const MAX_ADD_BACKS = 8;
 const MAX_VALUE = 1e6;
-// camelCase only: a key with spaces could smuggle a sentence into the prompt.
-const ADD_BACK_KEY = /^[A-Za-z][A-Za-z0-9]{0,39}$/;
+// Add-back names are free-form in a generated company, so the client picks the
+// words. Only these reach the prompt; any other add-back keeps its number alone.
+const ADD_BACK_NAMES = new Set([
+  "ownerPerks", "oneTimeExpenses", "aboveMarketRent", "belowMarketRent",
+  "ownerComp", "ownerCompensation", "excessOwnerComp", "excessOwnerCompensation", "ownerSalary",
+  "familyPayroll", "familyCompensation", "personalExpenses", "personalVehicles",
+  "nonRecurringExpenses", "legalFees", "legalSettlement", "litigationCosts", "professionalFees",
+  "relatedPartyRent", "relocationCosts", "facilityMove", "severance", "restructuringCosts",
+  "recruitingFees", "systemImplementation", "erpImplementation", "charitableDonations",
+  "managementFees", "stockCompensation", "insuranceRecovery",
+]);
 
 const INCOME_LINES = [
   ["revenue", "Revenue"],
@@ -71,11 +80,22 @@ const listed = (source, lines) =>
     .map(([key, label]) => `${label} ${source[key]}`)
     .join(", ");
 
-function derivedLines({
-  incomeStatement: is = {},
-  balanceSheet: bs = {},
-  keyMetrics: km = {},
-}) {
+/** Named add-backs, then numbered ones: "owner perks 0.4, add-back 1: 0.2". */
+function addBackLine(addBacks) {
+  let unnamed = 0;
+  return Object.entries(addBacks ?? {})
+    .filter(([, value]) => isNumber(value))
+    .slice(0, MAX_ADD_BACKS)
+    .map(([key, value]) =>
+      ADD_BACK_NAMES.has(key) ? `${spaced(key)} ${value}` : `add-back ${++unnamed}: ${value}`,
+    )
+    .join(", ");
+}
+
+function derivedLines(data) {
+  const is = data.incomeStatement ?? {};
+  const bs = data.balanceSheet ?? {};
+  const km = data.keyMetrics ?? {};
   const lines = [];
   const ebitdaLines = [
     is.netIncome,
@@ -112,11 +132,7 @@ function statements(data) {
   const income = INCOME_LINES.filter(([key]) => isPair(is[key])).map(
     ([key, label]) => `${label}: ${is[key][0]} -> ${is[key][1]}`,
   );
-  const addBacks = Object.entries(is.addBacks ?? {})
-    .filter(([key, value]) => ADD_BACK_KEY.test(key) && isNumber(value))
-    .slice(0, MAX_ADD_BACKS)
-    .map(([key, value]) => `${spaced(key)} ${value}`)
-    .join(", ");
+  const addBacks = addBackLine(is.addBacks);
   const balance = listed(data.balanceSheet, BALANCE_LINES);
   const cash = listed(data.cashFlow, CASH_LINES);
   const metrics = METRIC_LINES.filter(([key]) => isNumber(data.keyMetrics?.[key])).map(

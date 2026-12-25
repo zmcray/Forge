@@ -121,7 +121,7 @@ describe("numeric answer keys", () => {
       "coastal-top-customer-leaves": [3, 4],
       "precision-owner-exits": [4, 4.5],
       "bright-founder-leaves": [5, 6],
-      "apex-ic-reclassification": [3, 4],
+      "apex-ic-reclassification": [2.5, 3.5],
     };
     const valued = SCENARIOS.filter((s) => s.questions.some((q) => q.type === "valuation"));
     expect(valued.map((s) => s.id).sort()).toEqual(Object.keys(multiples).sort());

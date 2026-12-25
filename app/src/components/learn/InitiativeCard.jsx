@@ -1,5 +1,12 @@
 import { useNavigate } from "react-router-dom";
+import { PLAYBOOKS } from "../../data/playbooks";
 import { VALUE_LEVERS } from "../../data/valueLevers";
+
+const INITIATIVE_NAMES = new Map(
+  PLAYBOOKS.flatMap((p) => Object.values(p.timeline))
+    .flatMap((phase) => phase.initiatives)
+    .map(({ id, name }) => [id, name]),
+);
 
 export default function InitiativeCard({ initiative }) {
   const navigate = useNavigate();
@@ -69,7 +76,7 @@ export default function InitiativeCard({ initiative }) {
       {initiative.dependencies.length > 0 && (
         <div>
           <p className="text-[10px] uppercase tracking-widest text-on-surface-variant mb-1">
-            Dependencies
+            Depends on
           </p>
           <div className="flex flex-wrap gap-1">
             {initiative.dependencies.map((dep) => (
@@ -77,7 +84,7 @@ export default function InitiativeCard({ initiative }) {
                 key={dep}
                 className="text-[10px] px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant"
               >
-                {dep}
+                {INITIATIVE_NAMES.get(dep)}
               </span>
             ))}
           </div>

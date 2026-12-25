@@ -160,19 +160,18 @@ export function getScoreChipClass(score, { warnAt = 3 } = {}) {
   return STATUS_CHIP_COLORS.error;
 }
 
-// "off" sits between warning and error; orange has no semantic token, so it
-// stays on the raw palette deliberately.
+// "off" sits between warning and error, on the caution tokens.
 export const BAND_COLORS = {
   exact: STATUS_COLORS.success,
   close: STATUS_COLORS.warning,
-  off: "text-orange-600 dark:text-orange-400",
+  off: "text-caution",
   way_off: STATUS_COLORS.error,
 };
 
 export const BAND_CHIP_COLORS = {
   exact: STATUS_CHIP_COLORS.success,
   close: STATUS_CHIP_COLORS.warning,
-  off: "bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-200",
+  off: "bg-caution-container text-on-caution-container",
   way_off: STATUS_CHIP_COLORS.error,
 };
 
