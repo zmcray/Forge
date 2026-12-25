@@ -20,7 +20,7 @@ export default function LearnNav({ currentStep, stepIndex, totalSteps, isFirst, 
         <span className="text-sm font-medium text-on-surface truncate">
           {currentStep?.title}
         </span>
-        <span className="text-xs text-outline-variant ml-2">
+        <span className="text-xs text-on-surface-variant ml-2">
           Step {stepIndex + 1} of {totalSteps}
         </span>
       </div>
@@ -32,7 +32,7 @@ export default function LearnNav({ currentStep, stepIndex, totalSteps, isFirst, 
           disabled={isFirst}
           className={`p-1.5 rounded-lg transition-colors ${
             isFirst
-              ? "text-outline-variant/30 cursor-not-allowed"
+              ? "text-on-surface-variant cursor-not-allowed"
               : "text-on-surface-variant hover:bg-surface-container-low"
           }`}
           title="Previous step"
@@ -44,7 +44,7 @@ export default function LearnNav({ currentStep, stepIndex, totalSteps, isFirst, 
           disabled={isLast}
           className={`p-1.5 rounded-lg transition-colors ${
             isLast
-              ? "text-outline-variant/30 cursor-not-allowed"
+              ? "text-on-surface-variant cursor-not-allowed"
               : "text-on-surface-variant hover:bg-surface-container-low"
           }`}
           title="Next step"

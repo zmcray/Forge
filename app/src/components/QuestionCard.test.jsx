@@ -49,11 +49,19 @@ describe("QuestionCard keyboard shortcuts", () => {
     expect(screen.queryByText("Model Answer")).not.toBeInTheDocument();
   });
 
-  it("does not hijack Enter while typing in an input", () => {
+  it("reveals on Enter from the numeric input", () => {
     renderQuant();
     const input = screen.getByPlaceholderText("Enter your numeric answer...");
     fireEvent.change(input, { target: { value: "16.9" } });
     fireEvent.keyDown(input, { key: "Enter" });
+    expect(screen.getByText("Model Answer")).toBeInTheDocument();
+  });
+
+  it("does not hijack Enter while typing in a textarea", () => {
+    renderQuant();
+    const input = screen.getByPlaceholderText("Enter your numeric answer...");
+    fireEvent.change(input, { target: { value: "16.9" } });
+    fireEvent.keyDown(screen.getByPlaceholderText(/Walk through your calculation/), { key: "Enter" });
     expect(screen.queryByText("Model Answer")).not.toBeInTheDocument();
   });
 

@@ -11,7 +11,31 @@
  *   matches the useScoring/useLearnProgress convention), return fallback.
  * - Save failure (quota, disabled storage, unserializable value): warn.
  *   Never silent; in-memory state still advances, persistence just degrades.
+ *   The failure is also published (subscribeSaveFailure) so the UI can tell the
+ *   user once that their work is not being kept.
  */
+
+let saveFailed = false;
+const saveListeners = new Set();
+
+/** True once any write has failed on this page. Stays true: the record may be behind. */
+export const hasSaveFailed = () => saveFailed;
+
+export function subscribeSaveFailure(listener) {
+  saveListeners.add(listener);
+  return () => saveListeners.delete(listener);
+}
+
+/** Test helper: forget an earlier failure. */
+export function resetSaveFailure() {
+  saveFailed = false;
+}
+
+function reportSaveFailure(key, err) {
+  console.warn(`[Forge] Failed to save ${key}:`, err.message);
+  saveFailed = true;
+  saveListeners.forEach((listener) => listener());
+}
 
 const resolveFallback = (fallback) =>
   typeof fallback === "function" ? fallback() : fallback;
@@ -65,7 +89,7 @@ export function saveJSON(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch (err) {
-    console.warn(`[Forge] Failed to save ${key}:`, err.message);
+    reportSaveFailure(key, err);
   }
 }
 
@@ -93,6 +117,6 @@ export function saveString(key, value) {
   try {
     localStorage.setItem(key, value);
   } catch (err) {
-    console.warn(`[Forge] Failed to save ${key}:`, err.message);
+    reportSaveFailure(key, err);
   }
 }

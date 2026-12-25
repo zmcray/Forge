@@ -61,7 +61,7 @@ export default function LeverQuantExercise({ exercise, resetKey }) {
               <button
                 onClick={() => setPhase("done")}
                 disabled={numericAnswer == null}
-                className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${numericAnswer != null ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-high text-outline-variant cursor-not-allowed"}`}
+                className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${numericAnswer != null ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-high text-on-surface-variant cursor-not-allowed"}`}
               >
                 Check Answer
               </button>

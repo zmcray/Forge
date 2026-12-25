@@ -102,3 +102,33 @@ describe("DecompositionStage", () => {
     expect(onComplete).toHaveBeenCalled();
   });
 });
+
+describe("DecompositionStage keeps the work", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.clearAllMocks();
+  });
+
+  it("restores typed text after leaving", () => {
+    const first = renderWithProviders(
+      <DecompositionStage company={company} operations={operations} onComplete={vi.fn()} />,
+    );
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: LONG_ANSWER } });
+    first.unmount();
+    renderStage();
+    expect(screen.getByRole("textbox").value).toBe(LONG_ANSWER);
+  });
+
+  it("records a grade that lands after Continue, with the answer", async () => {
+    let resolve;
+    evaluateAnswer.mockImplementation(() => new Promise((r) => (resolve = r)));
+    renderStage();
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: LONG_ANSWER } });
+    fireEvent.click(screen.getByRole("button", { name: /commit decomposition/i }));
+    fireEvent.click(screen.getByRole("button", { name: /continue to opportunity ranking/i }));
+    resolve({ score: 3, strengths: [], gaps: [], suggestion: "" });
+    await waitFor(() => expect(localStorage.getItem("forge-data")).not.toBeNull());
+    const [question] = JSON.parse(localStorage.getItem("forge-data")).sessions[0].questions;
+    expect(question).toMatchObject({ score: 3, answer: LONG_ANSWER });
+  });
+});

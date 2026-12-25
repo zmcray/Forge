@@ -73,9 +73,9 @@ function makeCompany(overrides = {}) {
     redFlags: ["Founder controls key enterprise relationships", "Working capital grows with revenue"],
     greenFlags: ["62% recurring revenue", "Low capex intensity", "Healthy revenue growth"],
     questions: [
-      { q: "What is adjusted EBITDA margin?", hint: "Divide adjusted EBITDA by revenue.", answer: "13%.", type: "metric" },
-      { q: "What are the add-backs?", hint: "Use owner perks and one-time expenses.", answer: "$0.5M.", type: "adjustment" },
-      { q: "What is the enterprise value at 6x?", hint: "Multiply adjusted EBITDA by 6.", answer: "$15.6M.", type: "valuation" },
+      { q: "What is adjusted EBITDA margin?", hint: "Divide adjusted EBITDA by revenue.", answer: "13%.", expected: { value: 13, unit: "%" }, type: "metric" },
+      { q: "What are the add-backs?", hint: "Use owner perks and one-time expenses.", answer: "$0.5M.", expected: { value: 0.5, unit: "$M" }, type: "adjustment" },
+      { q: "What is the enterprise value at 6x?", hint: "Multiply adjusted EBITDA by 6.", answer: "$15.6M.", expected: { value: 15.6, unit: "$M" }, type: "valuation" },
       { q: "What is the key risk?", hint: "Look at founder dependence.", answer: "Founder-led sales.", type: "risk", keywords: ["founder", "sales"] },
       { q: "What diligence matters most?", hint: "Look at recurring contracts.", answer: "Contract quality.", type: "diagnostic", keywords: ["contracts"] },
       { q: "Would you invest?", hint: "Balance growth and founder risk.", answer: "Qualified yes.", type: "thesis", keywords: ["growth", "risk"] },
@@ -147,7 +147,7 @@ describe("api/generate", () => {
     expect(res.status).toBe(200);
     expect(data.id).toMatch(/^generated-atlas-specialty-services-/);
     expect(data._generated).toBe(true);
-    expect(data.questions[0].id).toBe("generated-atlas-specialty-services-q1");
+    expect(data.questions[0].id).toBe(`${data.id}-q1`);
     expect(mockCreate).toHaveBeenCalledWith(
       expect.objectContaining({
         // Plain JSON generation via messages.create — strict structured outputs
@@ -157,6 +157,7 @@ describe("api/generate", () => {
           { role: "user", content: expect.stringContaining("Generate one realistic") },
         ],
       }),
+      expect.anything(),
     );
     // The structured-output format param must NOT be sent (it caused the grammar error).
     expect(mockCreate.mock.calls[0][0].output_config).toBeUndefined();
@@ -239,5 +240,80 @@ describe("api/generate", () => {
 
     const res = await POST(makeRequest());
     expect(res.status).toBe(502);
+  });
+
+  it("requires an answer key on each quantitative question", async () => {
+    const company = makeCompany();
+    delete company.questions[0].expected;
+    mockCreate.mockResolvedValue(modelResponse(company));
+    expect((await POST(makeRequest())).status).toBe(502);
+  });
+
+  it.each([
+    ["a bad unit", { value: 13, unit: "percent" }],
+    ["a string value", { value: "13", unit: "%" }],
+    ["a range that excludes the value", { value: 13, unit: "%", range: [1, 2] }],
+    ["unordered bands", { value: 13, unit: "%", bands: { exact: 3, close: 2, off: 1 } }],
+  ])("rejects an answer key with %s", async (_name, expected) => {
+    const company = makeCompany();
+    company.questions[0].expected = expected;
+    mockCreate.mockResolvedValue(modelResponse(company));
+    expect((await POST(makeRequest())).status).toBe(502);
+  });
+
+  it("requires exactly one question per type", async () => {
+    const company = makeCompany();
+    company.questions[4] = { ...company.questions[3] };
+    mockCreate.mockResolvedValue(modelResponse(company));
+    expect((await POST(makeRequest())).status).toBe(502);
+  });
+
+  it.each([
+    ["top-level revenue that disagrees with the statement", (c) => { c.revenue = 35; }],
+    ["negative revenue", (c) => { c.incomeStatement.revenue = [-16, 20]; }],
+    ["a concentration over 100%", (c) => { c.keyMetrics.customerConcentration = 140; }],
+    ["zero employees", (c) => { c.keyMetrics.employeeCount = 0; }],
+    ["a negative add-back", (c) => { c.incomeStatement.addBacks.ownerPerks = -1; }],
+  ])("rejects %s", async (_name, mutate) => {
+    const company = makeCompany();
+    mutate(company);
+    mockCreate.mockResolvedValue(modelResponse(company));
+    expect((await POST(makeRequest())).status).toBe(502);
+  });
+
+  it("recomputes derived metrics and warns when the model got them wrong", async () => {
+    const company = makeCompany();
+    company.keyMetrics.adjustedEbitda = 9;
+    company.keyMetrics.adjustedEbitdaMargin = 45;
+    company.cashFlow.netIncome = 7;
+    mockCreate.mockResolvedValue(modelResponse(company));
+    const data = await (await POST(makeRequest())).json();
+    expect(data.keyMetrics.adjustedEbitda).toBe(2.6);
+    expect(data.keyMetrics.adjustedEbitdaMargin).toBe(13);
+    expect(data.cashFlow.netIncome).toBe(1.2);
+    expect(data._warnings.length).toBeGreaterThan(0);
+  });
+
+  it("disables SDK retries and bounds each attempt", async () => {
+    mockCreate.mockResolvedValue(modelResponse(makeCompany()));
+    await POST(makeRequest());
+    const options = mockCreate.mock.calls[0][1];
+    expect(options.maxRetries).toBe(0);
+    expect(options.timeout).toBeLessThanOrEqual(45000);
+  });
+
+  it("returns the first usable result when there is no time for a retry", async () => {
+    const company = makeCompany();
+    company.keyMetrics.revenueGrowth = 60;
+    let now = 1_000_000;
+    vi.spyOn(Date, "now").mockImplementation(() => now);
+    mockCreate.mockImplementation(async () => {
+      now += 44_000;
+      return modelResponse(company);
+    });
+    const res = await POST(makeRequest());
+    expect(res.status).toBe(200);
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+    expect((await res.json())._warnings).toBeDefined();
   });
 });

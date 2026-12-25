@@ -42,36 +42,6 @@ export function formatDataPoint(value, path) {
   return formatCurrency(value, Number.isInteger(Math.round(value * 1000) / 100) ? 1 : 2);
 }
 
-export function extractNumericValue(text) {
-  // Days first: working-capital answers like "DSO = ($6.8M / $48.2M) x 365 = 51.5 days"
-  // would otherwise match the $M inside the formula. Word-boundary on "days?" avoids
-  // false positives like "45-day benchmark".
-  const daysMatch = text.match(/([\d,]*\.?\d+)\s*days?\b/i);
-  if (daysMatch) {
-    return { value: parseFloat(daysMatch[1].replace(/,/g, "")), unit: "days" };
-  }
-  // Matches optional negative sign or parenthetical negatives, optional $, commas, decimals
-  const pctMatch = text.match(/[(-]?\s*\$?\s*([\d,]*\.?\d+)\s*%\s*\)?/);
-  if (pctMatch) {
-    const raw = parseFloat(pctMatch[1].replace(/,/g, ""));
-    const neg = /^\(|^-/.test(text.trim());
-    return { value: neg ? -raw : raw, unit: "%" };
-  }
-  const dollarMatch = text.match(/[(-]?\s*\$\s*([\d,]*\.?\d+)\s*M\s*\)?/);
-  if (dollarMatch) {
-    const raw = parseFloat(dollarMatch[1].replace(/,/g, ""));
-    const neg = /\(\s*\$/.test(text) || /-\s*\$/.test(text);
-    return { value: neg ? -raw : raw, unit: "$M" };
-  }
-  const xMatch = text.match(/[(-]?\s*([\d,]*\.?\d+)\s*x\s*\)?/);
-  if (xMatch) {
-    const raw = parseFloat(xMatch[1].replace(/,/g, ""));
-    const neg = /^\(|^-/.test(text.trim());
-    return { value: neg ? -raw : raw, unit: "x" };
-  }
-  return null;
-}
-
 export function formatUnit(unit) {
   if (unit === "%") return "%";
   if (unit === "$M") return "M";

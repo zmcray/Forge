@@ -49,8 +49,8 @@ export default function CalculationBuilder({
               onDrop={onDrop}
             />
           </div>
-          <span className="text-xl text-outline-variant">=</span>
-          <div className={`text-2xl font-bold transition-opacity duration-300 ${isRevealed ? "opacity-100 text-on-tertiary-container" : "opacity-30 text-outline-variant"}`}>
+          <span className="text-xl text-on-surface-variant">=</span>
+          <div className={`text-2xl font-bold transition-opacity duration-300 ${isRevealed ? "opacity-100 text-on-tertiary-container" : "opacity-30 text-on-surface-variant"}`}>
             {resultValue}
           </div>
         </div>
@@ -72,15 +72,15 @@ export default function CalculationBuilder({
             isIncorrect={incorrectFlash === leftZone.id}
             onDrop={onDrop}
           />
-          <span className="text-xl text-outline-variant">&times;</span>
+          <span className="text-xl text-on-surface-variant">&times;</span>
           <DropZone
             zone={rightZone}
             filledItem={getFilledItem(rightZone)}
             isIncorrect={incorrectFlash === rightZone.id}
             onDrop={onDrop}
           />
-          <span className="text-xl text-outline-variant">=</span>
-          <div className={`text-2xl font-bold transition-opacity duration-300 ${isRevealed ? "opacity-100 text-on-tertiary-container" : "opacity-30 text-outline-variant"}`}>
+          <span className="text-xl text-on-surface-variant">=</span>
+          <div className={`text-2xl font-bold transition-opacity duration-300 ${isRevealed ? "opacity-100 text-on-tertiary-container" : "opacity-30 text-on-surface-variant"}`}>
             {resultValue}
           </div>
           {isRevealed && resultLabel && (
@@ -101,7 +101,7 @@ export default function CalculationBuilder({
       <p className="text-sm text-on-surface-variant mb-4">{instruction}</p>
       <div className="flex flex-col gap-1.5 max-w-sm">
         <div className="flex items-center gap-2">
-          <span className="w-5 text-center text-outline-variant text-sm font-mono">&nbsp;</span>
+          <span className="w-5 text-center text-on-surface-variant text-sm font-mono">&nbsp;</span>
           <DropZone
             zone={baseZone}
             filledItem={getFilledItem(baseZone)}
@@ -111,7 +111,7 @@ export default function CalculationBuilder({
         </div>
         {addZones.map((zone) => (
           <div key={zone.id} className="flex items-center gap-2">
-            <span className="w-5 text-center text-outline-variant text-sm font-mono">+</span>
+            <span className="w-5 text-center text-on-surface-variant text-sm font-mono">+</span>
             <DropZone
               zone={zone}
               filledItem={getFilledItem(zone)}
@@ -122,8 +122,8 @@ export default function CalculationBuilder({
         ))}
         <div className="border-t-2 border-on-surface ml-7 mt-1" />
         <div className="flex items-center gap-2 ml-7">
-          <span className="text-outline-variant">=</span>
-          <span className={`text-xl font-bold transition-opacity duration-300 ${isRevealed ? "opacity-100 text-on-tertiary-container" : "opacity-30 text-outline-variant"}`}>
+          <span className="text-on-surface-variant">=</span>
+          <span className={`text-xl font-bold transition-opacity duration-300 ${isRevealed ? "opacity-100 text-on-tertiary-container" : "opacity-30 text-on-surface-variant"}`}>
             {resultValue}
           </span>
           {isRevealed && <span className="text-sm text-on-tertiary-container ml-1">{resultLabel}</span>}

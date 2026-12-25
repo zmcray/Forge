@@ -1,5 +1,8 @@
 {
   "ignoreCommand": "bash scripts/vercel-ignore.sh",
+  "functions": {
+    "api/chat.js": { "supportsCancellation": true }
+  },
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/" }
   ]

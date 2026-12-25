@@ -58,7 +58,7 @@ export default function PlaybookList() {
                 </div>
               </div>
 
-              <p className="text-[10px] uppercase tracking-widest text-outline-variant mb-2">
+              <p className="text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">
                 {company?.industry}
               </p>
 
@@ -73,7 +73,7 @@ export default function PlaybookList() {
                 <span className="px-1.5 py-0.5 rounded bg-tertiary-container text-on-tertiary-container">
                   {playbook.entryMetrics.adjustedEbitdaMargin}% margin
                 </span>
-                <span className="text-outline-variant">
+                <span className="text-on-surface-variant">
                   · {initiativeCount} initiatives · Target {playbook.exitTargets.moicTarget} MOIC
                 </span>
               </div>

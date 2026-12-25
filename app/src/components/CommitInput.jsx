@@ -1,10 +1,11 @@
 import { useId, useState } from "react";
 import { parseNumericInput } from "../utils/format";
+import { MAX_ANSWER_LENGTH } from "../utils/answerLimits";
 
 const MIN_QUALITATIVE_CHARS = 50;
 
 const INPUT_CLASS =
-  "w-full border border-outline-variant rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary focus:border-transparent bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/60 disabled:bg-surface-container disabled:text-on-surface-variant/50";
+  "w-full border border-outline-variant rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary focus:border-transparent bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/80 disabled:bg-surface-container disabled:text-on-surface-variant/50";
 
 function NumericInput({ disabled, numericValue, onNumericChange, expected }) {
   const inputId = useId();
@@ -33,6 +34,7 @@ function NumericInput({ disabled, numericValue, onNumericChange, expected }) {
           id={inputId}
           type="text"
           autoComplete="off"
+          data-numeric-answer
           className={`${INPUT_CLASS} px-3 py-2 font-mono`}
           placeholder="Enter your numeric answer..."
           value={shown}
@@ -68,7 +70,7 @@ export default function CommitInput({ mode, disabled, value, onChange, numericVa
           expected={expected}
         />
         <div>
-          <label className="block text-sm font-medium text-on-surface-variant/80 mb-1">Show your work (optional)</label>
+          <label className="block text-sm font-medium text-on-surface-variant mb-1">Show your work (optional)</label>
           <textarea
             className={`${INPUT_CLASS} min-h-[60px]`}
             placeholder="Walk through your calculation..."
@@ -82,7 +84,7 @@ export default function CommitInput({ mode, disabled, value, onChange, numericVa
   }
 
   const charCount = value.length;
-  const meetsMinimum = charCount >= MIN_QUALITATIVE_CHARS;
+  const meetsMinimum = charCount >= MIN_QUALITATIVE_CHARS && charCount <= MAX_ANSWER_LENGTH;
 
   return (
     <div>
@@ -93,9 +95,15 @@ export default function CommitInput({ mode, disabled, value, onChange, numericVa
         onChange={e => onChange(e.target.value)}
         disabled={disabled}
       />
-      <div className={`text-xs mt-1 ${meetsMinimum ? "text-success" : "text-on-surface-variant/60"}`}>
+      <div className={`text-xs mt-1 ${meetsMinimum ? "text-success" : "text-on-surface-variant"}`}>
         {charCount}/{MIN_QUALITATIVE_CHARS} characters {meetsMinimum ? "... ready to reveal" : "minimum"}
       </div>
+      {charCount > MAX_ANSWER_LENGTH && (
+        <p role="alert" className="text-xs text-error mt-1">
+          {charCount - MAX_ANSWER_LENGTH} characters over the {MAX_ANSWER_LENGTH} limit for AI grading.
+          Shorten it to continue.
+        </p>
+      )}
     </div>
   );
 }

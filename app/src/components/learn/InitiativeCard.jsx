@@ -30,26 +30,26 @@ export default function InitiativeCard({ initiative }) {
 
       <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs mb-3">
         <div>
-          <span className="text-outline-variant">Owner:</span>{" "}
+          <span className="text-on-surface-variant">Owner:</span>{" "}
           <span className="text-on-surface-variant">{initiative.owner}</span>
         </div>
         <div>
-          <span className="text-outline-variant">Timeline:</span>{" "}
+          <span className="text-on-surface-variant">Timeline:</span>{" "}
           <span className="text-on-surface-variant">{initiative.timeline}</span>
         </div>
         <div>
-          <span className="text-outline-variant">Start:</span>{" "}
+          <span className="text-on-surface-variant">Start:</span>{" "}
           <span className="text-on-surface-variant">{initiative.startCondition}</span>
         </div>
         <div>
-          <span className="text-outline-variant">Resources:</span>{" "}
+          <span className="text-on-surface-variant">Resources:</span>{" "}
           <span className="text-on-surface-variant">{initiative.resources}</span>
         </div>
       </div>
 
       {/* Success Metrics */}
       <div className="mb-2">
-        <p className="text-[10px] uppercase tracking-widest text-outline-variant mb-1">
+        <p className="text-[10px] uppercase tracking-widest text-on-surface-variant mb-1">
           Success Metrics
         </p>
         <ul className="space-y-0.5">
@@ -68,7 +68,7 @@ export default function InitiativeCard({ initiative }) {
       {/* Dependencies */}
       {initiative.dependencies.length > 0 && (
         <div>
-          <p className="text-[10px] uppercase tracking-widest text-outline-variant mb-1">
+          <p className="text-[10px] uppercase tracking-widest text-on-surface-variant mb-1">
             Dependencies
           </p>
           <div className="flex flex-wrap gap-1">

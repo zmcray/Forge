@@ -43,7 +43,12 @@ export default function useCompanyGeneration({ onGeneratedCompany }) {
     dispatch({ type: "GENERATE_START" });
 
     try {
-      const company = await forgeFetch("/api/generate", {}, { signal: controller.signal });
+      const company = await forgeFetch(
+        "/api/generate",
+        {},
+        // Just past the function's 60s limit.
+        { signal: controller.signal, timeoutMs: 65000 }
+      );
       if (controller.signal.aborted) return;
 
       onGeneratedCompany(company);
@@ -55,7 +60,10 @@ export default function useCompanyGeneration({ onGeneratedCompany }) {
         type: "GENERATE_ERROR",
         // Non-OK API responses (e.g. 502 from generation retries exhausting)
         // keep the friendly fixed message rather than surfacing server text.
-        payload: err instanceof ApiError ? GENERATION_FAILED : err.message || GENERATION_FAILED,
+        payload:
+          err instanceof ApiError || err.name === "TimeoutError"
+            ? GENERATION_FAILED
+            : err.message || GENERATION_FAILED,
       });
     } finally {
       if (abortRef.current === controller) {

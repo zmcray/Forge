@@ -181,6 +181,7 @@ export default function PracticeScreen({ session }) {
                     question={q}
                     index={i}
                     onScore={handleScore}
+                    draftKey={session.draftKey}
                     companyContext={buildCompanyContext(co)}
                   />
                 ))}

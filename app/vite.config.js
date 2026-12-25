@@ -116,14 +116,8 @@ function apiDevPlugin() {
           return;
         }
 
-        res.writeHead(200, {
-          "Content-Type": "text/event-stream",
-          "Cache-Control": "no-cache",
-          "Connection": "keep-alive",
-        });
-
         const ac = new AbortController();
-        req.on("close", () => ac.abort());
+        res.on("close", () => ac.abort());
 
         try {
           const { POST } = await import("./api/chat.js");
@@ -137,6 +131,7 @@ function apiDevPlugin() {
           });
 
           const response = await POST(request);
+          res.writeHead(response.status, Object.fromEntries(response.headers));
           const reader = response.body.getReader();
           const decoder = new TextDecoder();
 

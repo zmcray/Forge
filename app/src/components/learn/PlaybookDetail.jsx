@@ -134,7 +134,7 @@ export default function PlaybookDetail() {
 
       {/* Header */}
       <div className="mb-6">
-        <p className="text-[10px] uppercase tracking-widest text-outline-variant mb-1">
+        <p className="text-[10px] uppercase tracking-widest text-on-surface-variant mb-1">
           {company?.industry}
         </p>
         <h2 className="text-xl font-bold text-on-surface mb-2">
@@ -147,7 +147,7 @@ export default function PlaybookDetail() {
         {/* Entry/Exit metrics */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="bg-surface-container-low rounded-lg p-3 text-center">
-            <p className="text-[10px] uppercase tracking-widest text-outline-variant">
+            <p className="text-[10px] uppercase tracking-widest text-on-surface-variant">
               Entry Revenue
             </p>
             <p className="text-lg font-bold text-on-surface">
@@ -155,7 +155,7 @@ export default function PlaybookDetail() {
             </p>
           </div>
           <div className="bg-surface-container-low rounded-lg p-3 text-center">
-            <p className="text-[10px] uppercase tracking-widest text-outline-variant">
+            <p className="text-[10px] uppercase tracking-widest text-on-surface-variant">
               Entry Margin
             </p>
             <p className="text-lg font-bold text-on-surface">
@@ -163,7 +163,7 @@ export default function PlaybookDetail() {
             </p>
           </div>
           <div className="bg-surface-container-low rounded-lg p-3 text-center">
-            <p className="text-[10px] uppercase tracking-widest text-outline-variant">
+            <p className="text-[10px] uppercase tracking-widest text-on-surface-variant">
               Exit Revenue Target
             </p>
             <p className="text-lg font-bold text-primary">
@@ -171,7 +171,7 @@ export default function PlaybookDetail() {
             </p>
           </div>
           <div className="bg-surface-container-low rounded-lg p-3 text-center">
-            <p className="text-[10px] uppercase tracking-widest text-outline-variant">
+            <p className="text-[10px] uppercase tracking-widest text-on-surface-variant">
               MOIC Target
             </p>
             <p className="text-lg font-bold text-primary">
@@ -183,7 +183,7 @@ export default function PlaybookDetail() {
 
       {/* Primary Levers */}
       <div className="mb-6">
-        <p className="text-[10px] uppercase tracking-widest text-outline-variant mb-2">
+        <p className="text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">
           Primary Levers
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -214,7 +214,7 @@ export default function PlaybookDetail() {
         </h3>
         <div className="grid grid-cols-2 gap-4 mb-3">
           <div>
-            <p className="text-[10px] uppercase tracking-widest text-outline-variant">
+            <p className="text-[10px] uppercase tracking-widest text-on-surface-variant">
               Year 1 EBITDA
             </p>
             <p className="text-lg font-bold text-on-surface">
@@ -222,7 +222,7 @@ export default function PlaybookDetail() {
             </p>
           </div>
           <div>
-            <p className="text-[10px] uppercase tracking-widest text-outline-variant">
+            <p className="text-[10px] uppercase tracking-widest text-on-surface-variant">
               % of 3-Year Plan in Year 1
             </p>
             <p className="text-lg font-bold text-primary">
@@ -252,14 +252,14 @@ export default function PlaybookDetail() {
           onChange={(e) => setAnswer(e.target.value)}
           disabled={revealed}
           placeholder="Type your analysis here (minimum 50 characters)..."
-          className="w-full h-32 p-3 text-sm bg-surface-container-low border border-outline-variant/40 rounded-lg text-on-surface placeholder:text-outline-variant resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
+          className="w-full h-32 p-3 text-sm bg-surface-container-low border border-outline-variant/40 rounded-lg text-on-surface placeholder:text-on-surface-variant resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
         />
         <div className="flex items-center justify-between mt-2">
           <span
             className={`text-xs ${
               answer.length >= 50
                 ? "text-on-surface-variant"
-                : "text-outline-variant"
+                : "text-on-surface-variant"
             }`}
           >
             {answer.length}/50 characters
@@ -271,7 +271,7 @@ export default function PlaybookDetail() {
               className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${
                 answer.length >= 50
                   ? "bg-primary text-on-primary hover:opacity-90"
-                  : "bg-outline-variant/30 text-outline-variant cursor-not-allowed"
+                  : "bg-outline-variant/30 text-on-surface-variant cursor-not-allowed"
               }`}
             >
               Submit & Evaluate
@@ -298,7 +298,7 @@ export default function PlaybookDetail() {
 
             {/* Model answer (acceptance criteria) */}
             <div className="mt-4 bg-surface-container-low rounded-lg p-4">
-              <p className="text-[10px] uppercase tracking-widest text-outline-variant mb-2">
+              <p className="text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">
                 Key Criteria
               </p>
               <ul className="space-y-1">
@@ -331,7 +331,7 @@ export default function PlaybookDetail() {
           value={notes}
           onChange={handleNotesChange}
           placeholder="Capture your thoughts on this playbook..."
-          className="w-full h-24 p-3 text-sm bg-surface-container-low border border-outline-variant/40 rounded-lg text-on-surface placeholder:text-outline-variant resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="w-full h-24 p-3 text-sm bg-surface-container-low border border-outline-variant/40 rounded-lg text-on-surface placeholder:text-on-surface-variant resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
         />
       </div>
 

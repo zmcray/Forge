@@ -1,8 +1,8 @@
-import { COMPANIES } from "../data/companies";
 import { CONCEPT_CARDS } from "../data/conceptCards";
 import { VALUE_LEVERS } from "../data/valueLevers";
 import { PLAYBOOKS } from "../data/playbooks";
 import { BRIDGE_SCENARIOS } from "../data/valueBridge";
+import { isCaseAtomType, resolveCaseAtom } from "./resolveCaseAtom";
 
 const LEARN_REGISTRY = {
   concept: { items: () => CONCEPT_CARDS, path: "concepts" },
@@ -19,16 +19,11 @@ const LEARN_REGISTRY = {
  * renamed or removed between sessions; stale atoms must not crash review).
  *
  * - company-question: `{ kind, title, company, question }` (replayable in QuestionCard)
- * - concept/lever/playbook/bridge: `{ kind, title, link }` into the learn surface
+ * - concept/lever/playbook/bridge: `{ kind, title, link, linkLabel }` into the learn surface
+ * - consult stages: `{ kind, title, link, linkLabel }` into Consult
  */
 export function resolveAtom(atomId, atomType) {
-  if (atomType === "company-question") {
-    for (const company of COMPANIES) {
-      const question = (company.questions || []).find((q) => q.id === atomId);
-      if (question) return { kind: atomType, title: question.q, company, question };
-    }
-    return null;
-  }
+  if (isCaseAtomType(atomType)) return resolveCaseAtom(atomId, atomType);
 
   const registry = LEARN_REGISTRY[atomType];
   if (!registry) return null;
@@ -38,5 +33,6 @@ export function resolveAtom(atomId, atomType) {
     kind: atomType,
     title: item.title || item.label || item.name || atomId,
     link: `/learn/${registry.path}/${atomId}`,
+    linkLabel: "Open in Learn",
   };
 }

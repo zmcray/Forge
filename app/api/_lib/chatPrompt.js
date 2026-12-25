@@ -1,9 +1,13 @@
 // Server-side chat prompt assembly for /api/chat (MCR-390).
 //
-// The client sends only a mode enum plus small validated params (IDs into
-// server-owned data, or a tightly schema-checked generated company). The
-// actual system prompt is assembled HERE from server-owned templates and data,
-// so the endpoint cannot be used as a general-purpose Claude proxy.
+// The client sends a mode enum plus small validated params (IDs into
+// server-owned data, or a schema-checked generated company). The system prompt
+// is assembled HERE, so a client cannot replace it (MCR-390).
+//
+// What that does not do: chat messages are free text, so a caller can still ask
+// off-topic questions. The real limits are a fixed model, 1024 output tokens,
+// 20 messages (2000 chars per user turn, 8000 per assistant turn), capped
+// company text, and a best-effort per-instance rate limit.
 
 import { LEARN_CONTENT } from "../../src/data/learnContent.js";
 import { COMPANIES } from "../../src/data/companies.js";
@@ -22,17 +26,22 @@ export const CHAT_PROMPT_MODES = Object.freeze([
   "practice-socratic",
 ]);
 
-// Caps for the small free-text params a client may still supply.
+// Caps for the free-text params a client may supply. Text that /api/generate or
+// /api/evaluate produced is truncated to fit, never rejected.
 const MAX_GAP_ITEMS = 5;
 const MAX_GAP_LENGTH = 300;
 const MAX_SHORT_STRING = 120;
-const MAX_TEXT_FIELD = 2000;
+const MAX_TEXT_FIELD = 2000; // beyond this, reject
+const KEPT_TEXT_FIELD = 1000; // what reaches the prompt
 const MAX_FLAG_ITEMS = 10;
+const KEPT_FLAG_ITEMS = 6;
 const MAX_FLAG_LENGTH = 300;
 const MAX_QUESTIONS = 10;
+const KEPT_QUESTIONS = 6;
 const MAX_QUESTION_LENGTH = 500;
 const MAX_ANSWER_LENGTH = 1500;
 const MAX_METRIC_KEYS = 30;
+const MAX_KEY_LENGTH = 40;
 
 export class ChatValidationError extends Error {}
 
@@ -49,6 +58,12 @@ function optionalString(value, max, label) {
 function requiredString(value, max, label) {
   if (typeof value !== "string" || !value.trim() || value.length > max) fail(`Invalid ${label}`);
   return value;
+}
+
+function truncatedString(value, max, label) {
+  if (value == null) return undefined;
+  if (typeof value !== "string") fail(`Invalid ${label}`);
+  return value.slice(0, max);
 }
 
 function optionalStringArray(value, maxItems, maxLength, label) {
@@ -70,7 +85,7 @@ function numericTree(value, label, depth = 0) {
     return value;
   }
   if (Array.isArray(value)) {
-    if (value.length > 12) fail(`Invalid ${label}`);
+    if (depth > 3 || value.length > 12) fail(`Invalid ${label}`);
     return value.map(v => numericTree(v, label, depth + 1));
   }
   if (typeof value === "object") {
@@ -80,7 +95,9 @@ function numericTree(value, label, depth = 0) {
     const out = {};
     for (const [key, v] of entries) {
       if (key.length > 60) fail(`Invalid ${label}`);
-      out[key] = numericTree(v, label, depth + 1);
+      // Keys reach the prompt too, so they must look like field names.
+      const name = /^\w+$/.test(key) ? key.slice(0, MAX_KEY_LENGTH) : "other";
+      out[name] = numericTree(v, label, depth + 1);
     }
     return out;
   }
@@ -92,7 +109,11 @@ function validateLlmResult(llmResult) {
   if (typeof llmResult !== "object" || Array.isArray(llmResult)) fail("Invalid llmResult");
   const score = llmResult.score;
   if (!Number.isInteger(score) || score < 1 || score > 5) fail("Invalid llmResult score");
-  const gaps = optionalStringArray(llmResult.gaps, MAX_GAP_ITEMS, MAX_GAP_LENGTH, "llmResult gaps") || [];
+  const rawGaps = llmResult.gaps ?? [];
+  if (!Array.isArray(rawGaps)) fail("Invalid llmResult gaps");
+  const gaps = rawGaps
+    .slice(0, MAX_GAP_ITEMS)
+    .map(gap => truncatedString(gap ?? "", MAX_GAP_LENGTH, "llmResult gaps"));
   return { score, gaps };
 }
 
@@ -109,14 +130,14 @@ function validateGeneratedCompany(company) {
     name: requiredString(company.name, MAX_SHORT_STRING, "company name"),
     industry: optionalString(company.industry, MAX_SHORT_STRING, "company industry"),
     revenue: company.revenue == null ? undefined : numericTree(company.revenue, "company revenue"),
-    description: optionalString(company.description, MAX_TEXT_FIELD, "company description"),
-    context: optionalString(company.context, MAX_TEXT_FIELD, "company context"),
+    description: optionalString(company.description, MAX_TEXT_FIELD, "company description")?.slice(0, KEPT_TEXT_FIELD),
+    context: optionalString(company.context, MAX_TEXT_FIELD, "company context")?.slice(0, KEPT_TEXT_FIELD),
     keyMetrics: numericTree(company.keyMetrics, "keyMetrics"),
     incomeStatement: numericTree(company.incomeStatement, "incomeStatement"),
     balanceSheet: numericTree(company.balanceSheet, "balanceSheet"),
     cashFlow: numericTree(company.cashFlow, "cashFlow"),
-    redFlags: optionalStringArray(company.redFlags, MAX_FLAG_ITEMS, MAX_FLAG_LENGTH, "redFlags"),
-    greenFlags: optionalStringArray(company.greenFlags, MAX_FLAG_ITEMS, MAX_FLAG_LENGTH, "greenFlags"),
+    redFlags: optionalStringArray(company.redFlags, MAX_FLAG_ITEMS, MAX_FLAG_LENGTH, "redFlags")?.slice(0, KEPT_FLAG_ITEMS),
+    greenFlags: optionalStringArray(company.greenFlags, MAX_FLAG_ITEMS, MAX_FLAG_LENGTH, "greenFlags")?.slice(0, KEPT_FLAG_ITEMS),
     questions: validateGeneratedQuestions(company.questions),
   };
 }
@@ -124,12 +145,12 @@ function validateGeneratedCompany(company) {
 function validateGeneratedQuestions(questions) {
   if (questions == null) return [];
   if (!Array.isArray(questions) || questions.length > MAX_QUESTIONS) fail("Invalid questions");
-  return questions.map(q => {
+  return questions.slice(0, KEPT_QUESTIONS).map(q => {
     if (typeof q !== "object" || q === null) fail("Invalid questions");
     return {
       type: optionalString(q.type, 30, "question type"),
-      q: requiredString(q.q ?? q.question, MAX_QUESTION_LENGTH, "question text"),
-      answer: optionalString(q.answer ?? q.modelAnswer, MAX_ANSWER_LENGTH, "question answer"),
+      q: requiredString(truncatedString(q.q ?? q.question, MAX_QUESTION_LENGTH, "question text"), MAX_QUESTION_LENGTH, "question text"),
+      answer: truncatedString(q.answer ?? q.modelAnswer, MAX_ANSWER_LENGTH, "question answer"),
     };
   });
 }

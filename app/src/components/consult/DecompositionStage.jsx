@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import CommitInput from "../CommitInput";
 import ProcessMapReveal from "./ProcessMapReveal";
 import { LLMGrading, LLMFeedbackSkeleton } from "../LLMFeedback";
-import useLLMEvaluation from "../../hooks/useLLMEvaluation";
 import { useScoringDispatch } from "../../contexts/ScoringContext";
 import { buildProcessMapSummary } from "../../utils/processMapSummary";
 import { buildCompanyContext } from "../../utils/buildCompanyContext";
+import { clearDraft, openDraft, readStoredCard, saveCard } from "../../utils/draftStore";
+import { cancelGrade, ensureGrade, recordOnce, startGrade, useGrade } from "../../utils/gradeRunner";
+import { MAX_ANSWER_LENGTH } from "../../utils/answerLimits";
 
 // Static nudges against blank-page freeze (MCR-96 usability note): each
 // inserts a scaffold sentence into the textarea rather than answering for you.
@@ -21,42 +23,83 @@ const STARTER_PROMPTS = [
  * decomposition against it via the existing evaluate pipeline.
  */
 export default function DecompositionStage({ company, operations, onComplete }) {
-  const [phase, setPhase] = useState("commit"); // commit | revealed
-  const [answer, setAnswer] = useState("");
+  const draftKey = `consult:${company.id}`;
+  // The typed decomposition is kept per company, and grading runs outside this
+  // component, so neither leaving nor continuing can lose it.
+  const [initial] = useState(() => {
+    const draft = openDraft(draftKey);
+    return { runId: draft.runId, card: draft.cards.decompose ?? { phase: "commit", text: "" } };
+  });
+  const [card, setCard] = useState(initial.card);
+  const { phase, text: answer } = card;
   const { addScore } = useScoringDispatch();
-  const { llmResult, llmLoading, llmError, evaluate } = useLLMEvaluation({
-    resetKey: company.id,
+  const gradeKey = `${draftKey}/${initial.runId}`;
+  const job = useGrade(gradeKey);
+  const llmResult = job?.result ?? card.result;
+  const llmLoading = job?.status === "loading";
+  const llmError = job?.status === "error" && (job.error ?? true);
+
+  const update = (patch) => {
+    const next = { ...card, ...patch };
+    setCard(next);
+    saveCard(draftKey, "decompose", next, initial.runId);
+  };
+  const setAnswer = (text) => update({ text });
+
+  const tooLong = answer.length > MAX_ANSWER_LENGTH;
+  const canCommit = answer.trim().length >= CommitInput.MIN_QUALITATIVE_CHARS && !tooLong;
+
+  const payload = () => ({
+    userAnswer: answer,
+    // /api/evaluate allowlists risk|diagnostic|thesis; the decomposition
+    // task is diagnostic in nature. Persisted questionType differs (below).
+    questionType: "diagnostic",
+    questionText: `Decompose ${company.name}'s operations into its major functions. For each: estimated headcount, share of cost structure (COGS vs SG&A), the manual sub-processes involved, and the tools in use.`,
+    modelAnswer: buildProcessMapSummary(operations),
+    companyContext: buildCompanyContext(company),
   });
 
-  const canCommit = answer.trim().length >= CommitInput.MIN_QUALITATIVE_CHARS;
+  const record = (data) => recordOnce(gradeKey, () => {
+    if (readStoredCard(draftKey, initial.runId, "decompose")?.result) return; // another tab did
+    addScore({
+      companyId: company.id,
+      questionType: "process-decomposition",
+      score: data.score,
+      delta: null,
+      unit: null,
+      atomId: `stage2-decompose-${company.id}`,
+      atomType: "process-decomposition",
+      answer,
+      feedback: {
+        strengths: data.strengths ?? [],
+        gaps: data.gaps ?? [],
+        suggestion: data.suggestion ?? "",
+      },
+    });
+    saveCard(draftKey, "decompose", { phase: "revealed", text: answer, result: data }, initial.runId);
+  });
 
   const handleCommit = () => {
-    setPhase("revealed");
-    evaluate({
-      userAnswer: answer,
-      // /api/evaluate allowlists risk|diagnostic|thesis; the decomposition
-      // task is diagnostic in nature. Persisted questionType differs (below).
-      questionType: "diagnostic",
-      questionText: `Decompose ${company.name}'s operations into its major functions. For each: estimated headcount, share of cost structure (COGS vs SG&A), the manual sub-processes involved, and the tools in use.`,
-      modelAnswer: buildProcessMapSummary(operations),
-      companyContext: buildCompanyContext(company),
-    }).then((outcome) => {
-      if (outcome.status !== "success") return;
-      addScore({
-        companyId: company.id,
-        questionType: "process-decomposition",
-        score: outcome.data.score,
-        delta: null,
-        unit: null,
-        atomId: `stage2-decompose-${company.id}`,
-        atomType: "process-decomposition",
-        feedback: {
-          strengths: outcome.data.strengths ?? [],
-          gaps: outcome.data.gaps ?? [],
-          suggestion: outcome.data.suggestion ?? "",
-        },
-      });
-    });
+    update({ phase: "revealed" });
+    startGrade(gradeKey, payload(), record);
+  };
+
+  // Only offered for an answer too long to grade, which would otherwise be stuck.
+  const handleEdit = () => {
+    cancelGrade(gradeKey);
+    update({ phase: "commit" });
+  };
+
+  // Resume grading an answer that was committed but never scored.
+  useEffect(() => {
+    if (phase === "revealed" && !card.result) ensureGrade(gradeKey, payload(), record);
+  });
+
+  // Once graded the answer is on record, so the draft has done its job. A
+  // pending or failed grade keeps the draft for next time.
+  const handleContinue = () => {
+    if (llmResult) clearDraft(draftKey);
+    onComplete();
   };
 
   return (
@@ -75,7 +118,7 @@ export default function DecompositionStage({ company, operations, onComplete }) 
             {STARTER_PROMPTS.map((prompt) => (
               <button
                 key={prompt}
-                onClick={() => setAnswer((a) => (a ? `${a}\n${prompt}` : prompt))}
+                onClick={() => setAnswer(answer ? `${answer}\n${prompt}` : prompt)}
                 className="text-xs px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container hover:opacity-80 transition-opacity text-left"
               >
                 {prompt.trim()}
@@ -86,7 +129,7 @@ export default function DecompositionStage({ company, operations, onComplete }) 
           <button
             onClick={handleCommit}
             disabled={!canCommit}
-            className={`mt-3 px-4 py-2 text-sm rounded-lg transition-colors ${canCommit ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-low text-on-surface-variant/40 cursor-not-allowed"}`}
+            className={`mt-3 px-4 py-2 text-sm rounded-lg transition-colors ${canCommit ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-low text-on-surface-variant cursor-not-allowed"}`}
           >
             Commit Decomposition
           </button>
@@ -114,12 +157,21 @@ export default function DecompositionStage({ company, operations, onComplete }) 
             {llmResult && <LLMGrading result={llmResult} />}
             {llmError && !llmLoading && (
               <p className="text-xs text-warning mb-2">
-                AI grading unavailable. Compare your decomposition against the
-                map above, then continue.
+                {llmError?.userMessage ?? "AI grading unavailable."} Compare your
+                decomposition against the map above, then continue. Your answer is
+                saved on this device.
               </p>
             )}
+            {tooLong && !llmResult && !llmLoading && (
+              <button
+                onClick={handleEdit}
+                className="mr-2 px-4 py-2 text-sm rounded-lg bg-secondary-container text-on-secondary-container hover:opacity-90 transition-colors"
+              >
+                Edit answer
+              </button>
+            )}
             <button
-              onClick={onComplete}
+              onClick={handleContinue}
               className="px-4 py-2 text-sm rounded-lg bg-primary text-on-primary hover:opacity-90 transition-colors"
             >
               Continue to Opportunity Ranking

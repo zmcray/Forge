@@ -41,7 +41,7 @@ export default function PhaseBlock({ phaseKey, phase }) {
 
       {/* Objective */}
       <div className="bg-surface-container-lowest ghost-border rounded-lg p-3 mb-4">
-        <p className="text-[10px] uppercase tracking-widest text-outline-variant mb-1">
+        <p className="text-[10px] uppercase tracking-widest text-on-surface-variant mb-1">
           Objective
         </p>
         <p className="text-sm text-on-surface leading-snug">
@@ -58,22 +58,22 @@ export default function PhaseBlock({ phaseKey, phase }) {
 
       {/* Expected Value Creation */}
       <div className="bg-surface-container-high/50 rounded-lg p-3">
-        <p className="text-[10px] uppercase tracking-widest text-outline-variant mb-2">
+        <p className="text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">
           Expected Value Creation
         </p>
         <div className="grid grid-cols-3 gap-3 text-center">
           <div>
-            <p className="text-xs text-outline-variant">Revenue</p>
+            <p className="text-xs text-on-surface-variant">Revenue</p>
             <p className="text-sm font-semibold text-on-surface">{ev.revenue}</p>
           </div>
           <div>
-            <p className="text-xs text-outline-variant">EBITDA Margin</p>
+            <p className="text-xs text-on-surface-variant">EBITDA Margin</p>
             <p className="text-sm font-semibold text-on-surface">
               {ev.ebitdaMargin}
             </p>
           </div>
           <div>
-            <p className="text-xs text-outline-variant">EBITDA $</p>
+            <p className="text-xs text-on-surface-variant">EBITDA $</p>
             <p className="text-sm font-semibold text-primary">{ev.ebitdaDollars}</p>
           </div>
         </div>

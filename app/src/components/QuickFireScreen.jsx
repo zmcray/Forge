@@ -28,15 +28,15 @@ export default function QuickFireScreen() {
     if (phase === "screen") {
       setTimer(QUICK_FIRE_SECONDS);
       setIsExpired(false);
+      // Read the clock: background tabs throttle intervals.
+      const deadline = Date.now() + QUICK_FIRE_SECONDS * 1000;
       intervalRef.current = setInterval(() => {
-        setTimer(prev => {
-          if (prev <= 1) {
-            setIsExpired(true);
-            clearInterval(intervalRef.current);
-            return 0;
-          }
-          return prev - 1;
-        });
+        const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        setTimer(left);
+        if (left === 0) {
+          setIsExpired(true);
+          clearInterval(intervalRef.current);
+        }
       }, 1000);
     }
     return () => clearInterval(intervalRef.current);
@@ -157,7 +157,7 @@ export default function QuickFireScreen() {
             </button>
           </div>
           <textarea
-            className="w-full border border-outline-variant/30 bg-surface-container-low rounded-lg p-3 text-sm text-on-surface min-h-[60px] focus:ring-2 focus:ring-primary focus:border-transparent placeholder:text-outline-variant"
+            className="w-full border border-outline-variant/30 bg-surface-container-low rounded-lg p-3 text-sm text-on-surface min-h-[60px] focus:ring-2 focus:ring-primary focus:border-transparent placeholder:text-on-surface-variant"
             placeholder="Why? One sentence..."
             value={reasoning}
             onChange={e => setReasoning(e.target.value)}
@@ -165,7 +165,7 @@ export default function QuickFireScreen() {
           <button
             onClick={handleSubmit}
             disabled={!decision || reasoning.length < 10}
-            className={`mt-3 w-full py-2 text-sm font-semibold rounded-lg transition-colors ${decision && reasoning.length >= 10 ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-low text-outline-variant cursor-not-allowed"}`}
+            className={`mt-3 w-full py-2 text-sm font-semibold rounded-lg transition-colors ${decision && reasoning.length >= 10 ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-low text-on-surface-variant cursor-not-allowed"}`}
           >
             Submit Decision
           </button>

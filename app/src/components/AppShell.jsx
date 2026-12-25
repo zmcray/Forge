@@ -143,7 +143,7 @@ export default function AppShell({ activeView, onNavigate, theme, onToggleTheme,
               placeholder="Search companies, metrics..."
               readOnly
               onClick={onSearchOpen}
-              className="pl-10 pr-4 py-2 text-sm bg-surface-container-low rounded-lg w-72 text-on-surface-variant placeholder:text-outline-variant cursor-pointer focus:outline-none hover:bg-surface-container-high transition-colors"
+              className="pl-10 pr-4 py-2 text-sm bg-surface-container-low rounded-lg w-72 text-on-surface-variant placeholder:text-on-surface-variant cursor-pointer focus:outline-none hover:bg-surface-container-high transition-colors"
             />
           </div>
 

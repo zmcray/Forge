@@ -3,7 +3,6 @@ import {
   formatCurrency,
   formatPercent,
   formatMultiple,
-  extractNumericValue,
   formatExpected,
   formatValue,
   parseNumericInput,
@@ -110,79 +109,6 @@ describe("formatMultiple", () => {
   it("returns fallback for null and NaN", () => {
     expect(formatMultiple(null)).toBe("--x");
     expect(formatMultiple(NaN)).toBe("--x");
-  });
-});
-
-describe("extractNumericValue", () => {
-  it("extracts percentage values", () => {
-    const result = extractNumericValue("Adjusted EBITDA margin is ~16.9%");
-    expect(result).toEqual({ value: 16.9, unit: "%" });
-  });
-
-  it("extracts dollar-M values", () => {
-    const result = extractNumericValue("EBITDA of $5.5M");
-    expect(result).toEqual({ value: 5.5, unit: "$M" });
-  });
-
-  it("extracts multiple values", () => {
-    const result = extractNumericValue("Trading at 6.5x EBITDA");
-    expect(result).toEqual({ value: 6.5, unit: "x" });
-  });
-
-  it("returns null for no match", () => {
-    expect(extractNumericValue("No numbers here")).toBeNull();
-  });
-
-  it("extracts integer percentages", () => {
-    const result = extractNumericValue("Growth of 15%");
-    expect(result).toEqual({ value: 15, unit: "%" });
-  });
-
-  it("extracts negative percentages", () => {
-    expect(extractNumericValue("-5%")).toEqual({ value: -5, unit: "%" });
-  });
-
-  it("extracts parenthetical negative dollar values", () => {
-    expect(extractNumericValue("($5.0M)")).toEqual({ value: -5.0, unit: "$M" });
-  });
-
-  it("extracts comma-separated dollar values", () => {
-    expect(extractNumericValue("$1,234.5M")).toEqual({ value: 1234.5, unit: "$M" });
-  });
-
-  it("extracts decimal-only percentages", () => {
-    expect(extractNumericValue(".5%")).toEqual({ value: 0.5, unit: "%" });
-  });
-
-  it("extracts negative multiples", () => {
-    expect(extractNumericValue("-3.2x")).toEqual({ value: -3.2, unit: "x" });
-  });
-
-  it("extracts parenthetical negative percentages", () => {
-    expect(extractNumericValue("(12.5%)")).toEqual({ value: -12.5, unit: "%" });
-  });
-
-  it("extracts negative dollar values with dash", () => {
-    expect(extractNumericValue("-$5M")).toEqual({ value: -5, unit: "$M" });
-  });
-
-  it("extracts days from working-capital answers, ignoring $M inside the formula", () => {
-    expect(
-      extractNumericValue(
-        "DSO = ($6.8M / $48.2M) x 365 = 51.5 days. Above the 45-day benchmark, meaning slow-paying customers."
-      )
-    ).toEqual({ value: 51.5, unit: "days" });
-  });
-
-  it("extracts days for whole-number answers", () => {
-    expect(extractNumericValue("CCC = 51.5 + 30.0 - 47.7 = 33.8 days.")).toEqual({
-      value: 33.8,
-      unit: "days",
-    });
-  });
-
-  it("does not match hyphenated 'day' phrases", () => {
-    expect(extractNumericValue("Above the 45-day benchmark.")).toBeNull();
   });
 });
 

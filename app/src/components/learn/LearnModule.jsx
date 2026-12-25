@@ -199,7 +199,7 @@ export default function LearnModule() {
               <button
                 onClick={handlePrev}
                 disabled={isFirst}
-                className={`px-4 py-2 text-sm rounded-lg transition-colors ${isFirst ? "text-outline-variant cursor-not-allowed" : "text-on-surface-variant hover:bg-surface-container-low"}`}
+                className={`px-4 py-2 text-sm rounded-lg transition-colors ${isFirst ? "text-on-surface-variant cursor-not-allowed" : "text-on-surface-variant hover:bg-surface-container-low"}`}
               >
                 Previous
               </button>

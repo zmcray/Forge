@@ -10,6 +10,7 @@ export const SSE_EVENT_TYPES = {
   DELTA: "delta",
   DONE: "done",
   ERROR: "error",
+  TRUNCATED: "truncated",
 };
 
 export const CHAT_ERROR_MESSAGES = {
@@ -22,6 +23,9 @@ export const deltaFrame = text =>
 
 export const doneFrame = () =>
   `data: ${JSON.stringify({ type: SSE_EVENT_TYPES.DONE })}\n\n`;
+
+export const truncatedFrame = () =>
+  `data: ${JSON.stringify({ type: SSE_EVENT_TYPES.TRUNCATED })}\n\n`;
 
 export const errorFrame = message =>
   `data: ${JSON.stringify({ type: SSE_EVENT_TYPES.ERROR, message })}\n\n`;

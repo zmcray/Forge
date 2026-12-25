@@ -1,8 +1,9 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useSyncExternalStore } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import useReviewQueue from "../hooks/useReviewQueue";
 import { useScoringDispatch } from "../contexts/ScoringContext";
 import { resolveAtom } from "../utils/resolveAtom";
+import { clearDraft, draftStore, getDraft, openDraft } from "../utils/draftStore";
 import { buildCompanyContext } from "../utils/buildCompanyContext";
 import QuestionCard from "./QuestionCard";
 
@@ -24,7 +25,7 @@ function SelfMarkCard({ atom, resolved, onMark }) {
       <p className="text-sm text-on-surface-variant mb-4">
         Recall what you know, then revisit the material if you need it.{" "}
         <Link to={resolved.link} className="text-primary font-medium hover:underline">
-          Open in Learn
+          {resolved.linkLabel}
         </Link>
       </p>
       <div className="flex gap-2">
@@ -42,11 +43,22 @@ function SelfMarkCard({ atom, resolved, onMark }) {
   );
 }
 
+const draftKeyFor = (atomId) => `review:${atomId}`;
+
+// Resume a half-typed review, but never one that was already scored: if the
+// user left before pressing Next, this is a new review of the same question.
+function openReviewDraft(atomId) {
+  const key = draftKeyFor(atomId);
+  const card = getDraft(key)?.cards[atomId];
+  if (card && (card.phase === "scored" || card.retry)) clearDraft(key);
+  openDraft(key);
+}
+
 /**
  * v1 review session: walks due atoms in priority order. Company questions
- * replay through QuestionCard against the real company; learn atoms
- * (concept/lever/bridge/playbook) self-mark. Atoms drop out of the queue as
- * their rescheduled nextDue moves into the future.
+ * replay through QuestionCard against the real company; learn and consult atoms
+ * self-mark. A replayed question stays on screen, feedback and all, until the
+ * user presses Next, even though its atom has already left the due queue.
  */
 export default function ReviewScreen() {
   const navigate = useNavigate();
@@ -56,6 +68,31 @@ export default function ReviewScreen() {
   // Guards against re-surfacing mid-propagation; the SRS reschedule removes
   // reviewed atoms from dueAtoms on the next snapshot anyway.
   const [reviewedIds, setReviewedIds] = useState(() => new Set());
+  const [held, setHeld] = useState(null); // { atom, resolved }
+  // Read from the draft, not a callback: a grade can be recorded by an earlier
+  // visit's card and still land on this one.
+  const heldId = held?.atom.atomId;
+  const heldCard = useSyncExternalStore(draftStore.subscribe, () =>
+    heldId ? (getDraft(draftKeyFor(heldId))?.cards[heldId] ?? null) : null,
+  );
+  const scored = heldCard?.phase === "scored" || Boolean(heldCard?.retry);
+
+  const remaining = dueAtoms.filter(
+    (a) => !reviewedIds.has(a.atomId) && resolveAtom(a.atomId, a.atomType),
+  );
+
+  // Pin the question being answered so queue changes cannot swap it out.
+  if (!held && remaining[0]) {
+    const atom = remaining[0];
+    const resolved = resolveAtom(atom.atomId, atom.atomType);
+    if (resolved.kind === "company-question") {
+      openReviewDraft(atom.atomId);
+      setHeld({ atom, resolved });
+    }
+  }
+
+  const current = held?.atom ?? remaining[0] ?? null;
+  const resolved = held?.resolved ?? (current && resolveAtom(current.atomId, current.atomType));
 
   const markReviewed = useCallback((atomId) => {
     setReviewedIds((prev) => new Set(prev).add(atomId));
@@ -76,16 +113,30 @@ export default function ReviewScreen() {
     [addScore, markReviewed],
   );
 
-  const remaining = dueAtoms.filter((a) => !reviewedIds.has(a.atomId));
-  const current = remaining[0] ?? null;
-  const resolved = current ? resolveAtom(current.atomId, current.atomType) : null;
+  const handleQuestionScore = (type, score, meta) => {
+    const { company } = held.resolved;
+    addScore({
+      companyId: company._scenarioId || company.id,
+      questionType: type,
+      score,
+      delta: meta?.delta ?? null,
+      unit: meta?.unit ?? null,
+      band: meta?.band ?? null,
+      atomId: meta?.atomId ?? held.atom.atomId,
+      atomType: meta?.atomType ?? "company-question",
+      feedback: meta?.feedback ?? null,
+      answer: meta?.answer ?? null,
+      retry: meta?.retry ?? false,
+    });
+    if (meta?.retry) return;
+    markReviewed(held.atom.atomId);
+  };
 
-  // Stale atom (content renamed/removed): skip it without counting a review.
-  const staleId = current && !resolved ? current.atomId : null;
-  useEffect(() => {
-    if (staleId) setReviewedIds((prev) => new Set(prev).add(staleId));
-  }, [staleId]);
-  if (staleId) return null;
+  const handleNext = () => {
+    if (!reviewedIds.has(held.atom.atomId)) markReviewed(held.atom.atomId);
+    clearDraft(draftKeyFor(held.atom.atomId));
+    setHeld(null);
+  };
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -95,9 +146,9 @@ export default function ReviewScreen() {
             Review
           </h2>
           <p className="text-sm text-on-surface-variant mt-2">
-            {current
+            {remaining.length > 0
               ? `${remaining.length} due, spaced by how well you knew them`
-              : "Queue clear"}
+              : current ? "That was the last one due" : "Queue clear"}
           </p>
         </div>
         <button
@@ -123,26 +174,26 @@ export default function ReviewScreen() {
           </p>
         </div>
       ) : resolved.kind === "company-question" ? (
-        <QuestionCard
-          key={current.atomId}
-          question={resolved.question}
-          index={reviewedCount}
-          companyContext={buildCompanyContext(resolved.company)}
-          onScore={(type, score, meta) => {
-            addScore({
-              companyId: resolved.company.id,
-              questionType: type,
-              score,
-              delta: meta?.delta ?? null,
-              unit: meta?.unit ?? null,
-              band: meta?.band ?? null,
-              atomId: meta?.atomId ?? current.atomId,
-              atomType: meta?.atomType ?? "company-question",
-              feedback: meta?.feedback ?? null,
-            });
-            markReviewed(current.atomId);
-          }}
-        />
+        <>
+          <QuestionCard
+            key={current.atomId}
+            draftKey={draftKeyFor(current.atomId)}
+            question={resolved.question}
+            index={reviewedIds.has(current.atomId) ? reviewedCount - 1 : reviewedCount}
+            companyContext={buildCompanyContext(resolved.company)}
+            onScore={handleQuestionScore}
+          />
+          {scored && (
+            <div className="flex justify-end">
+              <button
+                onClick={handleNext}
+                className="px-4 py-2 text-sm font-semibold bg-primary text-on-primary rounded-lg hover:opacity-90 transition-opacity"
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <SelfMarkCard atom={current} resolved={resolved} onMark={handleSelfMark} />
       )}

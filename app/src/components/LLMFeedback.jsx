@@ -17,7 +17,7 @@ export function LLMFeedbackSkeleton() {
           <div className="h-3 w-3/5 bg-warning-container/60 rounded" />
         </div>
       </div>
-      <p className="text-xs text-on-surface-variant/60 italic">Analyzing your response...</p>
+      <p className="text-xs text-on-surface-variant italic">Analyzing your response...</p>
     </div>
   );
 }

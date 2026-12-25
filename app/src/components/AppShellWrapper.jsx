@@ -1,8 +1,10 @@
 import { useCallback, lazy, Suspense } from "react";
-import { Routes, Route, useNavigate } from "react-router-dom";
+import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import AppShell from "./AppShell";
 import ProgressDashboard from "./ProgressDashboard";
 import RouteLoader from "./RouteLoader";
+import NotFound from "./NotFound";
+import ErrorBoundary from "./ErrorBoundary";
 import HomeScreen from "../screens/HomeScreen";
 import PracticeRoute from "../screens/PracticeRoute";
 
@@ -37,6 +39,7 @@ export default function AppShellWrapper({
   onGeneratedCompany,
 }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   // Determine active view from current URL
   const activeView = viewFromPath(window.location.pathname);
 
@@ -61,41 +64,44 @@ export default function AppShellWrapper({
       onToggleTheme={toggleTheme}
       onSearchOpen={onSearchOpen}
     >
-      <Suspense fallback={<RouteLoader />}>
-        <Routes>
-          <Route
-            index
-            element={
-              <HomeScreen
-                startPractice={startPractice}
-                setView={setView}
-                generatedCompanies={generatedCompanies}
-                onGeneratedCompany={onGeneratedCompany}
-              />
-            }
-          />
-          <Route path="progress" element={<ProgressDashboard />} />
-          <Route
-            path="practice/:companyId"
-            element={<PracticeRoute generatedCompanies={generatedCompanies} />}
-          />
-          <Route path="learn" element={<LearnModule />} />
-          <Route path="learn/compare" element={<LearnModule />} />
-          <Route path="learn/compare/:comparisonId" element={<LearnModule />} />
-          <Route path="learn/concepts" element={<LearnModule />} />
-          <Route path="learn/concepts/:cardId" element={<LearnModule />} />
-          <Route path="learn/levers" element={<LearnModule />} />
-          <Route path="learn/levers/:leverId" element={<LearnModule />} />
-          <Route path="learn/bridge" element={<LearnModule />} />
-          <Route path="learn/bridge/:scenarioId" element={<LearnModule />} />
-          <Route path="learn/playbooks" element={<LearnModule />} />
-          <Route path="learn/playbooks/:playbookId" element={<LearnModule />} />
-          <Route path="quickfire" element={<QuickFireScreen />} />
-          <Route path="consult" element={<ConsultScreen />} />
-          <Route path="consult/:companyId" element={<ConsultSession />} />
-          <Route path="review" element={<ReviewScreen />} />
-        </Routes>
-      </Suspense>
+      <ErrorBoundary resetKey={pathname}>
+        <Suspense fallback={<RouteLoader />}>
+          <Routes>
+            <Route
+              index
+              element={
+                <HomeScreen
+                  startPractice={startPractice}
+                  setView={setView}
+                  generatedCompanies={generatedCompanies}
+                  onGeneratedCompany={onGeneratedCompany}
+                />
+              }
+            />
+            <Route path="progress" element={<ProgressDashboard />} />
+            <Route
+              path="practice/:companyId"
+              element={<PracticeRoute generatedCompanies={generatedCompanies} />}
+            />
+            <Route path="learn" element={<LearnModule />} />
+            <Route path="learn/compare" element={<LearnModule />} />
+            <Route path="learn/compare/:comparisonId" element={<LearnModule />} />
+            <Route path="learn/concepts" element={<LearnModule />} />
+            <Route path="learn/concepts/:cardId" element={<LearnModule />} />
+            <Route path="learn/levers" element={<LearnModule />} />
+            <Route path="learn/levers/:leverId" element={<LearnModule />} />
+            <Route path="learn/bridge" element={<LearnModule />} />
+            <Route path="learn/bridge/:scenarioId" element={<LearnModule />} />
+            <Route path="learn/playbooks" element={<LearnModule />} />
+            <Route path="learn/playbooks/:playbookId" element={<LearnModule />} />
+            <Route path="quickfire" element={<QuickFireScreen />} />
+            <Route path="consult" element={<ConsultScreen />} />
+            <Route path="consult/:companyId" element={<ConsultSession />} />
+            <Route path="review" element={<ReviewScreen />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
     </AppShell>
   );
 }

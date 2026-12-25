@@ -118,7 +118,7 @@ export default function LeverCard() {
         <span className="text-[10px] uppercase tracking-widest text-on-surface-variant font-semibold">
           {category.label}
         </span>
-        <span className="text-xs text-outline-variant">
+        <span className="text-xs text-on-surface-variant">
           {currentIndex + 1} / {VALUE_LEVERS.length}
         </span>
       </div>
@@ -247,7 +247,7 @@ export default function LeverCard() {
                   <button
                     onClick={handleReveal}
                     disabled={!hasValidInput}
-                    className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${hasValidInput ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-high text-outline-variant cursor-not-allowed"}`}
+                    className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${hasValidInput ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-high text-on-surface-variant cursor-not-allowed"}`}
                   >
                     Reveal Rubric
                   </button>
@@ -259,7 +259,7 @@ export default function LeverCard() {
               <div>
                 {committedText && (
                   <div className="bg-surface-container-low border border-outline-variant/30 rounded-lg p-3 mb-3 text-sm">
-                    <span className="font-semibold text-outline-variant text-xs uppercase">
+                    <span className="font-semibold text-on-surface-variant text-xs uppercase">
                       Your Answer
                     </span>
                     <p className="mt-1 text-on-surface-variant">{committedText}</p>
@@ -269,7 +269,7 @@ export default function LeverCard() {
                 {llmLoading && <LLMFeedbackSkeleton />}
                 {llmResult && <LLMGrading result={llmResult} />}
                 {llmError && (
-                  <p className="text-xs text-warning mb-2">AI grading unavailable.</p>
+                  <p className="text-xs text-warning mb-2">{llmError?.userMessage ?? "AI grading unavailable."}</p>
                 )}
 
                 <div className="bg-tertiary-container border border-on-tertiary-container/30 rounded-lg p-3 text-sm text-on-tertiary-container">
@@ -305,7 +305,7 @@ export default function LeverCard() {
             setLeverNotes(leverId, e.target.value);
           }}
           placeholder="Capture your key takeaways..."
-          className="w-full min-h-[80px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-outline-variant"
+          className="w-full min-h-[80px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-on-surface-variant"
         />
       </section>
 
@@ -314,14 +314,14 @@ export default function LeverCard() {
         <button
           onClick={() => prevLever && navigate(`/learn/levers/${prevLever.id}`)}
           disabled={!prevLever}
-          className={`px-4 py-2 text-sm rounded-lg transition-colors ${!prevLever ? "text-outline-variant cursor-not-allowed" : "text-on-surface-variant hover:bg-surface-container-low"}`}
+          className={`px-4 py-2 text-sm rounded-lg transition-colors ${!prevLever ? "text-on-surface-variant cursor-not-allowed" : "text-on-surface-variant hover:bg-surface-container-low"}`}
         >
           Previous
         </button>
         <button
           onClick={() => nextLever && navigate(`/learn/levers/${nextLever.id}`)}
           disabled={!nextLever}
-          className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${!nextLever ? "text-outline-variant cursor-not-allowed" : "bg-primary text-on-primary hover:opacity-90"}`}
+          className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${!nextLever ? "text-on-surface-variant cursor-not-allowed" : "bg-primary text-on-primary hover:opacity-90"}`}
         >
           Next
         </button>

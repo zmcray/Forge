@@ -25,7 +25,7 @@ function DraggableItem({ item, isPlaced }) {
       onDragStart={handleDragStart}
       className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-sm font-medium transition-opacity ${
         isPlaced
-          ? "bg-surface-container-high text-outline-variant opacity-40 cursor-default"
+          ? "bg-surface-container-high text-on-surface-variant opacity-40 cursor-default"
           : "bg-secondary-container text-on-surface border border-primary/30 cursor-grab active:cursor-grabbing hover:opacity-80"
       }`}
     >

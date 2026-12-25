@@ -4,8 +4,8 @@
 // - Client (useChatContext): suggested questions + a local preview of the prompt.
 // - Server (api/_lib/chatPrompt.js): the AUTHORITATIVE system prompt. The
 //   /api/chat endpoint never accepts a client-supplied system prompt; it
-//   rebuilds it here from validated IDs so the endpoint cannot be repurposed
-//   as a general Claude proxy (MCR-390).
+//   rebuilds it here from validated params (MCR-390). Chat messages are still
+//   free text; see api/_lib/chatPrompt.js for the limits that do apply.
 //
 // Pure functions only. No React, no browser APIs, importable from Vercel
 // serverless functions via plain relative imports.

@@ -60,7 +60,7 @@ export default function ProgressDashboard() {
               <span className="text-sm font-mono font-semibold w-16 text-right">
                 {t.avg !== null ? `${t.avg.toFixed(1)} / 5` : "\u2014"}
               </span>
-              <span className="text-xs text-outline-variant w-12 text-right">{t.count} Qs</span>
+              <span className="text-xs text-on-surface-variant w-12 text-right">{t.count} Qs</span>
             </div>
           ))}
         </div>

@@ -17,7 +17,7 @@ function seedSessions(questions) {
           questions,
         },
       ],
-      streak: { current: 3, lastDate: "2026-07-03" },
+      streak: { current: 3, lastDate: new Date().toLocaleDateString("en-CA") },
     })
   );
 }

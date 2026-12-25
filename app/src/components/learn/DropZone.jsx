@@ -49,7 +49,7 @@ export default function DropZone({ zone, filledItem, isIncorrect, onDrop }) {
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <span className="text-xs text-outline-variant select-none">{zone.hint}</span>
+      <span className="text-xs text-on-surface-variant select-none">{zone.hint}</span>
     </div>
   );
 }
