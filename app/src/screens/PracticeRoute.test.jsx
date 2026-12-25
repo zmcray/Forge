@@ -114,7 +114,7 @@ describe("PracticeRoute timer containment (MCR-407)", () => {
   });
 });
 
-describe("IC memo from the debrief", () => {
+describe("deal exercises from the debrief", () => {
   const debrief = async (route) => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve({ ok: true })));
     localStorage.clear();
@@ -124,7 +124,9 @@ describe("IC memo from the debrief", () => {
           <OnboardingProvider>
             <Routes>
               <Route path="/practice/:companyId" element={<PracticeRoute />} />
-              <Route path="/memo/:companyId" element={<p>memo-probe</p>} />
+              <Route path="/memo/summit-hvac" element={<p>memo-probe</p>} />
+              <Route path="/lbo/summit-hvac" element={<p>lbo-probe</p>} />
+              <Route path="/add-backs/summit-hvac" element={<p>add-backs-probe</p>} />
             </Routes>
           </OnboardingProvider>
         </ScoringProvider>
@@ -139,15 +141,28 @@ describe("IC memo from the debrief", () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it("opens the memo for the company just worked", async () => {
+  const ACTIONS = [
+    [/Write the IC memo/, "memo-probe"],
+    [/Build the paper LBO/, "lbo-probe"],
+    [/Rule on the add-backs/, "add-backs-probe"],
+  ];
+
+  it.each(ACTIONS)("%s opens for the company just worked", async (name, probe) => {
     await debrief("/practice/summit-hvac");
-    fireEvent.click(screen.getByRole("button", { name: /Write the IC memo/ }));
-    expect(await screen.findByText("memo-probe")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name }));
+    expect(await screen.findByText(probe)).toBeTruthy();
   });
 
-  it("is not offered on a scenario, whose figures differ", async () => {
+  it("lists the memo first", async () => {
+    await debrief("/practice/summit-hvac");
+    const buttons = ACTIONS.map(([name]) => screen.getByRole("button", { name }));
+    expect(buttons[0].compareDocumentPosition(buttons[1])).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(buttons[1].compareDocumentPosition(buttons[2])).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("are not offered on a scenario, whose figures differ", async () => {
     const { id, companyId } = SCENARIOS[0];
     await debrief(`/practice/${companyId}?scenario=${id}`);
-    expect(screen.queryByRole("button", { name: /Write the IC memo/ })).toBeNull();
+    for (const [name] of ACTIONS) expect(screen.queryByRole("button", { name })).toBeNull();
   });
 });

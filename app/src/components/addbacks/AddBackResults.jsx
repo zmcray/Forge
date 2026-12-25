@@ -15,7 +15,7 @@ const price = (ebitda, multiple) => formatValue(ebitda * multiple, "$M");
 
 /** Net of the graded errors, so a ruling inside its accepted range counts as right here too. */
 function headline({ over, under, net, multiple }) {
-  if (over === 0 && under === 0) return "You would pay for the earnings the evidence supports.";
+  if (over === 0 && under === 0) return "Every ruling holds up. These are the earnings the evidence supports.";
   if (net === 0) return "Your total holds up, but only because your mistakes cancel out.";
   return net > 0
     ? `You would overpay by ${price(net, multiple)}.`
@@ -38,7 +38,7 @@ function Comparison({ grade }) {
           <dt className="text-xs font-semibold text-on-surface-variant">{label}</dt>
           <dd className="mt-1">
             <span className="block text-base sm:text-xl font-bold font-headline text-on-surface">{formatMoney(ebitda)}</span>
-            <span className="block text-xs text-on-surface-variant">Price {price(ebitda, grade.multiple)}</span>
+            <span className="block text-xs text-on-surface-variant">At {formatMultiple(grade.multiple)}: {price(ebitda, grade.multiple)}</span>
           </dd>
         </div>
       ))}
@@ -113,7 +113,8 @@ export default function AddBackResults({ company, schedule, record, focusOnMount
         </div>
         <Comparison grade={grade} />
         <p className="text-xs text-on-surface-variant mt-2">
-          Adjusted EBITDA, priced at {formatMultiple(multiple)}.
+          Adjusted EBITDA, and that figure at the asking multiple of {formatMultiple(multiple)}. This shows what each
+          ruling is worth. It is not a price to pay. The IC memo sets that.
           {withinRange && " Part of the gap is inside an accepted range, so it is not counted as a mistake."}
         </p>
         <div className="grid gap-3 sm:grid-cols-2 mt-4">
@@ -137,8 +138,8 @@ export default function AddBackResults({ company, schedule, record, focusOnMount
           />
         </div>
         <p className="text-xs text-on-surface-variant mt-3">
-          {correct} of {rows.length} rulings right. The score counts dollars, not items: you were{" "}
-          {formatMoney(over + under)} wrong in total. The better of accepting everything or striking everything
+          {correct} of {rows.length} rulings right. The score counts dollars, not items: you{" "}
+          {over + under === 0 ? "made no dollar errors" : `were ${formatMoney(over + under)} wrong in total`}. The better of accepting everything or striking everything
           would be {formatMoney(blanket)} wrong and score 1.
         </p>
       </section>

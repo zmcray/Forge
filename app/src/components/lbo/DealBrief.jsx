@@ -34,7 +34,7 @@ function sections(a) {
     ["The exit", [
       ["Hold", `${a.years} years`],
       ["Exit multiple", `${multiple(a.exitMultiple)} year ${a.years} EBITDA`],
-      ["IRR hurdle", `${a.hurdle}%`],
+      ["IRR hurdle (yearly return you need)", `${a.hurdle}%`],
     ]],
   ];
 }

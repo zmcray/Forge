@@ -6,7 +6,7 @@ import { useScoringDispatch, useScoringState } from "../../contexts/ScoringConte
 import { hasScored } from "../../hooks/useConsultProgress";
 import { focusContent } from "../../hooks/useFocusOnChange";
 import useLboProgress, { DEBRIEF, goToLboStage, recordLbo, startLbo } from "../../hooks/useLboProgress";
-import { buildCaseModel } from "../../utils/lboMath";
+import { buildCaseModel, lboLesson } from "../../utils/lboMath";
 import { STAGES } from "../../utils/lboLines";
 import { gradeRun, summarizeRun } from "../../utils/lboGrading";
 import CaseHeader from "../practice/CaseHeader";
@@ -67,7 +67,7 @@ export default function LboSession({ company }) {
     if (performance.now() - viewChangedAt.current > DOUBLE_CLICK_MS) setBriefOpen(true);
   };
 
-  const { setup, lesson } = LBO_CASES[company.id];
+  const { setup } = LBO_CASES[company.id];
   const brief = { inputs: model.a, setup };
   const inDebrief = started && stage === DEBRIEF;
   const title = !started ? "Your deal brief" : inDebrief ? "Debrief" : STAGES[stage].title;
@@ -123,7 +123,7 @@ export default function LboSession({ company }) {
         </div>
       )}
 
-      {inDebrief && <LboDebrief company={company} model={model} run={run} verdict={verdict} lesson={lesson} />}
+      {inDebrief && <LboDebrief company={company} model={model} run={run} verdict={verdict} lesson={lboLesson(model)} />}
     </div>
   );
 }

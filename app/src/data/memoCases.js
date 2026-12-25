@@ -11,10 +11,11 @@
 import { COMPANIES } from "./companies.js";
 import { QUICK_SCREENS } from "./quickScreen.js";
 import { formatMultiple, formatPercent, formatValue } from "../utils/format.js";
-import { buildCaseModel, buildModel, maxEntryMultiple } from "../utils/lboMath.js";
+import { buildCaseModel, buildModel, statedMaxMultiple, statedMaxPrice } from "../utils/lboMath.js";
 import { roundMoney } from "../utils/memoFormat.js";
 import { formatMoney } from "../utils/addBackMath.js";
 import { supportedEbitda } from "./addBackCases.js";
+import { TARGET_FLOOR } from "./lboCases.js";
 
 const usd = (value) => formatValue(roundMoney(value), "$M");
 const exact = (value) => formatValue(Number(value.toFixed(2)), "$M");
@@ -67,17 +68,23 @@ export function memoNumbers(company) {
   };
 }
 
+/** Meridian's case answer calls these multiples fair, before any discount for capex. */
+export function meridianCaseRange(n) {
+  const [low, high] = [6.5, 7.5];
+  return `${x(low)} to ${x(high)} (${usd(low * n.adjusted)} to ${usd(high * n.adjusted)})`;
+}
+
 /** The paper LBO at the asking price, and the most a buyer can pay at the hurdle. */
 export function lboPrice(company) {
   const model = buildCaseModel(company);
   const { a, exit } = model;
-  const multiple = maxEntryMultiple(model);
   return {
     irr: exit.irr,
     hurdle: a.hurdle,
     growth: a.growth,
-    multiple,
-    price: roundMoney(multiple * a.ebitda),
+    multiple: statedMaxMultiple(model),
+    floorMultiple: statedMaxMultiple(model, TARGET_FLOOR),
+    price: roundMoney(statedMaxPrice(model)),
     irrAt: (entryMultiple) => buildModel({ ...a, entryMultiple }).exit.irr,
   };
 }
@@ -178,12 +185,12 @@ const NOTES = {
       risks: (f) => [
         `Gross margin fell to ${pct(f.km.grossMargin)} with no gross profit growth. Reprice contracts before close or lower the price.`,
         `One customer is ${f.top} of revenue. Hold back part of the price until that account renews.`,
-        `Working capital used ${exact(-f.n.workingCapital)} of cash and there is little cash on hand. Set a working capital peg.`,
+        `Working capital used ${exact(-f.n.workingCapital)} of cash and there is little cash on hand. Set a working capital peg (the normal level the seller must leave in the business).`,
       ],
       diligence: (f) => [
         "What the other income is and whether it recurs.",
         "Cost pass-through terms in the largest contracts.",
-        `Why depreciation doubled, and the receivables aging behind a ${f.n.dso.toFixed(1)} day DSO.`,
+        `Why depreciation doubled, and the receivables aging behind a ${f.n.dso.toFixed(1)} day DSO (days sales outstanding, how long customers take to pay).`,
       ],
       change: (f) => [
         `Pay more if the other income proves to recur. Pass if the seller holds ${f.ask} or the ${f.top} customer is up for rebid.`,
@@ -350,10 +357,11 @@ const NOTES = {
     basis: { label: "the seller's adjusted EBITDA", of: (n) => n.adjusted },
     multiples: [4, 5],
     call: () =>
-      "Thin margins and project revenue are why it is cheap. The price pays for that risk, if you stop at about 5x.",
+      "Thin margins and project revenue are why it is cheap. The ask pays for that risk, and about 5x is the limit.",
     covers: {
       price: (f) => [
-        `${f.askMultiple} is ${x(f.n.ask / f.n.afterCapex)} EBITDA after capex. With ${f.recurring} repeat revenue, 5x is the ceiling, not the target: there the paper LBO returns ${pct(f.lbo.irrAt(5))}.`,
+        `${f.askMultiple} is ${x(f.n.ask / f.n.afterCapex)} EBITDA after capex. With ${f.recurring} repeat revenue, 5x is the ceiling, not the target.`,
+        `Says what 5x needs. Above ${x(f.lbo.floorMultiple)} the paper LBO returns less than the ${TARGET_FLOOR}% that funds usually want, and at 5x it returns ${pct(f.lbo.irrAt(5))}. The top of the range is only for a buyer who believes in growth well above ${f.lbo.growth}%.`,
         "Accepts the rent add-back only if the lease to the owner is reset at close.",
       ],
       business: (f) => [
@@ -380,7 +388,7 @@ const NOTES = {
       ],
     },
     otherCall: () =>
-      "A pass can earn full marks if the memo shows the return cannot reach the fund's target when the surety caps debt.",
+      "A pass can earn full marks if the memo shows the return cannot reach the fund's target when the surety (the company that guarantees its projects) caps debt.",
   },
 
   "vitality-vet": {
@@ -431,6 +439,7 @@ const NOTES = {
     covers: {
       price: (f) => [
         `Capex of ${f.capex} leaves ${f.afterCapex}, so the ask is ${x(f.n.ask / f.n.afterCapex)} of that cash.`,
+        `Goes below the case answer's ${meridianCaseRange(f.n)}. That range is before any discount for capex, which is why it includes the ${f.askMultiple} ask and this one does not.`,
         `Asks for proof that ${f.otherIncome} of other income recurs. Explains how ${f.recurring} contracted revenue, under the 60% bar, limits the multiple in a 6-8x sector.`,
       ],
       business: (f) => [

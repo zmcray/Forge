@@ -11,7 +11,8 @@
  *   workingCapital                % of the change in revenue
  *   minCash                       $M, funded at close
  *   setup    shown in the prompt: why these assumptions, never the result
- *   lesson   shown only in the debrief
+ *   lesson   shown only in the debrief, through lboLesson; a function of the
+ *            maximum entry multiple when it names one
  */
 import { QUICK_SCREENS } from "./quickScreen.js";
 
@@ -22,6 +23,9 @@ export const LBO_TERMS = {
   financingFee: 2, // % of debt
   hurdle: 25, // % IRR
 };
+
+/** The low end of the 20-25% return that lesson 4H calls typical, in %. */
+export const TARGET_FLOOR = 20;
 
 const ASSUMPTIONS = {
   "summit-hvac": {
@@ -68,15 +72,15 @@ const ASSUMPTIONS = {
     exitMultiple: 10, leverage: 3, interestRate: 9, minCash: 0.3,
     growth: 15, marginStep: 0, da: 5.5, capex: 4, workingCapital: 20,
     setup:
-      "A deal priced on EBITDA, not on recurring revenue. Growth settles at about half of last year's rate, which existing customers alone could supply if they keep spending more. Sales hiring holds margin flat, and the buyer in year 5 pays the multiple you paid.",
-    lesson:
-      "This is a good business at a full price. Growth creates most of the value, and the return lands between 20% and 25%, where many funds would still invest. Growth of 18% a year would clear this hurdle, and so would paying 8x, so the diligence question is how long the current rate can last.",
+      "A deal priced on EBITDA, not on recurring revenue. Growth settles at about half of last year's rate, which existing customers alone could supply if they keep spending more. Sales hiring holds margin flat, and the buyer in year 5 pays the multiple you paid. The founders want to keep majority control, so modeling a purchase of the whole company is a simplification.",
+    lesson: (maxMultiple) =>
+      `This is a good business at a full price. Growth creates most of the value, and the return lands between 20% and 25%, where many funds would still invest. Growth of 18% a year would clear this hurdle, and so would paying ${maxMultiple.toFixed(1)}x or less, so the diligence question is how long the current rate can last.`,
   },
   "ironclad-construction": {
     exitMultiple: 5.5, leverage: 2, interestRate: 9, minCash: 1.5,
     growth: 6, marginStep: 0, da: 1.5, capex: 2, workingCapital: 30,
     setup:
-      "Growth holds at last year's pace, backed by signed work, and margin stays flat. With a longer record of bonded work, the business sells for one more turn. Surety companies want a strong balance sheet before they bond a project, so debt stays low and minimum cash is high. Retainage ties up working capital as revenue grows.",
+      "Growth holds at last year's pace, backed by signed work, and margin stays flat. With a longer record of bonded work, the business sells for one more turn. Surety companies, which guarantee that a contractor finishes the job, want a strong balance sheet first, so debt stays low and minimum cash is high. Retainage, the part of each bill that clients hold back until the work is done, ties up working capital as revenue grows.",
     lesson:
       "The low price does much of the work, but light leverage means a large equity check. Debt paydown is the biggest driver, and the return lands between 20% and 25%. Going higher takes larger projects or a recurring service line, not more debt, because the surety limits it.",
   },

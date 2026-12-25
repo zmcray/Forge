@@ -127,6 +127,10 @@ describe("AddBackScreen exercise", () => {
     cleanup();
     open();
     expect(screen.getByRole("heading", { name: /earnings the evidence supports/ })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /pay/ })).toBeNull();
+    expect(screen.getByText(/not a price to pay/)).toBeInTheDocument();
+    expect(screen.getByText(/you made no dollar errors/)).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent("$0.0M wrong");
     expect(scores()).toHaveLength(1);
   });
 

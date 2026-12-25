@@ -141,8 +141,21 @@ export function maxEntryMultiple({ a, entry, exit }) {
   return price / a.ebitda;
 }
 
-/** That multiple to one decimal, rounded down so that paying it still clears the hurdle. */
-export const statedMaxMultiple = (model) => Math.floor(maxEntryMultiple(model) * 10 + 1e-9) / 10;
+/**
+ * The maximum as every exercise states it: one decimal, rounded down so that
+ * paying it still clears the hurdle. Pass `hurdle` to test another return.
+ */
+export const statedMaxMultiple = (model, hurdle = model.a.hurdle) =>
+  Math.floor(maxEntryMultiple({ ...model, a: { ...model.a, hurdle } }) * 10 + 1e-9) / 10;
+
+/** The stated maximum in $M, so the multiple and the price shown beside it tie. */
+export const statedMaxPrice = (model) => statedMaxMultiple(model) * model.a.ebitda;
+
+/** The debrief lesson. A lesson that names the maximum multiple is a function of it. */
+export function lboLesson(model) {
+  const { lesson } = model.a;
+  return typeof lesson === "function" ? lesson(statedMaxMultiple(model)) : lesson;
+}
 
 /** The weakest year of (EBITDA - capex - taxes) / interest, or null once there is no interest. */
 export function lowestCoverage({ years }) {

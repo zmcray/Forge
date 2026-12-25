@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { COMPANIES } from "./companies";
 import { askingPrice, lboPrice, memoCase, memoNumbers, pricePosition, rangeText } from "./memoCases";
 import { QUICK_SCREENS, screenPrice } from "./quickScreen";
-import { buildCaseModel, buildModel } from "../utils/lboMath";
+import { buildCaseModel, buildModel, statedMaxMultiple } from "../utils/lboMath";
 import { MEMO_SECTIONS } from "../utils/memoFormat";
 import { getExpected } from "../utils/expectedAnswer";
 
@@ -49,8 +49,14 @@ describe("memo references", () => {
 
   it.each(each)("%s: says what a buyer at the hurdle could pay, by the paper LBO", (id, company) => {
     const { irr, multiple, price } = lboPrice(company);
-    const { a } = buildCaseModel(company);
-    expect(buildModel({ ...a, entryMultiple: multiple }).exit.irr).toBeCloseTo(a.hurdle, 6);
+    const model = buildCaseModel(company);
+    const { a } = model;
+    const irrAt = (entryMultiple) => buildModel({ ...a, entryMultiple }).exit.irr;
+    // The LBO debrief states the same multiple, and the price is that multiple times EBITDA.
+    expect(multiple).toBe(statedMaxMultiple(model));
+    expect(Math.abs(price - multiple * a.ebitda)).toBeLessThan(0.051); // shown to $0.1M
+    expect(irrAt(price / a.ebitda)).toBeGreaterThanOrEqual(a.hurdle);
+    expect(irrAt(multiple + 0.1)).toBeLessThan(a.hurdle);
     const line = memoCase(id).covers.price.at(-1);
     expect(line).toContain(`up to $${price.toFixed(1)}M, or ${multiple.toFixed(1)}x`);
     expect(line).toContain(irr < 0 ? "a loss" : `${irr.toFixed(1)}%`);
@@ -60,6 +66,12 @@ describe("memo references", () => {
     const irrAt = (id, multiple) => lboPrice(byId(id)).irrAt(multiple);
     expect(irrAt("ironclad-construction", 5)).toBeCloseTo(17.4, 1);
     expect(allText("ironclad-construction")).toContain("returns 17.4%");
+    // 20% is the least the notes call usual; the range goes past it, so the memo says what that takes.
+    expect(irrAt("ironclad-construction", 4.6)).toBeGreaterThanOrEqual(20);
+    expect(irrAt("ironclad-construction", 4.7)).toBeLessThan(20);
+    expect(allText("ironclad-construction")).toMatch(/Above 4\.6x .*20%.*growth well above 6%/);
+    const { a } = buildCaseModel(byId("ironclad-construction"));
+    expect(buildModel({ ...a, entryMultiple: 5, growth: 10 }).exit.irr).toBeGreaterThan(20);
     expect(irrAt("truenorth-saas", 12)).toBeCloseTo(16.6, 1);
     expect(allText("truenorth-saas")).toContain("returns 16.6%");
   });

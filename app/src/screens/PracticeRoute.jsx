@@ -1,9 +1,29 @@
 import { useMemo, useEffect } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { COMPANIES } from "../data/companies";
+import { dealExercise } from "../data/dealExercises";
 import { SCENARIOS } from "../data/scenarios";
 import usePracticeSession from "../hooks/usePracticeSession";
 import PracticeScreen from "./PracticeScreen";
+
+// Further steps on the company just worked, the memo first. Ids are exercise types.
+const DEBRIEF_EXERCISES = [
+  {
+    id: "ic-memo",
+    label: "Write the IC memo",
+    detail: "Make the call on one page, with your answers beside you.",
+  },
+  {
+    id: "paper-lbo",
+    label: "Build the paper LBO",
+    detail: "Work out what the asking price returns.",
+  },
+  {
+    id: "add-back",
+    label: "Rule on the add-backs",
+    detail: "Test the seller's adjustments against the evidence.",
+  },
+];
 
 // Owns the practice session (timer included) so ticks re-render only this
 // subtree and the interval dies with the route. Syncs the URL (companyId +
@@ -49,15 +69,14 @@ export default function PracticeRoute({ generatedCompanies = [] }) {
   }
   if (!selectedCompany || activePracticeId !== targetPracticeId) return null;
 
-  // The memo is written on the base company, whose figures a scenario changes.
-  const hasMemo = !selectedCompany._scenarioId && !selectedCompany._generated;
-  const debriefActions = hasMemo ? [{
-    id: "ic-memo",
-    label: "Write the IC memo",
-    detail: "Make the call on one page, with your answers beside you.",
-    icon: "edit_note",
-    onClick: ({ company }) => session.leaveDebrief(`/memo/${company.id}`),
-  }] : undefined;
+  // The exercises use the base company's figures, which a scenario changes.
+  const isBaseCase = !selectedCompany._scenarioId && !selectedCompany._generated;
+  const debriefActions = isBaseCase
+    ? DEBRIEF_EXERCISES.map((action) => {
+        const { icon, path } = dealExercise(action.id);
+        return { ...action, icon, onClick: ({ company }) => session.leaveDebrief(`${path}/${company.id}`) };
+      })
+    : undefined;
 
   return <PracticeScreen session={session} debriefActions={debriefActions} />;
 }

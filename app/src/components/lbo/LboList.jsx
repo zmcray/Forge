@@ -18,7 +18,10 @@ export default function LboList() {
   return (
     <div className="max-w-7xl">
       <h2 className="text-3xl font-extrabold font-headline text-on-surface tracking-tight">{title}</h2>
-      <p className="text-sm text-on-surface-variant mt-1 mb-6">{description} About {minutes} minutes each.</p>
+      <p className="text-sm text-on-surface-variant mt-1 mb-6 max-w-prose">
+        {description} About {minutes} minutes each. MOIC is how many times your money you get back. IRR is the yearly
+        return on it.
+      </p>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {COMPANIES.map((company) => {
           const record = getRecord(company.id);

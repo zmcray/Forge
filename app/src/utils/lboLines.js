@@ -197,7 +197,7 @@ const EXIT = [
     ],
   }),
   {
-    id: "moic", label: "MOIC", unit: "x",
+    id: "moic", label: "MOIC", unit: "x", note: "How many times your money you get back",
     calc: (v, m) => v.exitEquity / m.entry.equity,
     work: (v, m) => `${money(v.exitEquity)} exit equity / ${money(m.entry.equity)} sponsor equity`,
     slips: [
@@ -207,7 +207,7 @@ const EXIT = [
     ],
   },
   {
-    id: "irr", label: "IRR", unit: "%", note: "Negative if the deal loses money", signed: true,
+    id: "irr", label: "IRR", unit: "%", note: "The yearly return on your equity. Negative if the deal loses money", signed: true,
     calc: (v, m) => irrPercent(v.moic, m.a.years),
     work: (v, m) => `${formatMultiple(v.moic, { decimals: 2 })} ^ (1/${m.a.years}) - 1`,
     slips: [

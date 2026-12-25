@@ -4,7 +4,7 @@ import { LBO_CASES } from "../data/lboCases";
 import { QUICK_SCREENS } from "../data/quickScreen";
 import {
   DRIVERS, buildCaseModel, buildModel, irrPercent, irrSensitivity, lboInputs,
-  lowestCoverage, maxEntryMultiple, roundToTotal, statedMaxMultiple, sweep,
+  lboLesson, lowestCoverage, maxEntryMultiple, roundToTotal, statedMaxMultiple, sweep,
 } from "./lboMath";
 
 // Round numbers, worked by hand: $100M revenue, $20M EBITDA, no fees.
@@ -107,7 +107,10 @@ describe("the nine cases", () => {
     }
     const truenorth = lboInputs(COMPANIES.find((c) => c.id === "truenorth-saas"));
     expect(buildModel({ ...truenorth, growth: 18 }).clearsHurdle).toBe(true);
-    expect(buildModel({ ...truenorth, entryMultiple: 8 }).clearsHurdle).toBe(true);
+    expect(statedMaxMultiple(m["truenorth-saas"])).toBe(9.3);
+    expect(lboLesson(m["truenorth-saas"])).toContain("so would paying 9.3x or less");
+    expect(buildModel({ ...truenorth, entryMultiple: 9.3 }).clearsHurdle).toBe(true);
+    for (const model of Object.values(m)) expect(lboLesson(model)).toMatch(/^[A-Z].*\.$/);
     // The concept card's version of the deal: in and out at 8x, 15% growth, about 24%.
     expect(Math.abs(buildModel({ ...truenorth, entryMultiple: 8, exitMultiple: 8 }).exit.irr - 24)).toBeLessThan(1.5);
     // Same-store growth of 5-7% (lesson 4I) leaves BrightSmile short of the hurdle.

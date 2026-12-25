@@ -52,4 +52,7 @@ it.each(CASES)("%s: shown only after the learner commits", (_, path, Screen, key
   open(path, Screen);
   expect(screen.getByText(TITLE).closest("details")).not.toHaveAttribute("open");
   expect(screen.getByText(dealBridge(ID))).toBeInTheDocument();
+  const walk = screen.getByRole("table", { name: /seller's EBITDA/ });
+  expect(walk).toHaveTextContent("Seller's adjusted EBITDA$5.5M");
+  expect(walk).toHaveTextContent("Supported EBITDA$7.01M");
 });

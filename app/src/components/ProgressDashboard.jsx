@@ -29,7 +29,7 @@ export default function ProgressDashboard() {
   const scores = log.map((entry) => entry.score);
   const strong = scores.filter((s) => s >= 4).length;
   const avg = average(scores);
-  // Consult, Learn and Quick Screen: listed once practiced.
+  // Quick Screen, Learn, Consult and the deal exercises: listed once practiced.
   const otherTypes = Object.keys(QUESTION_TYPES).filter((t) => !CASE_SKILLS.includes(t) && skills[t]);
   const hasAnswers = log.length > 0;
 
@@ -78,7 +78,12 @@ export default function ProgressDashboard() {
       )}
       <RecurringGaps log={log} />
       {otherTypes.length > 0 && (
-        <SkillTable title="Quick Screen, Learn and Consult" note="Tracked separately. These do not change your mastery level." rows={otherTypes} skills={skills} />
+        <SkillTable
+          title="Quick Screen, Learn, Consult and deal exercises"
+          note="Tracked separately. These do not change your mastery level."
+          rows={otherTypes}
+          skills={skills}
+        />
       )}
       <AnswerHistory log={log} />
       <ProgressBackup />
