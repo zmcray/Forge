@@ -61,7 +61,7 @@ export default function ComparisonView() {
         onClick={() => navigate("/learn/compare")}
         className="text-sm text-on-surface-variant hover:text-on-surface mb-4 inline-flex items-center gap-1"
       >
-        <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
         All Comparisons
       </button>
 

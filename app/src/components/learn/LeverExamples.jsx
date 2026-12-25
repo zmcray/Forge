@@ -51,7 +51,7 @@ export default function LeverExamples({ examples }) {
                 className="text-[11px] text-primary hover:opacity-80 inline-flex items-center gap-1"
               >
                 See Company
-                <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[14px]">arrow_forward</span>
               </button>
               <PracticeLinks links={ex.relatedQuestions} />
             </div>

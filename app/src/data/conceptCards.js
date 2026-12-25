@@ -17,8 +17,8 @@ export const CONCEPT_CARDS = [
       "Personal expenses run through the business (vehicles, travel, family payroll)",
     ],
     redFlags: [
-      "Add-backs exceed 30% of reported EBITDA -- the 'real' business may be much smaller",
-      "'One-time' expenses that appear every year -- they are recurring costs in disguise",
+      "Add-backs exceed 30% of reported EBITDA; the 'real' business may be much smaller",
+      "'One-time' expenses that appear every year: they are recurring costs in disguise",
       "No documentation supporting the add-back amounts",
       "Seller resists quality-of-earnings (QoE) analysis",
     ],
@@ -53,7 +53,7 @@ export const CONCEPT_CARDS = [
         "Summit HVAC reports $4.6M EBITDA and claims $5.5M adjusted after $0.9M of add-backs, and the broker hints at $7.25M if you fully normalize the owner's $2.4M of comp and perks against a $250K GM. Walk through how you would evaluate each add-back category and decide which are defensible.",
       type: "adjustment",
       modelAnswer:
-        "Take the categories one at a time: (1) Owner perks ($0.4M) -- ask for the detail (vehicles, travel, family payroll) and W-2s; defensible where genuinely personal. (2) One-time expenses ($0.3M) -- get the list and check prior years; if similar costs recur annually, they are operating costs, not add-backs. (3) Above-market rent ($0.2M) -- highly defensible, compare to market lease comps and reset the lease at close. Those support the $5.5M. (4) The step from $5.5M to $7.25M is $1.75M: the $2.0M salary less a ~$250K GM. The $0.4M of perks is already inside the $5.5M, so adding the full $2.15M delta on top would count it twice and land at $7.65M. That $1.75M is a negotiation, not a fact: whether a buyer credits all of it depends on how much of what the owner does (sales, vendor relationships) a GM can actually replicate. Most buyers underwrite between $5.5M and $7.25M and bridge the gap with structure (earnout or consulting agreement).",
+        "Take the categories one at a time: (1) Owner perks ($0.4M): ask for the detail (vehicles, travel, family payroll) and W-2s; defensible where genuinely personal. (2) One-time expenses ($0.3M): get the list and check prior years; if similar costs recur annually, they are operating costs, not add-backs. (3) Above-market rent ($0.2M): highly defensible, compare to market lease comps and reset the lease at close. Those support the $5.5M. (4) The step from $5.5M to $7.25M is $1.75M: the $2.0M salary less a ~$250K GM. The $0.4M of perks is already inside the $5.5M, so adding the full $2.15M delta on top would count it twice and land at $7.65M. That $1.75M is a negotiation, not a fact: whether a buyer credits all of it depends on how much of what the owner does (sales, vendor relationships) a GM can actually replicate. Most buyers underwrite between $5.5M and $7.25M and bridge the gap with structure (earnout or consulting agreement).",
     },
   },
   {
@@ -69,7 +69,7 @@ export const CONCEPT_CARDS = [
       "Businesses with contracted or recurring revenue streams",
     ],
     redFlags: [
-      "Debt service coverage ratio (DSCR) below 1.5x -- a thin cushion over the usual 1.25x covenant minimum",
+      "Debt service coverage ratio (DSCR) below 1.5x, a thin cushion over the usual 1.25x covenant minimum",
       "Cyclical revenue that could drop 20-30% in a downturn",
       "High existing capex requirements competing with debt service for cash",
       "Aggressive leverage (>4x EBITDA) on a business with <$5M EBITDA",
@@ -113,15 +113,15 @@ export const CONCEPT_CARDS = [
     whyItMatters:
       "Margin improvement is one of the three core PE value creation levers (alongside revenue growth and multiple expansion). A business growing revenue 10% with expanding margins is worth far more than one growing 15% with compressing margins. Identifying what drives margins tells you where the value creation opportunity lives.",
     howToSpot: [
-      "Compare gross margin to industry benchmarks -- is the company above or below peers?",
-      "Track EBITDA margin trend over 2-3 years -- expanding, stable, or compressing?",
-      "Break SGA into components -- which line items are growing faster than revenue?",
-      "Look for operating leverage -- businesses with high fixed costs see margin expand as revenue grows",
+      "Compare gross margin to industry benchmarks: is the company above or below peers?",
+      "Track EBITDA margin trend over 2-3 years: expanding, stable, or compressing?",
+      "Break SGA into components: which line items are growing faster than revenue?",
+      "Look for operating leverage: businesses with high fixed costs see margin expand as revenue grows",
     ],
     redFlags: [
-      "Gross margin declining while revenue grows -- pricing pressure or input cost inflation",
-      "SGA growing faster than revenue -- overhead is outpacing the business",
-      "EBITDA margin below 15% in a service business -- limited room for error",
+      "Gross margin declining while revenue grows: pricing pressure or input cost inflation",
+      "SGA growing faster than revenue; overhead is outpacing the business",
+      "EBITDA margin below 15% in a service business, which leaves limited room for error",
       "Margin improvement plan relies entirely on revenue growth with no cost actions",
     ],
     companyExamples: [
@@ -163,15 +163,15 @@ export const CONCEPT_CARDS = [
     whyItMatters:
       "EBITDA is not cash. A business can have strong EBITDA but terrible cash flow if it's stuck in working capital (AR, inventory) or consumed by maintenance capex. PE buyers care about free cash flow (FCF) because that's what services debt, funds distributions, and finances growth. Cash conversion = FCF / EBITDA.",
     howToSpot: [
-      "Compare EBITDA to operating cash flow -- a big gap signals working capital or capex issues",
-      "Check days sales outstanding (DSO) -- slow-paying customers lock up cash",
-      "Look at capex as % of revenue -- above 5% in services is a yellow flag",
+      "Compare EBITDA to operating cash flow; a big gap signals working capital or capex issues",
+      "Check days sales outstanding (DSO); slow-paying customers lock up cash",
+      "Look at capex as % of revenue; above 5% in services is a yellow flag",
       "Working capital changes: negative means the business is consuming cash to grow",
     ],
     redFlags: [
-      "Cash conversion below 50% -- half of EBITDA never becomes real cash",
-      "AR growing faster than revenue -- collection is deteriorating",
-      "Large capex combined with low margins -- cash flow may not cover reinvestment needs",
+      "Cash conversion below 50%; half of EBITDA never becomes real cash",
+      "AR growing faster than revenue; collection is deteriorating",
+      "Large capex combined with low margins; cash flow may not cover reinvestment needs",
       "Negative working capital change despite flat or declining revenue",
     ],
     companyExamples: [
@@ -203,7 +203,7 @@ export const CONCEPT_CARDS = [
         "Meridian Fulfillment has $4.65M adjusted EBITDA but $2.2M in capex and a $0.5M working capital build. Calculate the approximate free cash flow and explain what this means for a potential buyer's return expectations.",
       type: "diagnostic",
       modelAnswer:
-        "From the cash flow statement: $2.1M net income + $1.3M D&A - $0.5M working capital - $2.2M capex = ~$0.7M FCF. Cash conversion = $0.7M / $4.65M = ~15%. This is poor. For a buyer, it means: (1) debt service capacity is much lower than EBITDA suggests -- lenders will underwrite to FCF, not EBITDA, (2) distributions to equity holders will be minimal during the hold period, (3) returns depend almost entirely on EBITDA growth and exit multiple, not on interim cash flow. The key question: is the $2.2M capex maintenance or growth? The automation spend should be building future margin; if it is really maintenance (forklifts, racking, systems refresh), this is the true earning power of the business.",
+        "From the cash flow statement: $2.1M net income + $1.3M D&A - $0.5M working capital - $2.2M capex = ~$0.7M FCF. Cash conversion = $0.7M / $4.65M = ~15%. This is poor. For a buyer, it means: (1) debt service capacity is much lower than EBITDA suggests; lenders will underwrite to FCF, not EBITDA, (2) distributions to equity holders will be minimal during the hold period, (3) returns depend almost entirely on EBITDA growth and exit multiple, not on interim cash flow. The key question: is the $2.2M capex maintenance or growth? The automation spend should be building future margin; if it is really maintenance (forklifts, racking, systems refresh), this is the true earning power of the business.",
     },
   },
   {
@@ -213,10 +213,10 @@ export const CONCEPT_CARDS = [
     whyItMatters:
       "Customer concentration is one of the fastest ways to kill a deal in LMM PE. If one customer represents 20%+ of revenue, losing them can wipe out most of EBITDA. Lenders hate it (reduces borrowing capacity), buyers discount for it (lower multiple), and sellers often do not realize how much it hurts their valuation.",
     howToSpot: [
-      "Top customer as % of revenue -- as a rule of thumb, above 20% is a red flag, 35% or more is often a deal-breaker",
-      "Top 5 customers as % of revenue -- above 50% means a handful of relationships drive the business",
-      "Contract terms -- are there long-term contracts, or can customers leave anytime?",
-      "Trend -- is concentration improving (diversifying) or worsening?",
+      "Top customer as % of revenue; as a rule of thumb, above 20% is a red flag, 35% or more is often a deal-breaker",
+      "Top 5 customers as % of revenue; above 50% means a handful of relationships drive the business",
+      "Contract terms: are there long-term contracts, or can customers leave anytime?",
+      "Trend: is concentration improving (diversifying) or worsening?",
     ],
     redFlags: [
       "Single customer above 20% of revenue with no long-term contract",
@@ -251,7 +251,7 @@ export const CONCEPT_CARDS = [
         "Apex Logistics has 35% customer concentration and revenue just declined 8.6%. How would you structure due diligence around this risk, and what would need to be true for you to still do the deal?",
       type: "risk",
       modelAnswer:
-        "DD structure: (1) Get a customer-by-customer revenue breakout for 3 years. Is the decline coming from the top customer or broad-based? (2) Interview the top customer directly -- what's their satisfaction level, planned volume, competitive alternatives? (3) Review the contract terms -- length, termination provisions, volume commitments, pricing mechanism. (4) Analyze the pipeline -- are new customers being added? At what rate? To still do the deal: the top customer needs a multi-year contract with volume commitments, the decline needs to be COVID normalization (not customer loss), and there needs to be a credible diversification plan. Structurally, you might negotiate a purchase price adjustment if the top customer leaves within 18 months (earnout or escrow). Lenders will likely cap leverage at 2-2.5x given the concentration, reducing the equity return potential.",
+        "DD structure: (1) Get a customer-by-customer revenue breakout for 3 years. Is the decline coming from the top customer or broad-based? (2) Interview the top customer directly: what's their satisfaction level, planned volume, competitive alternatives? (3) Review the contract terms: length, termination provisions, volume commitments, pricing mechanism. (4) Analyze the pipeline: are new customers being added? At what rate? To still do the deal: the top customer needs a multi-year contract with volume commitments, the decline needs to be COVID normalization (not customer loss), and there needs to be a credible diversification plan. Structurally, you might negotiate a purchase price adjustment if the top customer leaves within 18 months (earnout or escrow). Lenders will likely cap leverage at 2-2.5x given the concentration, reducing the equity return potential.",
     },
   },
   {
@@ -261,7 +261,7 @@ export const CONCEPT_CARDS = [
     whyItMatters:
       "In LMM businesses, the founder often IS the business: they hold customer relationships, technical knowledge, supplier pricing, and team loyalty. If they leave post-acquisition and the business deteriorates, the buyer overpaid. Managing the founder transition is one of the highest-leverage activities in a deal.",
     howToSpot: [
-      "Founder handles sales directly -- do customers buy the company or the person?",
+      "Founder handles sales directly: do customers buy the company or the person?",
       "No second-in-command or management layer below the founder",
       "Technical expertise concentrated in one person (recipes, processes, client relationships)",
       "Founder name is the brand or is prominently featured in marketing",
@@ -312,7 +312,7 @@ export const CONCEPT_CARDS = [
       "Compare to recent transactions in the same industry and size range",
       "Higher multiples for: recurring revenue, high growth, high margins, large scale",
       "Lower multiples for: customer concentration, key-person risk, declining revenue, cyclicality",
-      "Check if the multiple is on reported or adjusted EBITDA -- this changes the real price",
+      "Check if the multiple is on reported or adjusted EBITDA; this changes the real price",
     ],
     redFlags: [
       "Seller anchored to public company multiples (irrelevant for LMM private companies)",
@@ -372,7 +372,7 @@ export const CONCEPT_CARDS = [
     howToSpot: [
       "Can you articulate the value creation plan in 3 bullet points?",
       "Is each lever specific and measurable (not 'improve operations')?",
-      "Does the thesis have a clear exit path -- who buys this company and why?",
+      "Does the thesis have a clear exit path: who buys this company and why?",
       "Are the assumptions testable in due diligence before committing capital?",
     ],
     redFlags: [
@@ -410,7 +410,7 @@ export const CONCEPT_CARDS = [
         "Write a 3-point investment thesis for acquiring BrightSmile Dental Partners. Include the value creation plan, target hold period, and exit strategy.",
       type: "thesis",
       modelAnswer:
-        "Investment Thesis -- BrightSmile Dental Partners: (1) Multiple arbitrage through continued roll-up: Acquire individual practices at 4-5x EBITDA, integrate onto shared back-office platform (billing, scheduling, procurement). Current adjusted EBITDA of $2.5M can grow to about $6M in 5 years through same-store growth (5-7%) plus tuck-in acquisitions ($10M invested). (2) Margin expansion through operational consolidation: Centralize procurement (dental supplies = 15-20% of COGS), implement shared scheduling and billing systems, and rationalize administrative staff across locations. Target: improve adjusted EBITDA margin from 25.5% toward 28% by year 3. (3) Exit to a national dental platform at premium valuation: DSOs (dental service organizations) often pay 10-12x EBITDA (rule of thumb) for established multi-location platforms with $5M+ EBITDA and proven integration playbooks. Hold period: 5 years. The math: enter at 7x ($17.5M EV) with $10M equity and $7.5M debt, fund the $10M of add-ons half equity and half debt, exit at 11x on $6M ($66M EV) with ~$9.5M of debt left. $56.5M on $15M of equity = ~3.8x MOIC / ~30% IRR. Key risks: integration execution, dentist retention post-acquisition, and organic growth in a competitive market.",
+        "Investment Thesis: BrightSmile Dental Partners: (1) Multiple arbitrage through continued roll-up: Acquire individual practices at 4-5x EBITDA, integrate onto shared back-office platform (billing, scheduling, procurement). Current adjusted EBITDA of $2.5M can grow to about $6M in 5 years through same-store growth (5-7%) plus tuck-in acquisitions ($10M invested). (2) Margin expansion through operational consolidation: Centralize procurement (dental supplies = 15-20% of COGS), implement shared scheduling and billing systems, and rationalize administrative staff across locations. Target: improve adjusted EBITDA margin from 25.5% toward 28% by year 3. (3) Exit to a national dental platform at premium valuation: DSOs (dental service organizations) often pay 10-12x EBITDA (rule of thumb) for established multi-location platforms with $5M+ EBITDA and proven integration playbooks. Hold period: 5 years. The math: enter at 7x ($17.5M EV) with $10M equity and $7.5M debt, fund the $10M of add-ons half equity and half debt, exit at 11x on $6M ($66M EV) with ~$9.5M of debt left. $56.5M on $15M of equity = ~3.8x MOIC / ~30% IRR. Key risks: integration execution, dentist retention post-acquisition, and organic growth in a competitive market.",
     },
   },
 ];

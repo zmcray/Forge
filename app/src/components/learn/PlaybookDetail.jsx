@@ -62,7 +62,7 @@ export default function PlaybookDetail() {
         onClick={() => navigate("/learn/playbooks")}
         className="text-xs text-primary hover:underline mb-4 flex items-center gap-1"
       >
-        <span className="material-symbols-outlined text-[14px]">arrow_back</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[14px]">arrow_back</span>
         All Playbooks
       </button>
 
@@ -153,7 +153,7 @@ export default function PlaybookDetail() {
       {/* Notes */}
       <div className="bg-surface-container-lowest ghost-border rounded-xl p-5 mb-6">
         <h3 className="text-sm font-bold text-on-surface mb-3 flex items-center gap-2">
-          <span className="material-symbols-outlined text-[18px] text-on-surface-variant">
+          <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-on-surface-variant">
             sticky_note_2
           </span>
           Your Notes
@@ -176,7 +176,7 @@ export default function PlaybookDetail() {
             onClick={() => navigate(`/learn/playbooks/${prevPlaybook.id}`)}
             className="text-sm text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1"
           >
-            <span className="material-symbols-outlined text-[16px]">
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
               chevron_left
             </span>
             {COMPANIES.find((c) => c.id === prevPlaybook.companyId)?.name ||
@@ -192,7 +192,7 @@ export default function PlaybookDetail() {
           >
             {COMPANIES.find((c) => c.id === nextPlaybook.companyId)?.name ||
               "Next"}
-            <span className="material-symbols-outlined text-[16px]">
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
               chevron_right
             </span>
           </button>

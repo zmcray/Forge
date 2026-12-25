@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { Link } from "react-router-dom";
+import { DEAL_EXERCISES } from "../data/dealExercises";
 import { COMPANIES, DIFFICULTY_LABELS } from "../data/companies";
 import { SCENARIOS } from "../data/scenarios";
 import CompanyCard from "../components/CompanyCard";
@@ -10,6 +12,7 @@ const LEVELS = [1, 2, 3];
 
 function ScenarioRow({ scenario, progress, onStart }) {
   const company = COMPANIES.find((c) => c.id === scenario.companyId);
+  const total = scenario.questions.length;
   return (
     <button
       onClick={() => onStart(company, scenario.id)}
@@ -18,7 +21,7 @@ function ScenarioRow({ scenario, progress, onStart }) {
       <h4 className="text-base font-bold font-headline text-on-surface">{scenario.name}</h4>
       <p className="text-xs text-on-surface-variant mt-0.5">
         {company.name}
-        {progress && `, ${progress.answered} of ${scenario.questions.length} answered, avg ${progress.avg.toFixed(1)}`}
+        {progress && `, ${Math.min(progress.answered, total)} of ${total} answered, avg ${progress.avg.toFixed(1)}`}
       </p>
       <p className="text-sm text-on-surface-variant mt-2">{scenario.description}</p>
     </button>
@@ -70,6 +73,21 @@ export default function PracticeList({ startPractice, generatedCompanies }) {
           )}
         </div>
       </div>
+
+      <CaseGroup title="Deal exercises" note="Longer work on the same companies.">
+        {DEAL_EXERCISES.map(({ type, path, title, description, minutes }) => (
+          <li key={type}>
+            <Link
+              to={path}
+              className="block w-full h-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-4 hover:border-primary transition-colors"
+            >
+              <h4 className="text-base font-bold font-headline text-on-surface">{title}</h4>
+              <p className="text-xs text-on-surface-variant mt-0.5">About {minutes} minutes</p>
+              <p className="text-sm text-on-surface-variant mt-2">{description}</p>
+            </Link>
+          </li>
+        ))}
+      </CaseGroup>
 
       {generatedCompanies.length > 0 && (
         <CaseGroup title="Generated cases" note="Written by AI, saved on this device. The ten newest are kept.">

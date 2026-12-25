@@ -34,8 +34,9 @@ export default function ChatDrawerHeader({ contextTitle, mode, onModeChange, onC
         onClick={onClose}
         className="p-1 rounded-lg hover:bg-surface-container transition-colors flex-shrink-0"
         title="Close chat"
+        aria-label="Close chat"
       >
-        <span className="material-symbols-outlined text-on-surface-variant text-xl">close</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-on-surface-variant text-[24px]">close</span>
       </button>
     </div>
   );

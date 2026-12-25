@@ -13,7 +13,7 @@ const handlers = readdirSync(apiDir).filter((file) => file.endsWith(".js"));
 
 describe("API handlers load in plain Node", () => {
   it("finds the handlers", () => {
-    expect(handlers).toEqual(expect.arrayContaining(["chat.js", "evaluate.js", "generate.js"]));
+    expect(handlers).toEqual(expect.arrayContaining(["chat.js", "evaluate.js", "generate.js", "memo.js"]));
   });
 
   it.each(handlers)("%s", (file) => {

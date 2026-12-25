@@ -10,7 +10,7 @@ describe("search index", () => {
     const lessons = new Set(LEARN_INDEX.flatMap((s) => s.subsections.map((sub) => `/learn/lesson/${sub.id}`)));
     for (const item of index) {
       expect(item.title).toBeTruthy();
-      expect(item.route).toMatch(/^\/(practice|learn)\//);
+      expect(item.route).toMatch(/^\/(practice|learn|lbo|add-backs|memo)(\/|$)/);
       if (item.route.startsWith("/learn/lesson/")) expect(lessons).toContain(item.route);
     }
   });

@@ -17,6 +17,10 @@ export const QUESTION_TYPES = {
   bridge: { label: "Value Bridge", color: "bg-secondary-container text-on-secondary-container", icon: "stacked_bar_chart", inputMode: "qualitative" },
   playbook: { label: "Playbooks", color: "bg-secondary-container text-on-secondary-container", icon: "auto_stories", inputMode: "qualitative" },
   "quick-screen": { label: "Quick Screen", color: "bg-tertiary-container text-on-tertiary-container", icon: "bolt", inputMode: "qualitative" },
+  // Deal exercises: one score per run.
+  "paper-lbo": { label: "Paper LBO", color: "bg-tertiary-container text-on-tertiary-container", icon: "calculate", inputMode: "quantitative" },
+  "add-back": { label: "Add-back Rulings", color: "bg-tertiary-container text-on-tertiary-container", icon: "rule", inputMode: "quantitative" },
+  "ic-memo": { label: "IC Memo", color: "bg-tertiary-container text-on-tertiary-container", icon: "edit_note", inputMode: "qualitative" },
 };
 
 /** The six deal skills that every case tests. Mastery is measured on these. */

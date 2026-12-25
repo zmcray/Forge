@@ -80,8 +80,7 @@ export default function useCardAttempt({ draftKey, questionId, payload, onGraded
   };
 
   // A reload loses the in-flight request but not the committed answer: resend.
-  // Failure is deliberately not saved: unloading the page aborts the request,
-  // which would otherwise look like a permanent grading failure.
+  // A request cut off by the unload is not an error (see gradeRunner).
   const awaiting = Boolean(payload) && state.phase === "reveal";
   useEffect(() => {
     if (awaiting) ensureGrade(gradeKey, payload(state.committedText), gradeCallback(state));

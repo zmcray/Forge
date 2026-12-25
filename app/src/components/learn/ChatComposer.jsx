@@ -21,11 +21,11 @@ export default function ChatComposer({ input, setInput, isStreaming, onSend, inp
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type a question..."
-            disabled={isStreaming}
+            placeholder={isStreaming ? "Wait for the reply..." : "Type a question..."}
+            readOnly={isStreaming} // disabling it would drop keyboard focus
             rows={1}
             maxLength={MAX_MESSAGE_LENGTH}
-            className="w-full resize-none rounded-lg border border-outline-variant/30 bg-surface-container-low px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary disabled:opacity-50"
+            className="w-full resize-none rounded-lg border border-outline-variant/30 bg-surface-container-low px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary"
             style={{ minHeight: "36px", maxHeight: "96px" }}
             onInput={e => {
               e.target.style.height = "36px";
@@ -45,7 +45,7 @@ export default function ChatComposer({ input, setInput, isStreaming, onSend, inp
           title="Send"
           aria-label="Send"
         >
-          <span aria-hidden="true" className="material-symbols-outlined text-lg">send</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[24px]">send</span>
         </button>
       </div>
     </div>

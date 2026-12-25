@@ -6,7 +6,7 @@ export default function ModuleCard({ icon, title, description, badges, ctaLabel,
     >
       {/* Icon */}
       <div className="w-12 h-12 rounded-lg bg-secondary-container flex items-center justify-center mb-5">
-        <span className="material-symbols-outlined text-[24px] text-on-secondary-container">{icon}</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[24px] text-on-secondary-container">{icon}</span>
       </div>
 
       {/* Title + description */}
@@ -36,7 +36,7 @@ export default function ModuleCard({ icon, title, description, badges, ctaLabel,
         )}
         <span className="flex items-center gap-1 text-[11px] uppercase tracking-widest font-semibold text-on-surface-variant group-hover:text-primary transition-colors ml-auto">
           {ctaLabel || "Start"}
-          <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[16px]">chevron_right</span>
         </span>
       </div>
     </button>

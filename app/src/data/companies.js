@@ -39,7 +39,7 @@ export const COMPANIES = [
       recurringRevenuePct: 35, customerConcentration: 12,
       employeeCount: 127, avgRevenuePerEmployee: 0.256
     },
-    redFlags: ["Owner cost of $2.4M ($2.0M comp plus $0.4M perks) is far above a hired GM. It flatters the normalized number and masks the true cost structure", "Revenue growth outpacing SGA growth -- is this sustainable or under-investing?"],
+    redFlags: ["Owner cost of $2.4M ($2.0M comp plus $0.4M perks) is far above a hired GM. It flatters the normalized number and masks the true cost structure", "Revenue growth outpacing SGA growth: is this sustainable or under-investing?"],
     greenFlags: ["35% recurring revenue from service contracts", "Low customer concentration at 12%", "Strong revenue growth at 15.7%", "Healthy gross margins for HVAC services"],
     questions: [
       {
@@ -70,7 +70,7 @@ export const COMPANIES = [
         id: "summit-hvac-q4",
         q: "What's the biggest risk you see in this business, and what would you investigate in due diligence?",
         hint: "Think about key-person risk, customer concentration, revenue quality, and the growth trajectory",
-        answer: "Key-person risk is the #1 concern -- the founder IS the business and costs it $2.4M a year in comp and perks. Key DD questions: How dependent are customer relationships on the owner? Is the management team capable of operating independently? Are the service contracts transferable? Also worth investigating: is the 15.7% revenue growth organic or from new contracts that may not repeat?",
+        answer: "Key-person risk is the #1 concern: the founder IS the business and costs it $2.4M a year in comp and perks. Key DD questions: How dependent are customer relationships on the owner? Is the management team capable of operating independently? Are the service contracts transferable? Also worth investigating: is the 15.7% revenue growth organic or from new contracts that may not repeat?",
         type: "risk",
         keywords: ["key-person risk", "owner dependency", "management team", "service contracts", "organic growth", "customer relationships"]
       }
@@ -114,7 +114,7 @@ export const COMPANIES = [
       recurringRevenuePct: 60, customerConcentration: 22,
       employeeCount: 85, avgRevenuePerEmployee: 0.567
     },
-    redFlags: ["Gross margin compressed 100bps YoY (20.1% to 19.1%) despite 5% revenue growth -- cost pass-through issues", "Net income dropped 78% ($0.9M to $0.2M)", "Working capital consumed $1.1M of cash in 2025. Only one balance sheet was provided, so you cannot see whether AR, inventory, or payables drove it. Ask for the 2024 balance sheet", "Customer concentration at 22% -- who is this?", "Low cash position ($0.4M) for a $48M revenue business", "Other income of $0.9M in 2025 (vs $0 in 2024) sits inside reported EBITDA. What is it and does it recur?", "Depreciation doubled YoY ($1.1M to $2.1M) against only $0.8M of capex. Useful-life change, catch-up, or error?"],
+    redFlags: ["Gross margin compressed 100bps YoY (20.1% to 19.1%) despite 5% revenue growth: cost pass-through issues", "Net income dropped 78% ($0.9M to $0.2M)", "Working capital consumed $1.1M of cash in 2025. Only one balance sheet was provided, so you cannot see whether AR, inventory, or payables drove it. Ask for the 2024 balance sheet", "Customer concentration at 22%: who is this?", "Low cash position ($0.4M) for a $48M revenue business", "Other income of $0.9M in 2025 (vs $0 in 2024) sits inside reported EBITDA. What is it and does it recur?", "Depreciation doubled YoY ($1.1M to $2.1M) against only $0.8M of capex. Useful-life change, catch-up, or error?"],
     greenFlags: ["60% recurring revenue from contracted accounts", "Revenue per employee of $567K is decent for distribution", "Steady top-line growth", "Asset-light potential if warehouses are leased"],
     questions: [
       {
@@ -143,7 +143,7 @@ export const COMPANIES = [
       },
       {
         id: "coastal-foods-q4",
-        q: "Would you pursue this deal? What's your 30-second investment thesis -- or why would you pass?",
+        q: "Would you pursue this deal? What's your 30-second investment thesis, or why would you pass?",
         hint: "Consider: margin profile, growth potential, risks, and what a PE firm could actually improve",
         answer: "It's a qualified yes with a clear thesis: recurring revenue base + fixable margin problem = classic PE value creation opportunity. The thesis is: (1) reprice contracts to pass through input cost increases, (2) optimize procurement/logistics to recover 150-200 bps of gross margin, (3) reduce customer concentration, (4) potentially bolt-on smaller regional distributors. The risk is that the margin compression may be structural (competitive dynamics) rather than fixable. Price discipline matters as much as the thesis: $0.9M of other income sits inside the $3.9M of adjusted EBITDA, so underwrite ~$3.0M until it is proven to recur. DD focus: contract terms, competitive landscape, and whether that top customer has alternatives.",
         type: "thesis",
@@ -197,12 +197,12 @@ export const COMPANIES = [
       recurringRevenuePct: 45, customerConcentration: 28,
       employeeCount: 45, avgRevenuePerEmployee: 0.284
     },
-    redFlags: ["28% customer concentration -- likely one aerospace OEM", "Owner IS the technical expertise -- extreme key-person risk", "CapEx heavy ($1.2M on $12.8M revenue = 9.4%) -- CNC equipment is expensive", "Single facility = single point of failure", "SG&A fell 28% ($1.8M to $1.3M) and owner comp fell 42% ($1.2M to $0.7M) while revenue grew 14%. Those two lines are $1.0M of the $1.9M EBITDA jump ($1.7M to $3.6M). Real savings, or costs deferred and moved ahead of a sale?"],
+    redFlags: ["28% customer concentration, likely one aerospace OEM", "Owner IS the technical expertise, extreme key-person risk", "CapEx heavy ($1.2M on $12.8M revenue = 9.4%), CNC equipment is expensive", "Single facility = single point of failure", "SG&A fell 28% ($1.8M to $1.3M) and owner comp fell 42% ($1.2M to $0.7M) while revenue grew 14%. Those two lines are $1.0M of the $1.9M EBITDA jump ($1.7M to $3.6M). Real savings, or costs deferred and moved ahead of a sale?"],
     greenFlags: ["43% gross margins are exceptional for manufacturing", "ISO 13485 + AS9100 certifications are significant barriers to entry", "32.4% adjusted EBITDA margin is elite, if the 2025 cost cuts hold (reported EBITDA margin was 15.2% in 2024)", "14.3% organic revenue growth"],
     questions: [
       {
         id: "precision-manufacturing-q1",
-        q: "Precision's gross margin is 43% -- almost unheard of in manufacturing. What explains this, and is it sustainable?",
+        q: "Precision's gross margin is 43%, almost unheard of in manufacturing. What explains this, and is it sustainable?",
         hint: "Think about what drives margins in contract manufacturing: certifications, complexity, competition, customer switching costs",
         answer: "The 43% gross margin reflects extreme specialization: aerospace and medical device machining requires expensive certifications (AS9100, ISO 13485), tight tolerances, and validated processes. Customers can't easily switch vendors because re-qualification takes months. This creates pricing power. It's sustainable as long as: (1) certifications are maintained, (2) technical talent stays, and (3) they don't commoditize by chasing lower-margin work to fill capacity.",
         type: "diagnostic",
@@ -220,7 +220,7 @@ export const COMPANIES = [
         id: "precision-manufacturing-q3",
         q: "The 28% customer concentration is a red flag. How would you structure deal protections around this?",
         hint: "Think about escrows, earnouts, customer contract terms, and what happens if that customer leaves",
-        answer: "Several options: (1) Earnout tied to retention of that customer post-close, (2) Escrow holdback that releases over 12-24 months if revenue from that customer stays above a threshold, (3) Require the owner to stay on for a transition period and actively relationship-manage that account, (4) In DD, verify the length and terms of the supply agreement -- is it a long-term contract or purchase-order-based? A 28% customer who buys on POs with no contract is very different from one locked into a 3-year supply agreement.",
+        answer: "Several options: (1) Earnout tied to retention of that customer post-close, (2) Escrow holdback that releases over 12-24 months if revenue from that customer stays above a threshold, (3) Require the owner to stay on for a transition period and actively relationship-manage that account, (4) In DD, verify the length and terms of the supply agreement: is it a long-term contract or purchase-order-based? A 28% customer who buys on POs with no contract is very different from one locked into a 3-year supply agreement.",
         type: "risk",
         keywords: ["earnout", "escrow", "customer retention", "contract terms", "transition period", "purchase orders"]
       },
@@ -241,7 +241,7 @@ export const COMPANIES = [
     industry: "Healthcare Services / Dental",
     description: "Multi-location dental practice group with 5 offices across suburban markets. Founded 2015 through a single practice acquisition, expanded via de novo and acquisition. 62 employees, 8 dentists.",
     revenue: 9.8,
-    context: "Fast-growing dental roll-up reaching a scale inflection point. Founder (a former dental practice management consultant) is non-clinical -- a pure operator model with employed dentists.",
+    context: "Fast-growing dental roll-up reaching a scale inflection point. Founder (a former dental practice management consultant) is non-clinical, a pure operator model with employed dentists.",
     incomeStatement: {
       years: [2024, 2025],
       revenue: [7.4, 9.8],
@@ -272,8 +272,8 @@ export const COMPANIES = [
       recurringRevenuePct: 70, customerConcentration: 3,
       employeeCount: 62, avgRevenuePerEmployee: 0.158
     },
-    redFlags: ["$3.2M goodwill on balance sheet from acquisitions -- overpay risk?", "SGA grew 36% vs 32% revenue growth -- overhead creeping", "Leverage: $5.0M total debt on $2.5M adjusted EBITDA = 2.0x", "32% revenue growth includes inorganic (acquisitions) -- what's organic?", "One-time expenses of $500K -- what are these? Acquisition costs they want to add back?", "Other income of $0.4M (up from $0.1M) sits inside EBITDA. Strip it and operating EBITDA is $1.5M, adjusted $2.1M, and leverage is 2.4x rather than 2.0x"],
-    greenFlags: ["55% gross margins typical of high-quality dental", "70% recurring patient revenue", "3% customer concentration -- highly diversified patient base", "Non-clinical founder model is scalable", "Dental is recession-resistant"],
+    redFlags: ["$3.2M goodwill on balance sheet from acquisitions: overpay risk?", "SGA grew 36% vs 32% revenue growth: overhead creeping", "Leverage: $5.0M total debt on $2.5M adjusted EBITDA = 2.0x", "32% revenue growth includes inorganic (acquisitions): what's organic?", "One-time expenses of $500K: what are these? Acquisition costs they want to add back?", "Other income of $0.4M (up from $0.1M) sits inside EBITDA. Strip it and operating EBITDA is $1.5M, adjusted $2.1M, and leverage is 2.4x rather than 2.0x"],
+    greenFlags: ["55% gross margins typical of high-quality dental", "70% recurring patient revenue", "3% customer concentration, highly diversified patient base", "Non-clinical founder model is scalable", "Dental is recession-resistant"],
     questions: [
       {
         id: "bright-dental-q1",
@@ -295,7 +295,7 @@ export const COMPANIES = [
         id: "bright-dental-q3",
         q: "With $5M in debt and $2.5M adjusted EBITDA, leverage is 2.0x. For a dental roll-up seeking PE capital to accelerate growth, is this comfortable?",
         hint: "Healthcare services can typically support 3-4x leverage. But consider the growth stage and cash flow stability.",
-        answer: "2.0x leverage is actually conservative for a dental roll-up with 70% recurring revenue. Dental practices are famously predictable cash flow businesses -- patients come back every 6 months. Most PE-backed dental platforms operate at 3-4x leverage comfortably. The question is whether adding leverage to fund acquisitions makes sense given the 25.5% EBITDA margin and cash flow profile. With $2.5M EBITDA and a target of 3.5x, they could support ~$8.75M in debt -- an additional $3.75M of acquisition firepower. But a lender will size to its own EBITDA: strip the $0.4M of other income and adjusted EBITDA is $2.1M, today's leverage is 2.4x, and 3.5x supports only ~$7.35M, or $2.35M of new debt.",
+        answer: "2.0x leverage is actually conservative for a dental roll-up with 70% recurring revenue. Dental practices are famously predictable cash flow businesses: patients come back every 6 months. Most PE-backed dental platforms operate at 3-4x leverage comfortably. The question is whether adding leverage to fund acquisitions makes sense given the 25.5% EBITDA margin and cash flow profile. With $2.5M EBITDA and a target of 3.5x, they could support ~$8.75M in debt, an additional $3.75M of acquisition firepower. But a lender will size to its own EBITDA: strip the $0.4M of other income and adjusted EBITDA is $2.1M, today's leverage is 2.4x, and 3.5x supports only ~$7.35M, or $2.35M of new debt.",
         type: "risk",
         keywords: ["leverage capacity", "recurring revenue", "cash flow stability", "acquisition firepower", "debt service coverage", "roll-up leverage"]
       },
@@ -347,13 +347,13 @@ export const COMPANIES = [
       recurringRevenuePct: 55, customerConcentration: 35,
       employeeCount: 210, avgRevenuePerEmployee: 0.183
     },
-    redFlags: ["Revenue DECLINED 8.6% -- is this a trend or a correction?", "35% customer concentration -- one major e-commerce retailer", "CapEx intensive: $2.5M (6.5% of revenue) for fleet maintenance/expansion", "High leverage: $8.6M total debt on $4.55M adjusted EBITDA = 1.9x", "IC contractor model may face regulatory reclassification risk", "SGA grew 4.8% despite revenue declining -- can't cut costs fast enough?", "Equity is only $1.9M -- thin cushion", "Other income jumped from $0.1M to $0.7M and sits inside EBITDA. Strip it and operating EBITDA is $3.3M, down 34% from $5.0M in 2024. Adjusted is $3.85M, so leverage is 2.2x, not 1.9x"],
-    greenFlags: ["White-glove last-mile is harder to displace than standard delivery", "Working capital improved (positive $0.8M change) -- getting paid faster", "Infrastructure (fleet, routes, driver network) is a real asset", "Four metro markets provide geographic diversification"],
+    redFlags: ["Revenue DECLINED 8.6%: is this a trend or a correction?", "35% customer concentration, one major e-commerce retailer", "CapEx intensive: $2.5M (6.5% of revenue) for fleet maintenance/expansion", "High leverage: $8.6M total debt on $4.55M adjusted EBITDA = 1.9x", "IC contractor model may face regulatory reclassification risk", "SGA grew 4.8% despite revenue declining: can't cut costs fast enough?", "Equity is only $1.9M, thin cushion", "Other income jumped from $0.1M to $0.7M and sits inside EBITDA. Strip it and operating EBITDA is $3.3M, down 34% from $5.0M in 2024. Adjusted is $3.85M, so leverage is 2.2x, not 1.9x"],
+    greenFlags: ["White-glove last-mile is harder to displace than standard delivery", "Working capital improved (positive $0.8M change), getting paid faster", "Infrastructure (fleet, routes, driver network) is a real asset", "Four metro markets provide geographic diversification"],
     questions: [
       {
         id: "apex-logistics-q1",
         q: "Revenue declined 8.6% while SGA grew 4.8%. What does this tell you about the business's cost structure, and what would you model going forward?",
-        hint: "Think about operating leverage -- in logistics, fixed costs are high. What happens to margins if revenue keeps declining?",
+        hint: "Think about operating leverage: in logistics, fixed costs are high. What happens to margins if revenue keeps declining?",
         answer: "This is negative operating leverage in action. Logistics has high fixed costs (fleet leases, facility costs, base staff) that don't shrink with revenue. SGA growing while revenue falls means margins are getting squeezed from both sides. If revenue drops another 10%, EBITDA could get cut in half because the fixed cost base stays. The reported numbers hide some of it: EBITDA fell from $5.1M to $4.0M, but $0.7M of the $4.0M is other income, so operating EBITDA fell 34% ($5.0M to $3.3M) on an 8.6% revenue decline. You'd want to model: (1) a stabilization case where revenue flatlines, (2) a continued decline case at -5-10%/year, and (3) understand which costs are truly variable vs. fixed. The key question: is this a COVID normalization (one-time reset) or a structural shift?",
         type: "diagnostic",
         keywords: ["operating leverage", "fixed costs", "margin compression", "cost structure", "variable vs fixed", "COVID normalization"]
@@ -362,7 +362,7 @@ export const COMPANIES = [
         id: "apex-logistics-q2",
         q: "35% customer concentration with a single e-commerce retailer. How does this change your valuation approach?",
         hint: "Think about risk-adjusted multiples, scenario analysis, and what protections you'd need",
-        answer: "This is a deal-breaker for many buyers and at minimum requires a significant discount. 35% concentration means $13.5M of revenue. At a 27% gross margin, losing it costs ~$3.6M of gross profit, so $4.55M of adjusted EBITDA falls to ~$0.9M even if every COGS dollar flexes, and to ~$0.2M once you strip the $0.7M of other income. Any stranded fleet or facility cost takes it negative. Approach: (1) Apply a lower multiple (maybe 4x vs 5-6x for diversified logistics), (2) Structure a significant earnout tied to customer retention, (3) In DD, get the contract terms -- is it a 3-year MSA or at-will? (4) Run a 'customer leaves' scenario: can the business survive on the remaining 65% of revenue? At 27% gross margins with this fixed cost structure, the answer is probably no in the short term.",
+        answer: "This is a deal-breaker for many buyers and at minimum requires a significant discount. 35% concentration means $13.5M of revenue. At a 27% gross margin, losing it costs ~$3.6M of gross profit, so $4.55M of adjusted EBITDA falls to ~$0.9M even if every COGS dollar flexes, and to ~$0.2M once you strip the $0.7M of other income. Any stranded fleet or facility cost takes it negative. Approach: (1) Apply a lower multiple (maybe 4x vs 5-6x for diversified logistics), (2) Structure a significant earnout tied to customer retention, (3) In DD, get the contract terms: is it a 3-year MSA or at-will? (4) Run a 'customer leaves' scenario: can the business survive on the remaining 65% of revenue? At 27% gross margins with this fixed cost structure, the answer is probably no in the short term.",
         type: "risk",
         keywords: ["risk-adjusted multiple", "earnout", "contract terms", "scenario analysis", "customer leaves", "valuation discount"]
       },
@@ -378,7 +378,7 @@ export const COMPANIES = [
         id: "apex-logistics-q4",
         q: "Given everything you see, would you invest? At what price? Or would you walk away?",
         hint: "Balance the infrastructure value against the declining revenue, customer concentration, and capital intensity",
-        answer: "I'd walk away or require a steep discount. Here's why: (1) declining revenue with no clear floor, (2) 35% customer concentration with high fixed costs, (3) poor FCF conversion means EBITDA is misleading, (4) the IC contractor model is a regulatory time bomb. If I HAD to make an offer, it would be 3-3.5x adjusted EBITDA ($13.7-15.9M EV) with a heavy earnout component, and I would argue it down from there: $0.7M of that EBITDA is other income, and on $3.85M of operating adjusted EBITDA the same multiples give $11.6-13.5M, against $7.4M of net debt. But honestly, the risk/reward doesn't work -- there are better deals in this space. This is a good example of a business that screens well on top-line metrics but falls apart when you dig into the cash flow and risk profile.",
+        answer: "I'd walk away or require a steep discount. Here's why: (1) declining revenue with no clear floor, (2) 35% customer concentration with high fixed costs, (3) poor FCF conversion means EBITDA is misleading, (4) the IC contractor model is a regulatory time bomb. If I HAD to make an offer, it would be 3-3.5x adjusted EBITDA ($13.7-15.9M EV) with a heavy earnout component, and I would argue it down from there: $0.7M of that EBITDA is other income, and on $3.85M of operating adjusted EBITDA the same multiples give $11.6-13.5M, against $7.4M of net debt. But honestly, the risk/reward doesn't work: there are better deals in this space. This is a good example of a business that screens well on top-line metrics but falls apart when you dig into the cash flow and risk profile.",
         type: "thesis",
         keywords: ["declining revenue", "customer concentration", "FCF conversion", "capital intensity", "contractor risk", "walk away", "steep discount"]
       }

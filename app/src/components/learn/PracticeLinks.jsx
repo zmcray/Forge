@@ -23,7 +23,7 @@ export default function PracticeLinks({ links }) {
             onClick={() => navigate(`/practice/${companyId}`)}
             className="text-[11px] text-primary hover:opacity-80 inline-flex items-center gap-1"
           >
-            <span className="material-symbols-outlined text-[14px]">exercise</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[14px]">exercise</span>
             <span>
               Practice this: {company.name}
               <span className="text-on-surface-variant"> &middot; {question.type} question</span>

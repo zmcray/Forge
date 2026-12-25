@@ -4,21 +4,11 @@ import { COMPANIES } from "../../data/companies";
 import { LEARN_INDEX } from "../../data/learnIndex";
 import { QUESTION_TYPES } from "../../data/questionTypes";
 import { useScoringState } from "../../contexts/ScoringContext";
-import useLearnProgress from "../../hooks/useLearnProgress";
+import useLearnProgress, { findStartedLesson } from "../../hooks/useLearnProgress";
 import { recommendedCase } from "../../utils/nextAction";
 import { attemptedCompanyIds as deriveAttemptedCompanyIds } from "../../utils/scoreMath";
 
 const lessonRoute = (sub) => `/learn/lesson/${sub.id}`;
-
-function findIncompleteLesson(getSubsectionProgress) {
-  for (const section of LEARN_INDEX) {
-    for (const sub of section.subsections) {
-      const progress = getSubsectionProgress(sub);
-      if (progress && progress.completed > 0 && progress.completed < progress.total) return { sub, progress };
-    }
-  }
-  return null;
-}
 
 // Where to practice a weak skill: a case that asks for it, untried if possible.
 function weakSpotTarget(type, attempted) {
@@ -29,22 +19,23 @@ function weakSpotTarget(type, attempted) {
 
 function getRecommendations(sessions, streak, weakSpots, learnProgress) {
   const recs = [];
-  const { progress, getSubsectionProgress } = learnProgress;
+  const { progress } = learnProgress;
   const hasLearnProgress = progress.completedExercises.length > 0 || progress.visitedSubsections.length > 0;
   const attempted = deriveAttemptedCompanyIds(sessions);
   const today = new Date().toLocaleDateString("en-CA");
   const practicedToday = sessions.some((s) => s.date === today && s.questions.length > 0);
   const suggestion = recommendedCase(sessions);
 
-  // Priority 1: finish a started lesson
-  const lesson = findIncompleteLesson(getSubsectionProgress);
+  // Priority 1: finish a started lesson, the same one Learn suggests
+  const lesson = findStartedLesson(progress.completedExercises);
   if (lesson) {
+    const done = lesson.exerciseIds.filter((id) => progress.completedExercises.includes(id)).length;
     recs.push({
       id: "continue-learning",
       icon: "menu_book",
       title: "Continue learning",
-      description: `${lesson.sub.title}: ${lesson.progress.completed} of ${lesson.progress.total} exercises done.`,
-      route: lessonRoute(lesson.sub),
+      description: `${lesson.title}: ${done} of ${lesson.exerciseIds.length} exercises done.`,
+      route: lessonRoute(lesson),
     });
   }
 

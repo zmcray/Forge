@@ -18,7 +18,11 @@ function apiDevPlugin() {
   return {
     name: "forge-api-dev",
     configureServer(server) {
-      server.middlewares.use("/api/evaluate", async (req, res) => {
+      const graders = {
+        "/api/evaluate": () => import("./api/evaluate.js"),
+        "/api/memo": () => import("./api/memo.js"),
+      };
+      for (const [path, load] of Object.entries(graders)) server.middlewares.use(path, async (req, res) => {
         if (req.method !== "POST") {
           res.statusCode = 405;
           res.end(JSON.stringify({ error: "Method not allowed" }));
@@ -38,8 +42,8 @@ function apiDevPlugin() {
 
         // Dynamically import the handler to avoid bundling the SDK
         try {
-          const { POST } = await import("./api/evaluate.js");
-          const request = new Request("http://localhost/api/evaluate", {
+          const { POST } = await load();
+          const request = new Request(`http://localhost${path}`, {
             method: "POST",
             headers: { "content-type": "application/json", ...Object.fromEntries(
               Object.entries(req.headers).filter(([k]) => k.startsWith("x-"))
@@ -51,7 +55,7 @@ function apiDevPlugin() {
           res.setHeader("Content-Type", "application/json");
           res.end(JSON.stringify(await response.json()));
         } catch (err) {
-          console.error("[api/evaluate] Dev handler error:", err.message);
+          console.error(`[${path}] Dev handler error:`, err.message);
           res.statusCode = 502;
           res.end(JSON.stringify({ error: "Evaluation unavailable" }));
         }

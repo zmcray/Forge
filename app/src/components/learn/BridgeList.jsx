@@ -46,7 +46,7 @@ export default function BridgeList() {
                 </h3>
                 <ItemStatus
                   opened={Boolean(progress.lastStudied)}
-                  attempted={Boolean(progress.prediction)}
+                  attempted={progress.exerciseAttempted || Boolean(progress.prediction)}
                   score={progress.prediction?.score}
                 />
               </div>

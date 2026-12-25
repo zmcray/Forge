@@ -5,13 +5,13 @@ import { recommendNextCase } from "./nextCase";
 
 /** Connects the practice session to the debrief. `actions`: see SessionSummary. */
 export default function CaseDebrief({ session, actions }) {
-  const { scoresByType, attemptedCompanyIds } = useScoringState();
+  const { weakSpots, attemptedCompanyIds } = useScoringState();
   const { selectedCompany, entries, sessionQuestions, timer } = session;
   const nextCase = recommendNextCase({
     companies: COMPANIES,
     currentId: selectedCompany.id,
     attemptedIds: attemptedCompanyIds,
-    scoresByType,
+    weakSpots,
   });
 
   return (

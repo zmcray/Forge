@@ -15,6 +15,15 @@ import PracticeOn from "./PracticeOn";
 import BridgeExercise from "./BridgeExercise";
 import { formatCurrency, formatPercent, formatMultiple } from "../../utils/format";
 
+/** Saved slider values over the plan, held to the limits, which may have changed since. */
+function loadAssumptions({ assumptions, sliderRanges }, stored) {
+  const loaded = { ...assumptions };
+  for (const [key, { min, max }] of Object.entries(sliderRanges)) {
+    if (Number.isFinite(stored?.[key])) loaded[key] = Math.min(max, Math.max(min, stored[key]));
+  }
+  return loaded;
+}
+
 export default function BridgeCalculator() {
   const { scenarioId } = useParams();
   const navigate = useNavigate();
@@ -26,13 +35,8 @@ export default function BridgeCalculator() {
 
   // Hydrate from previously persisted custom assumptions if present, else from plan baseline.
   // The hook is stable across renders for the same scenarioId, so the lazy initializer is safe.
-  const [userAssumptions, setUserAssumptions] = useState(() => {
-    if (!scenario) return null;
-    const stored = getScenario(scenarioId).customAssumptions;
-    return stored && typeof stored === "object"
-      ? { ...scenario.assumptions, ...stored }
-      : { ...scenario.assumptions };
-  });
+  const [userAssumptions, setUserAssumptions] = useState(() =>
+    scenario ? loadAssumptions(scenario, getScenario(scenarioId).customAssumptions) : null);
   const [lastResult, setLastResult] = useState(null);
 
   // Mark studied on mount
@@ -43,12 +47,7 @@ export default function BridgeCalculator() {
   // Re-hydrate when navigating to a different scenario.
   useEffect(() => {
     if (!scenario) return;
-    const stored = getScenario(scenarioId).customAssumptions;
-    setUserAssumptions(
-      stored && typeof stored === "object"
-        ? { ...scenario.assumptions, ...stored }
-        : { ...scenario.assumptions }
-    );
+    setUserAssumptions(loadAssumptions(scenario, getScenario(scenarioId).customAssumptions));
     setLastResult(null);
     // getScenario is intentionally omitted: it changes identity on every progress mutation
     // (e.g. markStudied), and we only want to rehydrate on actual route change.
@@ -133,7 +132,7 @@ export default function BridgeCalculator() {
         onClick={() => navigate("/learn/bridge")}
         className="text-sm text-on-surface-variant hover:text-on-surface mb-4 inline-flex items-center gap-1"
       >
-        <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
         All Scenarios
       </button>
 
@@ -154,7 +153,7 @@ export default function BridgeCalculator() {
           className="text-xs text-primary hover:opacity-80 mb-6 inline-flex items-center gap-1"
         >
           {company.name}
-          <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[14px]">arrow_forward</span>
         </button>
       )}
 

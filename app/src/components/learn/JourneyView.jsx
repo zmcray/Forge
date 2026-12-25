@@ -91,6 +91,7 @@ export default function JourneyView({
                       {progress && status === "completed" && (
                         <span className="text-xs font-semibold text-on-tertiary-container flex items-center gap-1">
                           <span
+                            aria-hidden="true"
                             className="material-symbols-outlined text-[14px]"
                             style={{ fontVariationSettings: "'FILL' 1" }}
                           >
@@ -101,7 +102,7 @@ export default function JourneyView({
                       )}
                     </div>
                     <div className="flex items-center gap-2 mt-0.5 text-[11px] text-on-surface-variant">
-                      <span className="material-symbols-outlined text-[13px]">timer</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[13px]">timer</span>
                       {status === "completed"
                         ? `${step.timeEstimate || 8}m`
                         : `~${step.timeEstimate || 8}m`}
@@ -131,7 +132,7 @@ export default function JourneyView({
                           }
                           className="inline-flex items-center gap-1.5 mt-2.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary/15 text-primary hover:bg-primary/20 transition-colors"
                         >
-                          <span className="material-symbols-outlined text-[14px]">
+                          <span aria-hidden="true" className="material-symbols-outlined text-[14px]">
                             play_arrow
                           </span>
                           Continue
@@ -189,7 +190,7 @@ export default function JourneyView({
               onClick={() => onNavigate(m.path)}
               className="flex items-center gap-3 bg-surface-container-lowest ghost-border rounded-xl px-4 py-3 text-left hover:bg-surface-container-low transition-colors"
             >
-              <span className="material-symbols-outlined text-[20px] text-primary">
+              <span aria-hidden="true" className="material-symbols-outlined text-[20px] text-primary">
                 {m.icon}
               </span>
               <div>

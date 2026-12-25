@@ -64,7 +64,7 @@ export default function LearnSection({ subsection, isComplete, scores, onExercis
             className="shrink-0 flex items-center gap-1 px-3 min-h-9 text-xs font-medium rounded-lg bg-secondary-container text-on-secondary-container hover:opacity-80 transition-opacity"
             title="Chat about this topic"
           >
-            <span className="material-symbols-outlined text-base">chat</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">chat</span>
             Chat
           </button>
         )}

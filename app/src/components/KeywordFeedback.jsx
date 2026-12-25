@@ -20,7 +20,7 @@ export default function KeywordFeedback({ text, keywords }) {
           <li key={factor} className="flex items-start gap-2 text-on-surface">
             <Icon
               name={ticked ? "check_circle" : "radio_button_unchecked"}
-              className={`leading-5! ${ticked ? "text-success" : "text-on-surface-variant"}`}
+              className={`mt-px ${ticked ? "text-success" : "text-on-surface-variant"}`}
             />
             <span className="first-letter:uppercase min-w-0">
               {factor}

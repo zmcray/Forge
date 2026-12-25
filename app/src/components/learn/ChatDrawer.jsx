@@ -69,6 +69,13 @@ export default function ChatDrawer({
   // Derive noteId from subsection's notes block
   const noteId = subsection?.blocks?.find(b => b.type === "notes")?.id || null;
 
+  // Sending disables or removes whatever was pressed, so focus goes to the input.
+  const focusInput = () => inputRef.current?.focus();
+  const handleRetry = () => {
+    retry();
+    focusInput();
+  };
+
   const { sendMessage, retry, canRetry, isStreaming, streamingText, error } = useChatStream({
     messages,
     setMessages,
@@ -76,7 +83,10 @@ export default function ChatDrawer({
     mode,
     chatParams,
     pendingModeRef,
-    onSend: () => setInput(""),
+    onSend: () => {
+      setInput("");
+      focusInput();
+    },
   });
   // Auto-scroll to bottom on new messages
   useEffect(() => {
@@ -200,7 +210,7 @@ export default function ChatDrawer({
         {canRetry && (
           <button
             type="button"
-            onClick={retry}
+            onClick={handleRetry}
             className="text-xs px-2.5 py-1 mb-3 rounded-full bg-secondary-container text-on-secondary-container hover:opacity-80 transition-opacity"
           >
             Retry

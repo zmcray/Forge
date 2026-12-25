@@ -1,11 +1,13 @@
 // `npm run eval`: grade the hand-written answers with the live model and report
-// how well the grades match. Spends real money; not part of CI.
+// how well the grades match. `npm run eval -- memo` grades the IC memos instead.
+// Spends real money; not part of CI.
 /* global process, URL */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { GRADING_MODEL } from "../api/_lib/grading.js";
 import { CASES } from "./cases.js";
+import { MEMO_CASES } from "./memoCases.js";
 import { runEval } from "./runner.js";
 import { summarize } from "./score.js";
 
@@ -22,7 +24,7 @@ const percent = (n) => `${Math.round(n * 100)}%`;
 
 const runs = await runEval({
   client: new Anthropic(),
-  cases: CASES,
+  cases: process.argv[2] === "memo" ? MEMO_CASES : CASES,
   repeats: REPEATS,
   concurrency: CONCURRENCY,
 });

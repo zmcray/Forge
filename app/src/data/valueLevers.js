@@ -41,10 +41,10 @@ export const VALUE_LEVERS = [
     },
     redFlags: [
       "Market is commoditized and pricing power doesn't exist",
-      "Sales compensation tied to revenue volume, not margin realization -- reps will discount to close and perpetually undermine the strategy",
+      "Sales compensation tied to revenue volume, not margin realization, so reps will discount to close and perpetually undermine the strategy",
       "Customer concentration above 20% (one customer can force price down)",
       "Price elasticity is high and small increases lose material volume",
-      "No dynamic discount governance -- sales can override list price without review",
+      "No dynamic discount governance, so sales can override list price without review",
     ],
     companyExamples: [
       {
@@ -66,7 +66,7 @@ export const VALUE_LEVERS = [
       {
         companyId: "truenorth-saas",
         narrative:
-          "SaaS with 92% recurring revenue and NRR around 115%. Pricing lever is expansion pricing: move Starter customers upmarket and add paid modules. Compensation is the gating factor -- if CS isn't rewarded for expansion, it won't happen.",
+          "SaaS with 92% recurring revenue and NRR around 115%. Pricing lever is expansion pricing: move Starter customers upmarket and add paid modules. Compensation is the gating factor: if CS isn't rewarded for expansion, it won't happen.",
         dataPoints: [
           { label: "Revenue", path: "revenue" },
           { label: "Gross Margin", path: "keyMetrics.grossMargin" },
@@ -135,7 +135,7 @@ export const VALUE_LEVERS = [
       "Pipeline forecast accuracy below 70%; no weekly cadence",
       "Compensation rewards volume over profitability or retention",
       "Sales turnover above 30% annually signals culture or comp issues",
-      "High customer acquisition cost with falling win rate -- growth is unprofitable",
+      "High customer acquisition cost with falling win rate, so growth is unprofitable",
     ],
     companyExamples: [
       {
@@ -189,7 +189,7 @@ export const VALUE_LEVERS = [
     title: "Channel Expansion",
     category: "revenue",
     oneLiner:
-      "Add distribution channels, markets, or segments to a proven offering -- scrutinize margin impact and channel conflict.",
+      "Add distribution channels, markets, or segments to a proven offering, then scrutinize margin impact and channel conflict.",
     whenToDeploy: [
       "Repeatable offering that doesn't require heavy customization",
       "Significant geographic white space or underserved segment",
@@ -561,7 +561,7 @@ export const VALUE_LEVERS = [
       "Weak change management leads to poor adoption and wasted investment",
       "Data migration failures: dirty data in old system breaks the new one",
       "Cost overruns: implementation budgets commonly run 50-100% over estimate",
-      "Attempting AI deployment over legacy systems without data governance first -- catastrophic failure mode",
+      "Attempting AI deployment over legacy systems without data governance first, a catastrophic failure mode",
     ],
     companyExamples: [
       {
@@ -812,7 +812,7 @@ export const VALUE_LEVERS = [
       "Founder-led ceiling reached; execution can't scale without professional management",
       "Add-on integration requires dedicated exec (COO or integration lead)",
       "Growth strategy requires specific expertise (VP Sales for SaaS GTM, VP Ops for manufacturing)",
-      "Operator CFO needed -- someone who owns the value creation plan, not just reporting",
+      "Operator CFO needed, someone who owns the value creation plan, not just reporting",
     ],
     typicalImpact: {
       revenue: "Variable. A stronger CEO speeds up every revenue lever.",
@@ -837,7 +837,7 @@ export const VALUE_LEVERS = [
       {
         companyId: "summit-hvac",
         narrative:
-          "Founder-operator with $32.5M revenue, no CFO, owner comp above market. Prime candidate for an Operator CFO hire -- someone who architects the VCP, not just closes the books.",
+          "Founder-operator with $32.5M revenue, no CFO, owner comp above market. Prime candidate for an Operator CFO hire, someone who architects the VCP, not just closes the books.",
         dataPoints: [
           { label: "Revenue", path: "revenue" },
           { label: "Adjusted EBITDA Margin", path: "keyMetrics.adjustedEbitdaMargin" },
@@ -958,7 +958,7 @@ export const VALUE_LEVERS = [
     title: "Reporting, Controls, and Exit Readiness",
     category: "organizational",
     oneLiner:
-      "Not hygiene -- exit readiness. Clean QoE directly drives exit multiple. Delayed closes and opaque inventory are deal killers.",
+      "Not hygiene: exit readiness. Clean QoE directly drives exit multiple. Delayed closes and opaque inventory are deal killers.",
     whenToDeploy: [
       "No standardized monthly reporting (founder-led, no CFO)",
       "No internal controls on spend (founder approves everything)",
@@ -978,7 +978,7 @@ export const VALUE_LEVERS = [
       distribution: "Critical. Inventory and payables management.",
     },
     redFlags: [
-      "Monthly close takes 2+ weeks -- deal killer in QoE diligence",
+      "Monthly close takes 2+ weeks, a deal killer in QoE diligence",
       "No variance analysis; actuals vs. forecast never reconciled",
       "Data integrity issues: numbers change month-to-month without explanation",
       "No follow-up on controls findings; nobody owns enforcement",
@@ -1058,12 +1058,12 @@ export const VALUE_LEVERS = [
       distribution: "Good. Route optimization, demand forecasting, inventory.",
     },
     redFlags: [
-      "Attempting to deploy over legacy systems without data governance -- catastrophic failure",
+      "Attempting to deploy over legacy systems without data governance, a catastrophic failure",
       "Adoption weak: building software nobody uses internally",
       "Vertical too niche: addressable market too small to justify investment",
       "AI-generated code with unaddressed technical debt",
       "Scope creep: 'small project' turns into 6-month engineering effort",
-      "Confusing Deploy (tooling) with Reshape (workflow redesign) -- they have very different cost profiles",
+      "Confusing Deploy (tooling) with Reshape (workflow redesign); they have very different cost profiles",
     ],
     companyExamples: [
       {
@@ -1140,7 +1140,7 @@ export const VALUE_LEVERS = [
       "Integration failures: disjointed ERP, disparate sales comp, culture clashes",
       "Inability to sunset Transitional Service Agreements (TSAs) on time",
       "Over-leverage: debt-funded acquisitions erode at higher interest rates",
-      "No dedicated integration leader -- the deal closes but value creation stalls",
+      "No dedicated integration leader; the deal closes but value creation stalls",
       "Cultural misalignment between founder-led targets and corporate platform",
     ],
     companyExamples: [
@@ -1199,7 +1199,7 @@ export const VALUE_LEVERS = [
         "Calculates multiple arbitrage: $2M at 5.5x ($11M) vs. $2M at 9x ($18M) = $7M instant value minus integration cost",
         "Identifies integration risks: ERP and data, sales comp, culture, TSA dependency",
         "Notes the carrying cost of add-on debt and interest rate sensitivity",
-        "Discusses who owns integration -- dedicated leader vs. existing ops team",
+        "Discusses who owns integration: dedicated leader vs. existing ops team",
       ],
     },
   },
@@ -1231,7 +1231,7 @@ export const VALUE_LEVERS = [
     redFlags: [
       "Greenwashing: claims without measurement or third-party verification",
       "ESG treated as compliance checkbox, not operational program",
-      "No baseline measurement -- can't demonstrate improvement to acquirers",
+      "No baseline measurement, so you can't demonstrate improvement to acquirers",
       "Sustainability initiatives not tied to P&L outcomes (pure cost, no return)",
       "Regulatory blind spots in cross-border operations",
     ],

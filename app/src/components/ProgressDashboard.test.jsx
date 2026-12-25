@@ -95,7 +95,7 @@ describe("ProgressDashboard", () => {
       q("process-decomposition", 4), q("lever", 3, { atomType: "lever" }), q("quick-screen", 5, { atomType: "quick-screen" }),
     ]);
     renderWithProviders(<ProgressDashboard />);
-    const other = within(section("Quick Screen, Learn and Consult"));
+    const other = within(section("Quick Screen, Learn, Consult and deal exercises"));
     for (const label of ["Process Decomposition", "Value Levers", "Quick Screen"]) {
       expect(other.getByText(label)).toBeInTheDocument();
     }
@@ -105,7 +105,7 @@ describe("ProgressDashboard", () => {
     seedSessions([q("risk", 5, { atomType: "lever" }), q("risk", 5, { atomType: "lever" })]);
     renderWithProviders(<ProgressDashboard />);
     expect(within(section("Performance by Category")).getAllByText("None yet")).toHaveLength(6);
-    expect(within(section("Quick Screen, Learn and Consult")).getByText("Value Levers")).toBeInTheDocument();
+    expect(within(section("Quick Screen, Learn, Consult and deal exercises")).getByText("Value Levers")).toBeInTheDocument();
   });
 
   it("groups AI gaps that repeat", () => {
