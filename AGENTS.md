@@ -44,7 +44,7 @@ Defaults, not rules. Override in Key Decisions if a project needs a different ap
 
 ### Styling
 - Tailwind CSS utility classes with design tokens (light + dark).
-- Material Design 3 tokens. Fonts: Manrope (headlines), Inter (body), Material Symbols (icons).
+- Material Design 3 tokens. Fonts: Manrope (headlines), Inter (body), Material Symbols (icons). All self-hosted from `app/src/assets/fonts`. A new icon needs its name in `app/scripts/icon-names.txt` and a rebuild with `app/scripts/subset_fonts.py`; `icons.test.js` fails until then.
 - Glassmorphism header, ghost borders, surface elevation hierarchy.
 - No inline styles, CSS modules, or styled-components.
 
@@ -211,6 +211,7 @@ forge/
       App.jsx                     # Main orchestrator with React Router
       main.jsx                    # Vite entry point
       index.css                   # Tailwind import + design tokens
+      fonts.css                   # Self-hosted font faces, metric fallbacks, icon class
     index.html
     package.json
     vite.config.js

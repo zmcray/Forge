@@ -133,7 +133,7 @@ export default function BridgeCalculator() {
         onClick={() => navigate("/learn/bridge")}
         className="text-sm text-on-surface-variant hover:text-on-surface mb-4 inline-flex items-center gap-1"
       >
-        <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
         All Scenarios
       </button>
 
@@ -154,7 +154,7 @@ export default function BridgeCalculator() {
           className="text-xs text-primary hover:opacity-80 mb-6 inline-flex items-center gap-1"
         >
           {company.name}
-          <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[14px]">arrow_forward</span>
         </button>
       )}
 

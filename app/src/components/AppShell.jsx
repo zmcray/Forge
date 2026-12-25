@@ -146,7 +146,7 @@ export default function AppShell({ activeView, onNavigate, theme, onToggleTheme,
             aria-label="Open menu"
             className={`${ICON_BUTTON} md:hidden`}
           >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+            <span className="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
           </button>
 
           <button
@@ -159,7 +159,7 @@ export default function AppShell({ activeView, onNavigate, theme, onToggleTheme,
           </button>
 
           <button onClick={onSearchOpen} aria-label="Search" className={`${ICON_BUTTON} md:hidden`}>
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+            <span className="material-symbols-outlined text-[24px]" aria-hidden="true">search</span>
           </button>
         </header>
 

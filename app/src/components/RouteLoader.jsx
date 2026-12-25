@@ -9,7 +9,7 @@ export default function RouteLoader() {
       role="status"
       aria-label="Loading"
     >
-      <span className="material-symbols-outlined animate-spin text-3xl text-on-surface-variant">
+      <span aria-hidden="true" className="material-symbols-outlined animate-spin text-3xl text-on-surface-variant">
         progress_activity
       </span>
     </div>

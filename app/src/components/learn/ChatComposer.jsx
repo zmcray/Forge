@@ -45,7 +45,7 @@ export default function ChatComposer({ input, setInput, isStreaming, onSend, inp
           title="Send"
           aria-label="Send"
         >
-          <span aria-hidden="true" className="material-symbols-outlined text-lg">send</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[24px]">send</span>
         </button>
       </div>
     </div>

@@ -38,7 +38,7 @@ export default function FocusView({
                 onClick={onContinue}
                 className="inline-flex items-center gap-2 px-7 py-3 rounded-xl text-sm font-semibold text-on-primary bg-gradient-to-r from-primary to-primary-container hover:opacity-90 transition-opacity"
               >
-                <span className="material-symbols-outlined text-[20px]">play_arrow</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">play_arrow</span>
                 {isFirstTime ? "Start" : "Continue"}
               </button>
               <span className="text-sm text-on-surface-variant">
@@ -76,6 +76,7 @@ export default function FocusView({
                 className="flex items-start gap-2.5 text-sm text-on-surface-variant"
               >
                 <span
+                  aria-hidden="true"
                   className={`material-symbols-outlined text-[16px] mt-0.5 shrink-0 ${
                     obj.done ? "text-on-tertiary-container" : "text-on-surface-variant"
                   }`}
@@ -139,7 +140,7 @@ export default function FocusView({
           onClick={() => onNavigate("/quickfire")}
           className="bg-surface-container-lowest ghost-border rounded-xl p-4 text-left hover:bg-surface-container-low transition-colors"
         >
-          <span className="material-symbols-outlined text-[24px] text-on-surface-variant mb-2">
+          <span aria-hidden="true" className="material-symbols-outlined text-[24px] text-on-surface-variant mb-2">
             bolt
           </span>
           <div className="text-sm font-semibold font-headline text-on-surface">
@@ -153,8 +154,8 @@ export default function FocusView({
           onClick={() => onNavigate("/")}
           className="bg-surface-container-lowest ghost-border rounded-xl p-4 text-left hover:bg-surface-container-low transition-colors"
         >
-          <span className="material-symbols-outlined text-[24px] text-on-surface-variant mb-2">
-            business
+          <span aria-hidden="true" className="material-symbols-outlined text-[24px] text-on-surface-variant mb-2">
+            domain
           </span>
           <div className="text-sm font-semibold font-headline text-on-surface">
             Explore Companies

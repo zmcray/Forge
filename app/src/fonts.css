@@ -1,0 +1,110 @@
+/* Self-hosted fonts. Built by scripts/subset_fonts.py; licences sit beside the files. */
+@font-face {
+  font-family: 'Inter';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./assets/fonts/inter-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./assets/fonts/inter-greek.woff2') format('woff2');
+  unicode-range: U+0394;
+}
+
+@font-face {
+  font-family: 'Manrope';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./assets/fonts/manrope-latin.woff2') format('woff2');
+}
+
+/*
+ * Arial stretched to the web font's metrics, so the swap does not move the page.
+ * size-adjust = the web font's average advance over Arial's, across the lesson
+ * text; ascent and descent = the web font's own, divided by size-adjust.
+ */
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 400 500;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  size-adjust: 107%;
+  ascent-override: 90.5%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 600 700;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  size-adjust: 102%;
+  ascent-override: 95%;
+  descent-override: 23.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Manrope Fallback';
+  font-weight: 400 500;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  size-adjust: 104%;
+  ascent-override: 102.5%;
+  descent-override: 28.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Manrope Fallback';
+  font-weight: 600 800;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  size-adjust: 101.5%;
+  ascent-override: 105%;
+  descent-override: 29.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-weight: 400 700;
+  font-display: block;
+  src: url('./assets/fonts/material-symbols.woff2') format('woff2');
+}
+
+/* Draws nothing for the letters of an icon name. Small enough to be inlined. */
+@font-face {
+  font-family: 'Icon Blank';
+  font-display: block;
+  src: url('./assets/fonts/icon-blank.woff2') format('woff2');
+}
+
+/*
+ * In the components layer, so any text-* utility sets the size. The box is always
+ * 1em: flex centres the glyph whatever line-height comes with that utility, and
+ * overflow hides the name if the font never arrives.
+ */
+@layer components {
+  .material-symbols-outlined {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    width: 1em;
+    height: 1em;
+    overflow: hidden;
+    font-family: 'Material Symbols Outlined', 'Icon Blank';
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 400;
+    font-feature-settings: normal;
+    font-variation-settings: 'FILL' 0;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    direction: ltr;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+}
