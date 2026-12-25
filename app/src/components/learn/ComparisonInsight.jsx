@@ -1,4 +1,5 @@
 import { useId } from "react";
+import useFocusOnChange from "../../hooks/useFocusOnChange";
 import SolutionPanel from "./SolutionPanel";
 
 const MIN_CHARS = 30;
@@ -6,11 +7,13 @@ const MIN_CHARS = 30;
 /** The key insight, shown only after the learner commits their own reading. The parent keeps the draft. */
 export default function ComparisonInsight({ insight, answer, draft, onDraftChange, onCommit }) {
   const inputId = useId();
+  const revealed = answer !== null;
+  const insightRef = useFocusOnChange(revealed);
   const ready = draft.trim().length >= MIN_CHARS;
 
-  if (answer !== null) {
+  if (revealed) {
     return (
-      <div className="mb-8 grid gap-3 md:grid-cols-2">
+      <div ref={insightRef} tabIndex={-1} role="group" aria-label="Key insight" className="mb-8 grid gap-3 md:grid-cols-2 scroll-mt-20 rounded-lg outline-offset-4">
         <div className="bg-surface-container-low border border-outline-variant/40 rounded-lg p-3 text-sm">
           <p className="font-semibold text-on-surface-variant text-xs uppercase tracking-wide mb-1">
             Your Reading

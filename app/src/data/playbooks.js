@@ -1164,7 +1164,7 @@ export const PLAYBOOKS = [
       prompt:
         "Apex has 80 independent contractors and 210 employees. If the IRS reclassifies the ICs as employees, what's the financial impact? How does this change your investment thesis?",
       acceptanceCriteria: [
-        "Quantifies the cost increase from IC-to-employee conversion (benefits, payroll tax, workers comp -- typically 35-40% cost increase on IC spend)",
+        "Quantifies the cost increase from IC-to-employee conversion (benefits, payroll tax, workers comp; typically a 35-40% cost increase on IC spend)",
         "Assesses impact on EBITDA margin and whether the deal still works at adjusted margins",
         "Considers whether IC risk should be priced into the acquisition (lower entry multiple or escrow)",
         "Notes that IC reclassification risk is a sector-wide trend, not unique to Apex",

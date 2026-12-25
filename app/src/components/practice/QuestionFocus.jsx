@@ -12,6 +12,8 @@ export default function QuestionFocus({ session, takeFocus = false }) {
   const { selectedCompany, visibleEntries, currentIndex, isRetryRound } = session;
   const sectionRef = useRef(null);
   const moved = useRef(takeFocus);
+  // Start over swaps the run under this screen and removes its own button.
+  const firstRun = useRef(session.runId);
   const current = visibleEntries[currentIndex];
   const isLast = currentIndex === visibleEntries.length - 1;
   const isDone = current.status === "scored" && !current.retrying;
@@ -41,7 +43,7 @@ export default function QuestionFocus({ session, takeFocus = false }) {
         draftKey={session.draftKey}
         companyContext={buildCompanyContext(selectedCompany)}
         company={selectedCompany}
-        takeFocus={moved.current}
+        takeFocus={moved.current || session.runId !== firstRun.current}
       />
       <div className="flex justify-between gap-3">
         <button

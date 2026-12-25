@@ -80,8 +80,9 @@ export default function ModuleTiles() {
       label: "Value Bridge",
       desc: "Predict the MOIC, then find what drives it",
       attempts: BRIDGE_SCENARIOS.map(({ id }) => {
-        const { prediction } = getScenario(id);
-        return { attempted: Boolean(prediction), score: prediction?.score };
+        // Work from before predictions existed has only exerciseAttempted.
+        const { prediction, exerciseAttempted } = getScenario(id);
+        return { attempted: exerciseAttempted || Boolean(prediction), score: prediction?.score };
       }),
     },
     {

@@ -4,6 +4,7 @@
  * score is recorded wherever the user has navigated to.
  */
 import { useSyncExternalStore } from "react";
+import { ApiError } from "./api";
 import { evaluateAnswer } from "./evaluateAnswer";
 
 const jobs = new Map();
@@ -13,6 +14,33 @@ function publish(key, job) {
   if (job) jobs.set(key, job);
   else jobs.delete(key);
   listeners.forEach((listener) => listener());
+}
+
+// Leaving the page aborts its requests. That is not a failed grade: the job stays
+// loading, so the saved answer stays pending and the next load asks again. If the
+// page is still here (navigation cancelled, or restored by Back), it asks itself.
+const STILL_HERE_MS = 5000;
+let leaving = false;
+let stayTimer;
+let cutOff = [];
+
+function stay() {
+  clearTimeout(stayTimer);
+  leaving = false;
+  const resend = cutOff;
+  cutOff = [];
+  resend.forEach((send) => send());
+}
+function leave() {
+  leaving = true;
+  clearTimeout(stayTimer);
+  stayTimer = setTimeout(stay, STILL_HERE_MS);
+}
+// Some browsers abort before pagehide, others never fire beforeunload.
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeunload", leave);
+  window.addEventListener("pagehide", leave);
+  window.addEventListener("pageshow", stay);
 }
 
 export const gradeKeyFor = (draftKey, runId, questionId) => `${draftKey}/${runId}/${questionId}`;
@@ -49,15 +77,20 @@ export function startGrade(key, payload, onSuccess, { grade = evaluateAnswer, is
       succeed();
     },
     (err) => {
+      if (leaving && !(err instanceof ApiError)) return void cutOff.push(begin);
       console.warn("[Forge] LLM evaluation failed:", err);
       settle({ status: "error", result: null, error: err });
     },
   );
-  if (!isPending) return void send();
-  withLock(`forge-grade-call:${key}`, () => {
-    if (jobs.get(key)?.token !== token) return; // cancelled or superseded while waiting
-    return isPending() ? send() : settle({ status: "success", result: null });
-  });
+  const begin = () => {
+    if (jobs.get(key)?.token !== token) return; // cancelled or superseded meanwhile
+    if (!isPending) return void send();
+    withLock(`forge-grade-call:${key}`, () => {
+      if (jobs.get(key)?.token !== token) return; // cancelled or superseded while waiting
+      return isPending() ? send() : settle({ status: "success", result: null });
+    });
+  };
+  begin();
 }
 
 /** Run a check-then-record step for one run under a lock, so two tabs cannot both pass the check. */

@@ -21,6 +21,13 @@ function flattenSubsections() {
 const ALL_STEPS = flattenSubsections();
 const STEPS_BY_ID = new Map(ALL_STEPS.map((s) => [s.id, s]));
 
+/** First lesson with some exercises answered but not all, or null. */
+export const findStartedLesson = (completedExercises) =>
+  ALL_STEPS.find(({ exerciseIds }) => {
+    const done = exerciseIds.filter((id) => completedExercises.includes(id)).length;
+    return done > 0 && done < exerciseIds.length;
+  }) ?? null;
+
 function loadProgress() {
   const parsed = loadJSON(STORAGE_KEY, {
     validate: (data) =>
@@ -92,8 +99,10 @@ export default function useLearnProgress() {
       return { completed, total: exerciseIds.length };
     };
 
-    /** Returns the first subsection with incomplete exercises, or last if all done. */
+    /** The lesson to suggest: a started one, else the next in order, else the last. */
     const getCurrentStep = () => {
+      const started = findStartedLesson(completedExercises);
+      if (started) return started;
       for (const step of ALL_STEPS) {
         if (step.exerciseIds.length === 0) {
           if (!visitedSubsections.includes(step.id)) return step;

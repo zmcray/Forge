@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams, Navigate, Link } from "react-router-dom";
 import { COMPANIES } from "../data/companies";
 import { OPERATIONS_PROFILES } from "../data/companyOperations";
-import { formatCurrency } from "../utils/format";
+import { formatCurrency, formatDataPoint } from "../utils/format";
 import useFocusOnChange from "../hooks/useFocusOnChange";
 import useConsultProgress, { patchConsult, restartConsult } from "../hooks/useConsultProgress";
 import DecompositionStage from "../components/consult/DecompositionStage";
@@ -69,7 +69,7 @@ export default function ConsultSession() {
     { label: "Revenue", value: formatCurrency(is.revenue[latest]) },
     { label: "COGS", value: formatCurrency(is.cogs[latest]) },
     { label: "SG&A", value: formatCurrency(is.sgaExpense[latest]) },
-    { label: "Adj. EBITDA", value: formatCurrency(company.keyMetrics.adjustedEbitda) },
+    { label: "Adj. EBITDA", value: formatDataPoint(company.keyMetrics.adjustedEbitda, "keyMetrics.adjustedEbitda") },
     { label: "Employees", value: company.keyMetrics.employeeCount },
   ];
 

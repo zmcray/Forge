@@ -12,6 +12,7 @@ const LEVELS = [1, 2, 3];
 
 function ScenarioRow({ scenario, progress, onStart }) {
   const company = COMPANIES.find((c) => c.id === scenario.companyId);
+  const total = scenario.questions.length;
   return (
     <button
       onClick={() => onStart(company, scenario.id)}
@@ -20,7 +21,7 @@ function ScenarioRow({ scenario, progress, onStart }) {
       <h4 className="text-base font-bold font-headline text-on-surface">{scenario.name}</h4>
       <p className="text-xs text-on-surface-variant mt-0.5">
         {company.name}
-        {progress && `, ${progress.answered} of ${scenario.questions.length} answered, avg ${progress.avg.toFixed(1)}`}
+        {progress && `, ${Math.min(progress.answered, total)} of ${total} answered, avg ${progress.avg.toFixed(1)}`}
       </p>
       <p className="text-sm text-on-surface-variant mt-2">{scenario.description}</p>
     </button>
