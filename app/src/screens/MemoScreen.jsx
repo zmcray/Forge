@@ -1,12 +1,12 @@
-import { dealExercise } from "../data/dealExercises";
+import { useParams } from "react-router-dom";
+import MemoList from "../components/memo/MemoList";
+import MemoSession from "../components/memo/MemoSession";
+import { COMPANIES } from "../data/companies";
 
-/** Placeholder until the exercise lands. */
+/** IC memo: the company list at /memo, one memo at /memo/:companyId. */
 export default function MemoScreen() {
-  const { title, description } = dealExercise("ic-memo");
-  return (
-    <div className="max-w-5xl">
-      <h2 className="text-3xl font-extrabold font-headline text-on-surface tracking-tight">{title}</h2>
-      <p className="text-sm text-on-surface-variant mt-1">{description}</p>
-    </div>
-  );
+  const { companyId } = useParams();
+  const company = COMPANIES.find((c) => c.id === companyId);
+  if (!company) return <MemoList notFound={Boolean(companyId)} />;
+  return <MemoSession key={company.id} company={company} />;
 }

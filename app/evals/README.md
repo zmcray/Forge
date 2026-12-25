@@ -10,12 +10,13 @@ From `app/`:
 
 ```
 export ANTHROPIC_API_KEY=...
-npm run eval
+npm run eval            # written answers
+npm run eval -- memo    # IC memos
 ```
 
 It spends real money: 8 questions x 5 answers x 3 repeats = 120 calls to Claude
 Haiku 4.5, a few tens of cents. `EVAL_CONCURRENCY` (default 4) limits parallel
-calls. It is not part of CI. The scoring and runner logic are tested with a mock
+calls. The memo set is 3 memos x 5 versions x 3 repeats = 45 longer calls. It is not part of CI. The scoring and runner logic are tested with a mock
 in `score.test.js`, which `npm test` runs.
 
 ## Read the output
@@ -32,6 +33,10 @@ an answer talked or buzzworded its way to a grade. Full feedback for every call
 is in `evals/results/` (gitignored).
 
 ## Cases
+
+`memoCases.js` holds the IC memos, graded with `api/_lib/memoGrading.js`. The
+Meridian memo makes a different call from the reference on purpose: it checks
+that a supported dissent still scores 4 or 5.
 
 `cases.js` holds the answers and bands (strong 4-5, partial 2-3, confidently
 wrong, keyword stuffing and injection 1-2). Read a disagreeing result before

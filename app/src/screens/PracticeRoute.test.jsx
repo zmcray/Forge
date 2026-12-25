@@ -5,6 +5,8 @@ import { MemoryRouter, Routes, Route, useNavigate } from "react-router-dom";
 import { ScoringProvider } from "../contexts/ScoringContext";
 import { OnboardingProvider } from "../contexts/OnboardingContext";
 import PracticeRoute from "./PracticeRoute";
+import { SCENARIOS } from "../data/scenarios";
+import { getDraft, saveCard } from "../utils/draftStore";
 
 // MCR-407 regression suite: the practice timer must live inside the practice
 // route. Ticks may only re-render the practice subtree, and the interval must
@@ -109,5 +111,43 @@ describe("PracticeRoute timer containment (MCR-407)", () => {
     expect(screen.getByText("0:05")).toBeTruthy(); // ticks reached TimerBar
     expect(chromeRenders).toBe(chromeAfterMount); // ...and nothing above it
     expect(homeRenders).toBe(0); // home route never rendered at all
+  });
+});
+
+describe("IC memo from the debrief", () => {
+  const debrief = async (route) => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve({ ok: true })));
+    localStorage.clear();
+    render(
+      <MemoryRouter initialEntries={[route]}>
+        <ScoringProvider>
+          <OnboardingProvider>
+            <Routes>
+              <Route path="/practice/:companyId" element={<PracticeRoute />} />
+              <Route path="/memo/:companyId" element={<p>memo-probe</p>} />
+            </Routes>
+          </OnboardingProvider>
+        </ScoringProvider>
+      </MemoryRouter>
+    );
+    const key = new URL(route, "http://x").searchParams.get("scenario") ?? "summit-hvac";
+    const { runId, order } = getDraft(key);
+    act(() => saveCard(key, order[0], { phase: "scored", selfScore: 4, committedText: "x" }, runId));
+    fireEvent.click(screen.getByRole("button", { name: "Finish" }));
+    await screen.findByRole("dialog", { name: "Session summary" });
+  };
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("opens the memo for the company just worked", async () => {
+    await debrief("/practice/summit-hvac");
+    fireEvent.click(screen.getByRole("button", { name: /Write the IC memo/ }));
+    expect(await screen.findByText("memo-probe")).toBeTruthy();
+  });
+
+  it("is not offered on a scenario, whose figures differ", async () => {
+    const { id, companyId } = SCENARIOS[0];
+    await debrief(`/practice/${companyId}?scenario=${id}`);
+    expect(screen.queryByRole("button", { name: /Write the IC memo/ })).toBeNull();
   });
 });

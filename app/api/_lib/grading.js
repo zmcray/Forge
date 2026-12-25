@@ -47,7 +47,7 @@ export const FEEDBACK_SCHEMA = {
 };
 
 // Stop client text from opening or closing a prompt tag ("<2x" is untouched).
-const defuse = (text) => text.replace(/<(?=\s*\/?\s*[a-z_])/gi, "&lt;");
+export const defuse = (text) => text.replace(/<(?=\s*\/?\s*[a-z_])/gi, "&lt;");
 
 /** Messages API params for one already-validated grading request. */
 export function buildGradeRequest(input) {

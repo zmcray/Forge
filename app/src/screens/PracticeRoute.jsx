@@ -49,5 +49,15 @@ export default function PracticeRoute({ generatedCompanies = [] }) {
   }
   if (!selectedCompany || activePracticeId !== targetPracticeId) return null;
 
-  return <PracticeScreen session={session} />;
+  // The memo is written on the base company, whose figures a scenario changes.
+  const hasMemo = !selectedCompany._scenarioId && !selectedCompany._generated;
+  const debriefActions = hasMemo ? [{
+    id: "ic-memo",
+    label: "Write the IC memo",
+    detail: "Make the call on one page, with your answers beside you.",
+    icon: "edit_note",
+    onClick: ({ company }) => session.leaveDebrief(`/memo/${company.id}`),
+  }] : undefined;
+
+  return <PracticeScreen session={session} debriefActions={debriefActions} />;
 }

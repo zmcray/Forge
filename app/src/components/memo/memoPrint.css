@@ -1,0 +1,45 @@
+/* While a memo is mounted for print, paper shows that page and nothing else. */
+#memo-print {
+  display: none;
+}
+
+@media print {
+  body:has(> #memo-print) > :not(#memo-print) {
+    display: none !important;
+  }
+
+  html:has(#memo-print),
+  body:has(> #memo-print) {
+    background: #fff;
+  }
+
+  #memo-print {
+    display: block;
+  }
+
+  /* Paper is white in both themes, and one page is the limit. */
+  #memo-print * {
+    color: #000;
+    border-color: #999;
+  }
+
+  #memo-print .memo-page {
+    font-size: 9.5pt;
+    line-height: 1.35;
+  }
+
+  #memo-print section {
+    margin-top: 6pt;
+    break-inside: avoid;
+  }
+
+  /* A memo at its word limits, or one written as short lines. */
+  #memo-print[data-dense="true"] .memo-page {
+    font-size: 8.5pt;
+    line-height: 1.25;
+  }
+
+  @page {
+    margin: 0.6in;
+  }
+}

@@ -22,8 +22,8 @@ export const subscribe = (listener) => {
   return () => listeners.delete(listener);
 };
 
-/** Start grading, superseding any earlier job under the same key. */
-export function startGrade(key, payload, onSuccess) {
+/** Start grading, superseding any earlier job under the same key. `grade` sends the payload. */
+export function startGrade(key, payload, onSuccess, grade = evaluateAnswer) {
   const token = {};
   const signature = JSON.stringify(payload);
   const settle = (job) => {
@@ -31,7 +31,7 @@ export function startGrade(key, payload, onSuccess) {
     publish(key, { token, signature, ...job });
   };
   publish(key, { token, signature, status: "loading", result: null });
-  evaluateAnswer(payload).then(
+  grade(payload).then(
     (result) => {
       if (jobs.get(key)?.token !== token) return; // cancelled or superseded
       const succeed = () => settle({ status: "success", result });
@@ -56,8 +56,8 @@ export function recordOnce(key, record) {
 }
 
 /** Start only if this exact request is not already known: used to resume after a reload. */
-export function ensureGrade(key, payload, onSuccess) {
-  if (jobs.get(key)?.signature !== JSON.stringify(payload)) startGrade(key, payload, onSuccess);
+export function ensureGrade(key, payload, onSuccess, grade) {
+  if (jobs.get(key)?.signature !== JSON.stringify(payload)) startGrade(key, payload, onSuccess, grade);
 }
 
 export const cancelGrade = (key) => publish(key, null);
