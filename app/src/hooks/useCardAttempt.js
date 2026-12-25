@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { getDraft, saveCard } from "../utils/draftStore";
-import { cancelGrade, ensureGrade, startGrade, useGrade } from "../utils/gradeRunner";
+import { getDraft, readStoredCard, saveCard } from "../utils/draftStore";
+import { cancelGrade, ensureGrade, recordOnce, startGrade, useGrade } from "../utils/gradeRunner";
 
 const EMPTY = {
   phase: "commit", // commit, hint, reveal, scored
@@ -47,10 +47,19 @@ export default function useCardAttempt({ draftKey, questionId, payload, onGraded
   };
 
   const gradeCallback = (committed) => (result) => {
-    onGraded(result, committed);
-    const next = { ...committed, phase: "scored", selfScore: result.score, result };
-    persist(next);
-    setState(next);
+    const record = () => {
+      // Another tab may have scored this run while the grade was in flight.
+      const stored = runId ? readStoredCard(draftKey, runId, questionId) : null;
+      if (stored && (stored.phase === "scored" || (stored.retry && !committed.retry))) {
+        setState({ ...EMPTY, ...stored });
+        return;
+      }
+      onGraded(result, committed);
+      const next = { ...committed, phase: "scored", selfScore: result.score, result };
+      persist(next);
+      setState(next);
+    };
+    return runId ? recordOnce(gradeKey, record) : record();
   };
 
   const commit = () => {

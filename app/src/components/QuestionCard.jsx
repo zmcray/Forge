@@ -4,6 +4,7 @@ import { BAND_LABELS, formatValue, getScoreChipClass } from "../utils/format";
 import { BAND_SCORES, getExpected, gradeNumeric } from "../utils/expectedAnswer";
 import { LLMGrading, LLMFeedbackSkeleton } from "./LLMFeedback";
 import CommitInput from "./CommitInput";
+import { MAX_ANSWER_LENGTH } from "../utils/answerLimits";
 import DeltaDisplay from "./DeltaDisplay";
 import KeywordFeedback from "./KeywordFeedback";
 import useKeyboardShortcuts from "../hooks/useKeyboardShortcuts";
@@ -55,7 +56,8 @@ export default function QuestionCard({ question, index, onScore, companyContext,
 
   const hasValidInput = isQuantitative
     ? numericAnswer !== null && !isNaN(numericAnswer)
-    : textAnswer.trim().length >= CommitInput.MIN_QUALITATIVE_CHARS;
+    : textAnswer.trim().length >= CommitInput.MIN_QUALITATIVE_CHARS &&
+      textAnswer.length <= MAX_ANSWER_LENGTH;
 
   const handleSelfScore = (n) => {
     attempt.update({ phase: "scored", selfScore: n, needsSelfScore: false });

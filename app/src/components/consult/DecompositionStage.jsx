@@ -5,8 +5,9 @@ import { LLMGrading, LLMFeedbackSkeleton } from "../LLMFeedback";
 import { useScoringDispatch } from "../../contexts/ScoringContext";
 import { buildProcessMapSummary } from "../../utils/processMapSummary";
 import { buildCompanyContext } from "../../utils/buildCompanyContext";
-import { clearDraft, openDraft, saveCard } from "../../utils/draftStore";
-import { ensureGrade, startGrade, useGrade } from "../../utils/gradeRunner";
+import { clearDraft, openDraft, readStoredCard, saveCard } from "../../utils/draftStore";
+import { cancelGrade, ensureGrade, recordOnce, startGrade, useGrade } from "../../utils/gradeRunner";
+import { MAX_ANSWER_LENGTH } from "../../utils/answerLimits";
 
 // Static nudges against blank-page freeze (MCR-96 usability note): each
 // inserts a scaffold sentence into the textarea rather than answering for you.
@@ -45,7 +46,8 @@ export default function DecompositionStage({ company, operations, onComplete }) 
   };
   const setAnswer = (text) => update({ text });
 
-  const canCommit = answer.trim().length >= CommitInput.MIN_QUALITATIVE_CHARS;
+  const tooLong = answer.length > MAX_ANSWER_LENGTH;
+  const canCommit = answer.trim().length >= CommitInput.MIN_QUALITATIVE_CHARS && !tooLong;
 
   const payload = () => ({
     userAnswer: answer,
@@ -57,7 +59,8 @@ export default function DecompositionStage({ company, operations, onComplete }) 
     companyContext: buildCompanyContext(company),
   });
 
-  const record = (data) => {
+  const record = (data) => recordOnce(gradeKey, () => {
+    if (readStoredCard(draftKey, initial.runId, "decompose")?.result) return; // another tab did
     addScore({
       companyId: company.id,
       questionType: "process-decomposition",
@@ -74,11 +77,17 @@ export default function DecompositionStage({ company, operations, onComplete }) 
       },
     });
     saveCard(draftKey, "decompose", { phase: "revealed", text: answer, result: data }, initial.runId);
-  };
+  });
 
   const handleCommit = () => {
     update({ phase: "revealed" });
     startGrade(gradeKey, payload(), record);
+  };
+
+  // Only offered for an answer too long to grade, which would otherwise be stuck.
+  const handleEdit = () => {
+    cancelGrade(gradeKey);
+    update({ phase: "commit" });
   };
 
   // Resume grading an answer that was committed but never scored.
@@ -152,6 +161,14 @@ export default function DecompositionStage({ company, operations, onComplete }) 
                 decomposition against the map above, then continue. Your answer is
                 saved on this device.
               </p>
+            )}
+            {tooLong && !llmResult && !llmLoading && (
+              <button
+                onClick={handleEdit}
+                className="mr-2 px-4 py-2 text-sm rounded-lg bg-secondary-container text-on-secondary-container hover:opacity-90 transition-colors"
+              >
+                Edit answer
+              </button>
             )}
             <button
               onClick={handleContinue}

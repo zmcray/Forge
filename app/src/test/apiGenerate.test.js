@@ -147,7 +147,7 @@ describe("api/generate", () => {
     expect(res.status).toBe(200);
     expect(data.id).toMatch(/^generated-atlas-specialty-services-/);
     expect(data._generated).toBe(true);
-    expect(data.questions[0].id).toBe("generated-atlas-specialty-services-q1");
+    expect(data.questions[0].id).toBe(`${data.id}-q1`);
     expect(mockCreate).toHaveBeenCalledWith(
       expect.objectContaining({
         // Plain JSON generation via messages.create — strict structured outputs

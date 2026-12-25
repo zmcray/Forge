@@ -20,13 +20,13 @@ const round = (value, places) => Number(value.toFixed(places));
 const sum = (values) => values.reduce((total, value) => total + value, 0);
 
 // Qualitative questions carry no key; a null optional field means "absent".
-function normalizeQuestion({ expected, ...question }, idBase, index) {
+function normalizeQuestion({ expected, ...question }, companyId, index) {
   const normalized = {
     ...question,
     q: clip(question.q, MAX_QUESTION),
     hint: clip(question.hint, MAX_QUESTION),
     answer: clip(question.answer, MAX_ANSWER),
-    id: question.id || `generated-${idBase}-q${index + 1}`,
+    id: question.id || `${companyId}-q${index + 1}`,
   };
   if (QUANTITATIVE_TYPES.includes(question.type) && isObject(expected)) {
     normalized.expected = Object.fromEntries(
@@ -42,6 +42,8 @@ export function normalizeCompany(company) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 40) || "company";
+  // Timestamped, so two companies sharing a name never share question ids.
+  const id = `generated-${idBase}-${Date.now()}`;
 
   return {
     ...company,
@@ -51,9 +53,9 @@ export function normalizeCompany(company) {
     context: clip(company.context, MAX_TEXT),
     redFlags: clipList(company.redFlags),
     greenFlags: clipList(company.greenFlags),
-    id: `generated-${idBase}-${Date.now()}`,
+    id,
     _generated: true,
-    questions: company.questions.map((question, index) => normalizeQuestion(question, idBase, index)),
+    questions: company.questions.map((question, index) => normalizeQuestion(question, id, index)),
   };
 }
 

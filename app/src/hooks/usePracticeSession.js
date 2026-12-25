@@ -5,7 +5,8 @@ import { shuffleArray } from "../utils/format";
 import { mergeScenario } from "../utils/scenarios";
 import { withQuestionIds } from "../utils/questionIds";
 import {
-  addResult, clearDraft, countPendingInput, draftStore, getDraft, openDraft, patchDraft, selectResults,
+  addResult, clearDraft, countPendingInput, draftStore, getDraft, isSpentDraft, openDraft, patchDraft,
+  selectResults,
 } from "../utils/draftStore";
 import { useScoringDispatch } from "../contexts/ScoringContext";
 import useTimer from "./useTimer";
@@ -74,6 +75,7 @@ export default function usePracticeSession() {
     const scenario = scenarioId && SCENARIOS.find(s => s.id === scenarioId);
     const practiceCompany = withQuestionIds(scenario ? mergeScenario(company, scenario) : company);
     const key = practiceCompany._scenarioId || practiceCompany.id;
+    if (isSpentDraft(key, practiceCompany.questions.map((q) => q.id))) clearDraft(key);
     const draft = openDraft(key);
     const questions = orderQuestions(practiceCompany.questions, draft.order);
     patchDraft(key, { order: questions.map((q) => q.id) });

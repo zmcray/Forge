@@ -1,7 +1,7 @@
 import { ApiError, forgeFetch } from "./api";
+import { MAX_ANSWER_LENGTH } from "./answerLimits";
 
-// Mirrors the server's per-field cap in api/evaluate.js.
-export const MAX_ANSWER_LENGTH = 5000;
+export { MAX_ANSWER_LENGTH };
 // Just under the function's 30s limit, so a slow grade is not thrown away.
 const TIMEOUT_MS = 28000;
 

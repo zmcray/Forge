@@ -32,14 +32,25 @@ export function startGrade(key, payload, onSuccess) {
   evaluateAnswer(payload).then(
     (result) => {
       if (jobs.get(key)?.token !== token) return; // cancelled or superseded
-      onSuccess(result);
-      settle({ status: "success", result });
+      const succeed = () => settle({ status: "success", result });
+      const recording = onSuccess(result);
+      if (recording?.then) return recording.then(succeed);
+      succeed();
     },
     (err) => {
       console.warn("[Forge] LLM evaluation failed:", err);
       settle({ status: "error", result: null, error: err });
     },
   );
+}
+
+/**
+ * Run a check-then-record step for one run while holding a cross-tab lock, so
+ * two tabs cannot both pass the check. Runs at once where locks are missing.
+ */
+export function recordOnce(key, record) {
+  if (!navigator.locks?.request) return record();
+  return navigator.locks.request(`forge-grade:${key}`, record);
 }
 
 /** Start only if this exact request is not already known: used to resume after a reload. */

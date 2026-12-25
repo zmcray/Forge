@@ -1,9 +1,9 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useSyncExternalStore } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import useReviewQueue from "../hooks/useReviewQueue";
 import { useScoringDispatch } from "../contexts/ScoringContext";
 import { resolveAtom } from "../utils/resolveAtom";
-import { clearDraft, getDraft, openDraft } from "../utils/draftStore";
+import { clearDraft, draftStore, getDraft, openDraft } from "../utils/draftStore";
 import { buildCompanyContext } from "../utils/buildCompanyContext";
 import QuestionCard from "./QuestionCard";
 
@@ -68,7 +68,14 @@ export default function ReviewScreen() {
   // Guards against re-surfacing mid-propagation; the SRS reschedule removes
   // reviewed atoms from dueAtoms on the next snapshot anyway.
   const [reviewedIds, setReviewedIds] = useState(() => new Set());
-  const [held, setHeld] = useState(null); // { atom, resolved, scored }
+  const [held, setHeld] = useState(null); // { atom, resolved }
+  // Read from the draft, not a callback: a grade can be recorded by an earlier
+  // visit's card and still land on this one.
+  const heldId = held?.atom.atomId;
+  const heldCard = useSyncExternalStore(draftStore.subscribe, () =>
+    heldId ? (getDraft(draftKeyFor(heldId))?.cards[heldId] ?? null) : null,
+  );
+  const scored = heldCard?.phase === "scored" || Boolean(heldCard?.retry);
 
   const remaining = dueAtoms.filter(
     (a) => !reviewedIds.has(a.atomId) && resolveAtom(a.atomId, a.atomType),
@@ -80,7 +87,7 @@ export default function ReviewScreen() {
     const resolved = resolveAtom(atom.atomId, atom.atomType);
     if (resolved.kind === "company-question") {
       openReviewDraft(atom.atomId);
-      setHeld({ atom, resolved, scored: false });
+      setHeld({ atom, resolved });
     }
   }
 
@@ -123,10 +130,10 @@ export default function ReviewScreen() {
     });
     if (meta?.retry) return;
     markReviewed(held.atom.atomId);
-    setHeld((h) => h && { ...h, scored: true });
   };
 
   const handleNext = () => {
+    if (!reviewedIds.has(held.atom.atomId)) markReviewed(held.atom.atomId);
     clearDraft(draftKeyFor(held.atom.atomId));
     setHeld(null);
   };
@@ -172,11 +179,11 @@ export default function ReviewScreen() {
             key={current.atomId}
             draftKey={draftKeyFor(current.atomId)}
             question={resolved.question}
-            index={held?.scored ? reviewedCount - 1 : reviewedCount}
+            index={reviewedIds.has(current.atomId) ? reviewedCount - 1 : reviewedCount}
             companyContext={buildCompanyContext(resolved.company)}
             onScore={handleQuestionScore}
           />
-          {held?.scored && (
+          {scored && (
             <div className="flex justify-end">
               <button
                 onClick={handleNext}

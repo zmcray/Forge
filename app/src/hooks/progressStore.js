@@ -44,7 +44,14 @@ export function createStore({ load, save, key }) {
     // After a failed write storage is behind memory, so memory wins.
     const prev = loaded && hasSaveFailed() ? state : load();
     const next = typeof updater === "function" ? updater(prev) : updater;
-    if (next === prev) return; // bail-out: no save, no notify
+    if (next === prev) {
+      // No save, but keep what the re-read found: callers read it straight back.
+      if (loaded && JSON.stringify(prev) !== JSON.stringify(state)) {
+        state = prev;
+        notify();
+      }
+      return;
+    }
     state = next;
     loaded = true;
     save(next);

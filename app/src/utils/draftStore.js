@@ -14,7 +14,7 @@
  */
 import { createStore } from "../hooks/progressStore";
 import { isRecord, stripNonRecords } from "./normalizeRecordMap";
-import { loadJSON, saveJSON } from "./storage";
+import { hasSaveFailed, loadJSON, saveJSON } from "./storage";
 
 export const DRAFTS_STORAGE_KEY = "forge-drafts";
 const MAX_DRAFTS = 20;
@@ -34,8 +34,18 @@ const normalizeDraft = (draft) => ({
 // same references and useSyncExternalStore selectors do not churn.
 let cache = { raw: undefined, state: DEFAULT_STATE };
 
+// Storage can be blocked outright, where even reading throws.
+function readRaw() {
+  try {
+    return localStorage.getItem(DRAFTS_STORAGE_KEY);
+  } catch (err) {
+    console.warn("[Forge] Could not read drafts:", err.message);
+    return null;
+  }
+}
+
 function load() {
-  const raw = localStorage.getItem(DRAFTS_STORAGE_KEY);
+  const raw = readRaw();
   if (raw === cache.raw) return cache.state;
   const parsed = loadJSON(DRAFTS_STORAGE_KEY, {
     validate: (data) => isRecord(data) && isRecord(data.drafts),
@@ -53,11 +63,33 @@ export const draftStore = createStore({
   load,
   save: (data) => {
     saveJSON(DRAFTS_STORAGE_KEY, data);
-    cache = { raw: localStorage.getItem(DRAFTS_STORAGE_KEY), state: data };
+    cache = { raw: readRaw(), state: data };
   },
 });
 
 export const getDraft = (key) => draftStore.getSnapshot().drafts[key] ?? null;
+
+/** The card as stored right now, including another tab's writes not yet announced. */
+export function readStoredCard(key, runId, id) {
+  const { drafts } = hasSaveFailed() ? draftStore.getSnapshot() : load();
+  return drafts[key]?.runId === runId ? (drafts[key].cards[id] ?? null) : null;
+}
+
+/**
+ * True when re-entering a case should start a new run, so its attempts count:
+ * nothing is waiting on the user or the grader, and every question was scored
+ * or the draft dates from an earlier local day.
+ */
+export function isSpentDraft(key, questionIds) {
+  const draft = getDraft(key);
+  if (!draft || countPendingInput(key) > 0) return false;
+  if (Object.values(draft.cards).some((card) => card.phase === "reveal")) return false;
+  const allScored = questionIds.every((id) => {
+    const card = draft.cards[id];
+    return card?.phase === "scored" || Boolean(card?.retry);
+  });
+  return allScored || new Date(draft.updatedAt).toDateString() !== new Date().toDateString();
+}
 
 export const selectResults = (key) => getDraft(key)?.results ?? NO_RESULTS;
 
