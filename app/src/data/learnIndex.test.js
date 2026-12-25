@@ -14,6 +14,8 @@ function deriveIndex() {
     subsections: section.subsections.map((sub) => ({
       id: sub.id,
       title: sub.title,
+      summary: sub.summary,
+      objectives: sub.objectives,
       timeEstimate: sub.timeEstimate,
       skillTags: sub.skillTags,
       exerciseIds: (sub.blocks || [])
@@ -32,5 +34,12 @@ describe("learnIndex", () => {
     const ids = LEARN_INDEX.flatMap((s) => s.subsections.map((sub) => sub.id));
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.length).toBe(LEARN_CONTENT.reduce((n, s) => n + s.subsections.length, 0));
+  });
+
+  it("gives every subsection a one-line summary and objectives", () => {
+    for (const sub of LEARN_INDEX.flatMap((s) => s.subsections)) {
+      expect(sub.summary, sub.id).toMatch(/^.{20,140}\.$/);
+      expect(sub.objectives.length, sub.id).toBeGreaterThan(0);
+    }
   });
 });

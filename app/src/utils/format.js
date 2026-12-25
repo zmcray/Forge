@@ -32,11 +32,14 @@ export function formatCurrencyK(valInMillions, decimals = 0) {
   return `$${k.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}K`;
 }
 
+/** A company figure with its unit. Every path is $M unless its name says otherwise. */
 export function formatDataPoint(value, path) {
   if (value == null) return "N/A";
   if (Array.isArray(value)) value = value[value.length - 1];
   if (path === "keyMetrics.avgRevenuePerEmployee") return formatCurrencyK(value);
-  return value;
+  if (path === "keyMetrics.employeeCount") return String(value);
+  if (/(Pct|Margin|Growth|Concentration)$/.test(path)) return `${value}%`;
+  return formatCurrency(value, Number.isInteger(Math.round(value * 1000) / 100) ? 1 : 2);
 }
 
 export function extractNumericValue(text) {

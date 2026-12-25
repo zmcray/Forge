@@ -4,12 +4,12 @@ const DEFAULT_PNL_LINES = [
   { id: "revenue", label: "Revenue", value: "$32.5M" },
   { id: "cogs", label: "COGS", value: "($20.8M)" },
   { id: "gross-profit", label: "Gross Profit", value: "$11.7M", isSummary: true },
-  { id: "sga", label: "SG&A", value: "($8.1M)" },
+  { id: "sga", label: "SG&A", value: "($7.3M)" },
   { id: "depreciation", label: "Depreciation", value: "($1.1M)" },
   { id: "amortization", label: "Amortization", value: "($0.1M)" },
   { id: "interest", label: "Interest Expense", value: "($0.3M)" },
   { id: "other-income", label: "Other Income", value: "$0.2M" },
-  { id: "net-income", label: "Net Income", value: "$2.3M", isSummary: true },
+  { id: "net-income", label: "Net Income", value: "$3.1M", isSummary: true },
 ];
 
 function DraggableItem({ item, isPlaced }) {

@@ -1,5 +1,12 @@
-import { formatMultiple, STATUS_CHIP_COLORS } from "../../utils/format";
+import { formatCurrency, formatMultiple, STATUS_CHIP_COLORS } from "../../utils/format";
 import PracticeLinks from "./PracticeLinks";
+
+const CONSTRAINT_LABELS = {
+  revenueCAGR: (max) => `revenue CAGR at or below ${max}%`,
+  marginExpansion: (max) => `margin expansion at or below ${max} bps`,
+  multipleExpansion: (max) => `multiple expansion at or below ${formatMultiple(max)}`,
+  debtPaydown: (max) => `debt paydown at or below ${formatCurrency(max)}`,
+};
 
 export default function BridgeExercise({ exerciseTarget, userMoic, onCheck, lastResult, relatedQuestions }) {
   const handleSubmit = () => {
@@ -56,13 +63,21 @@ export default function BridgeExercise({ exerciseTarget, userMoic, onCheck, last
           >
             {lastResult.passed ? (
               <p>
-                Hit it. Your MOIC of {formatMultiple(lastResult.userMoic, { decimals: 2 })} is within
-                {" "}{(lastResult.delta).toFixed(2)} of the {formatMultiple(lastResult.targetMoic)} target.
+                Hit it. Your MOIC of {formatMultiple(lastResult.userMoic, { decimals: 2 })}{" "}
+                {lastResult.delta > 0.05 ? "beats" : "meets"} the {formatMultiple(lastResult.targetMoic)} target.
+              </p>
+            ) : lastResult.brokenConstraints.length > 0 ? (
+              <p>
+                You are at {formatMultiple(lastResult.userMoic, { decimals: 2 })}, but the exercise limits you to{" "}
+                {lastResult.brokenConstraints
+                  .map(({ key, max }) => CONSTRAINT_LABELS[key](max))
+                  .join(" and ")}
+                . Bring that back inside the limit and find another route.
               </p>
             ) : (
               <p>
                 You are at {formatMultiple(lastResult.userMoic, { decimals: 2 })} vs the {formatMultiple(lastResult.targetMoic)} target.
-                Gap: {formatMultiple(lastResult.delta, { decimals: 2 })}. Adjust the sliders and try again.
+                Gap: {formatMultiple(Math.abs(lastResult.delta), { decimals: 2 })}. Adjust the sliders and try again.
               </p>
             )}
             <p className="mt-2 text-xs opacity-90">

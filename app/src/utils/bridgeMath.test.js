@@ -185,14 +185,14 @@ describe("gradeExercise", () => {
     const assumptions = { revenueCAGR: 9.8, marginExpansion: 0, multipleExpansion: 2.0, debtPaydown: 20, holdPeriod: 5 };
     const result = gradeExercise(BASELINE_ENTRY, assumptions, 3.93, 0.1);
     expect(result.passed).toBe(true);
-    expect(result.delta).toBeLessThanOrEqual(0.1);
+    expect(result.delta).toBeGreaterThanOrEqual(-0.1);
   });
 
   it("returns passed=false when MOIC is outside tolerance", () => {
     const assumptions = { revenueCAGR: 1, marginExpansion: 0, multipleExpansion: 0, debtPaydown: 0, holdPeriod: 5 };
     const result = gradeExercise(BASELINE_ENTRY, assumptions, 4.5, 0.1);
     expect(result.passed).toBe(false);
-    expect(result.delta).toBeGreaterThan(0.1);
+    expect(result.delta).toBeLessThan(-0.1);
   });
 
   it("reports the user's actual MOIC and the target", () => {
@@ -200,5 +200,25 @@ describe("gradeExercise", () => {
     const result = gradeExercise(BASELINE_ENTRY, assumptions, 3.93, 0.1);
     expect(result.targetMoic).toBe(3.93);
     expect(result.userMoic).toBeGreaterThan(3);
+  });
+
+  it("passes when the target is beaten, however far", () => {
+    const assumptions = { revenueCAGR: 9.8, marginExpansion: 0, multipleExpansion: 2.0, debtPaydown: 20, holdPeriod: 5 };
+    const result = gradeExercise(BASELINE_ENTRY, assumptions, 2.0);
+    expect(result.passed).toBe(true);
+    expect(result.delta).toBeGreaterThan(1);
+  });
+
+  it("fails a target-beating attempt that breaks a stated constraint", () => {
+    const assumptions = { revenueCAGR: 9.8, marginExpansion: 0, multipleExpansion: 2.25, debtPaydown: 20, holdPeriod: 5 };
+    const result = gradeExercise(BASELINE_ENTRY, assumptions, 3.0, 0.05, { multipleExpansion: 2 });
+    expect(result.passed).toBe(false);
+    expect(result.delta).toBeGreaterThan(0);
+    expect(result.brokenConstraints).toEqual([{ key: "multipleExpansion", max: 2, actual: 2.25 }]);
+  });
+
+  it("allows a constrained assumption to sit exactly on its limit", () => {
+    const assumptions = { revenueCAGR: 9.8, marginExpansion: 0, multipleExpansion: 2, debtPaydown: 20, holdPeriod: 5 };
+    expect(gradeExercise(BASELINE_ENTRY, assumptions, 3.0, 0.05, { multipleExpansion: 2 }).passed).toBe(true);
   });
 });

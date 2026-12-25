@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import CommitInput from "../CommitInput";
 import DeltaDisplay from "../DeltaDisplay";
+import { getExpected, gradeNumeric } from "../../utils/expectedAnswer";
 import { STATUS_CHIP_COLORS } from "../../utils/format";
 
 /**
  * Commit-first quantitative micro-exercise for a value lever. The user must
  * commit a number before the model answer and worked solution reveal.
- * Pass/fail is judged against the exercise's own tolerance; the DeltaDisplay
+ * Pass/fail is the "exact" band of the exercise's own answer key; the DeltaDisplay
  * band gives finer-grained feedback on how far off the answer was.
  */
 export default function LeverQuantExercise({ exercise, resetKey }) {
@@ -20,8 +21,8 @@ export default function LeverQuantExercise({ exercise, resetKey }) {
     setPhase("commit");
   }, [resetKey]);
 
-  const passed =
-    phase === "done" && Math.abs(numericAnswer - exercise.answer) <= exercise.tolerance;
+  const expected = getExpected(exercise);
+  const passed = phase === "done" && gradeNumeric(numericAnswer, expected).band === "exact";
 
   return (
     <div className="border border-outline-variant/40 rounded-lg overflow-hidden mt-4">
@@ -54,6 +55,7 @@ export default function LeverQuantExercise({ exercise, resetKey }) {
               onChange={setWork}
               numericValue={numericAnswer}
               onNumericChange={setNumericAnswer}
+              expected={expected}
             />
             <div className="mt-3">
               <button
@@ -71,7 +73,7 @@ export default function LeverQuantExercise({ exercise, resetKey }) {
           <div>
             <DeltaDisplay
               committedNumeric={numericAnswer}
-              modelExtracted={{ value: exercise.answer, unit: exercise.unit }}
+              modelExtracted={expected}
             />
             <div className="bg-tertiary-container border border-on-tertiary-container/30 rounded-lg p-3 text-sm text-on-tertiary-container">
               <div className="font-semibold text-xs uppercase mb-1">Worked Solution</div>

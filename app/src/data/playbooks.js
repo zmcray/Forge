@@ -13,6 +13,11 @@
  *   months-7-18  -- Optimize & Scale
  *   months-19-36 -- Scale & Exit Prep
  *
+ * expectedValueCreation.ebitdaDollars: cumulative EBITDA uplift over entry by
+ * the end of the phase. The final phase equals exitTargets revenue x margin
+ * less entry EBITDA (Coastal uses its $3.0M QoE-adjusted base, not the CIM's
+ * $3.9M); learnFinancials.test.js recomputes it.
+ *
  * goldenYearAnalysis.year1VsPlan: percent of the Year 1 plan-case EBITDA
  * uplift actually achieved.
  */
@@ -250,9 +255,9 @@ export const PLAYBOOKS = [
           },
         ],
         expectedValueCreation: {
-          revenue: "+40-50% total reaching $55-65M",
+          revenue: "+70-100% total reaching $55-65M",
           ebitdaMargin: "+50-100 bps from platform maturity",
-          ebitdaDollars: "$5-6M",
+          ebitdaDollars: "+$5.5-8.8M",
         },
       },
     },
@@ -280,7 +285,7 @@ export const PLAYBOOKS = [
     companyId: "coastal-foods",
     title: "Coastal Fresh Foods: 36-Month Value Creation Playbook",
     description:
-      "Food distribution platform with compressed margins and high customer concentration. Playbook prioritizes: (1) gross margin recovery via procurement and route optimization, (2) customer diversification, (3) sales process, (4) technology-driven efficiency.",
+      "Food distribution platform with compressed margins and high customer concentration. The 8.1% entry margin is the CIM's figure; strip $0.9M of other income and the QoE-adjusted base is $3.0M, or 6.2%. Targets below are built on that base. Playbook prioritizes: (1) gross margin recovery via procurement and route optimization, (2) customer diversification, (3) sales process, (4) technology-driven efficiency.",
     entryMetrics: {
       revenue: 48.2,
       adjustedEbitda: 3.9,
@@ -288,7 +293,7 @@ export const PLAYBOOKS = [
     },
     exitTargets: {
       revenue: "65-75",
-      adjustedEbitdaMargin: "10-11%",
+      adjustedEbitdaMargin: "8-9%",
       moicTarget: "2.5-3.0x",
     },
     primaryLevers: [
@@ -358,8 +363,8 @@ export const PLAYBOOKS = [
         ],
         expectedValueCreation: {
           revenue: "+3-5% from new accounts",
-          ebitdaMargin: "+200-300 bps from procurement + route optimization",
-          ebitdaDollars: "$1.2M",
+          ebitdaMargin: "+75-100 bps from procurement (1-2% of COGS) + pricing",
+          ebitdaDollars: "$0.5M",
         },
       },
       "months-7-18": {
@@ -422,8 +427,8 @@ export const PLAYBOOKS = [
         ],
         expectedValueCreation: {
           revenue: "+15-20% from specialty mix + new accounts",
-          ebitdaMargin: "+200-300 bps from route + warehouse efficiency",
-          ebitdaDollars: "$2.8M",
+          ebitdaMargin: "+100-150 bps from route + warehouse efficiency",
+          ebitdaDollars: "$1.8M",
         },
       },
       "months-19-36": {
@@ -471,13 +476,13 @@ export const PLAYBOOKS = [
         ],
         expectedValueCreation: {
           revenue: "+35-55% total reaching $65-75M",
-          ebitdaMargin: "+100-200 bps from scale leverage",
-          ebitdaDollars: "$3.0-4.0M",
+          ebitdaMargin: "+25-50 bps from scale leverage, reaching 8-9%",
+          ebitdaDollars: "+$2.2-3.8M",
         },
       },
     },
     goldenYearAnalysis: {
-      year1Ebitda: "$1.2M",
+      year1Ebitda: "$0.5M",
       year1VsPlan: "65%",
       assessment:
         "Moderate Golden Year. Procurement and route wins are fast but gross margin in food distribution is structurally thin. Upside depends on specialty mix shift, which takes 12+ months to ramp. Risk: top customer churn during transition.",
@@ -508,7 +513,7 @@ export const PLAYBOOKS = [
     },
     exitTargets: {
       revenue: "22-28",
-      adjustedEbitdaMargin: "28-32%",
+      adjustedEbitdaMargin: "30-33%",
       moicTarget: "2.5-3.5x",
     },
     primaryLevers: [
@@ -690,8 +695,8 @@ export const PLAYBOOKS = [
         ],
         expectedValueCreation: {
           revenue: "+70-120% total reaching $22-28M",
-          ebitdaMargin: "Recovery to 28-32% at scale",
-          ebitdaDollars: "$4.5-5.5M",
+          ebitdaMargin: "Recovery to 30-33% at scale (hold today's 32%, not expand it)",
+          ebitdaDollars: "+$2.5-5.1M",
         },
       },
     },
@@ -727,7 +732,7 @@ export const PLAYBOOKS = [
     },
     exitTargets: {
       revenue: "25-35",
-      adjustedEbitdaMargin: "22-25%",
+      adjustedEbitdaMargin: "26-28%",
       moicTarget: "3.5-4.5x",
     },
     primaryLevers: [
@@ -926,8 +931,8 @@ export const PLAYBOOKS = [
         ],
         expectedValueCreation: {
           revenue: "+150-250% total reaching $25-35M",
-          ebitdaMargin: "Stabilize at 22-25% at platform scale",
-          ebitdaDollars: "$5.5-8.0M",
+          ebitdaMargin: "Recover past today's 25.5% to 26-28% as central services scale",
+          ebitdaDollars: "+$4.0-7.3M",
         },
       },
     },
@@ -1001,7 +1006,7 @@ export const PLAYBOOKS = [
             name: "Customer Diversification Sprint",
             leverId: "sales-effectiveness",
             description:
-              "Hire VP Sales focused on enterprise accounts outside top customer. Target furniture, appliance, and fitness equipment retailers. Goal: get top customer below 25% within 12 months.",
+              "Hire VP Sales focused on enterprise accounts outside top customer. Target furniture, appliance, and fitness equipment retailers. Goal: get top customer below 25% within 12 months, on the way to the 20% red-flag line.",
             owner: "VP Sales (hire)",
             timeline: "Months 2-6",
             startCondition: "Week 2",
@@ -1033,7 +1038,7 @@ export const PLAYBOOKS = [
         ],
         expectedValueCreation: {
           revenue: "Stabilize (halt -8.6% decline), modest new account wins",
-          ebitdaMargin: "+100-150 bps from pricing escalators",
+          ebitdaMargin: "+50-100 bps from pricing escalators",
           ebitdaDollars: "$0.5M",
         },
       },
@@ -1097,8 +1102,8 @@ export const PLAYBOOKS = [
         ],
         expectedValueCreation: {
           revenue: "+10-15% from new accounts + pricing uplift",
-          ebitdaMargin: "+200-300 bps from route density + pricing",
-          ebitdaDollars: "$2.5M",
+          ebitdaMargin: "+100-200 bps from route density + pricing",
+          ebitdaDollars: "$1.5M",
         },
       },
       "months-19-36": {
@@ -1144,8 +1149,8 @@ export const PLAYBOOKS = [
         ],
         expectedValueCreation: {
           revenue: "+17-43% total reaching $45-55M",
-          ebitdaMargin: "+100-200 bps from scale",
-          ebitdaDollars: "$4.0-5.5M",
+          ebitdaMargin: "+50-100 bps from scale, reaching 14-16%",
+          ebitdaDollars: "+$1.8-4.3M",
         },
       },
     },
@@ -1316,7 +1321,7 @@ export const PLAYBOOKS = [
         expectedValueCreation: {
           revenue: "+40-60% from PLG + enterprise + expansion",
           ebitdaMargin: "+100-200 bps (enterprise margins offset PLG investment)",
-          ebitdaDollars: "$3.5M",
+          ebitdaDollars: "$2.5M",
         },
       },
       "months-19-36": {
@@ -1363,7 +1368,7 @@ export const PLAYBOOKS = [
         expectedValueCreation: {
           revenue: "+110-180% total reaching $30-40M ARR",
           ebitdaMargin: "+200-400 bps reaching 25-30%",
-          ebitdaDollars: "$7-10M",
+          ebitdaDollars: "+$4.5-9.0M",
         },
       },
     },
@@ -1399,7 +1404,7 @@ export const PLAYBOOKS = [
     },
     exitTargets: {
       revenue: "70-85",
-      adjustedEbitdaMargin: "10-11%",
+      adjustedEbitdaMargin: "12-13%",
       moicTarget: "2.5-3.0x",
     },
     primaryLevers: [
@@ -1469,7 +1474,7 @@ export const PLAYBOOKS = [
         ],
         expectedValueCreation: {
           revenue: "Minimal (backlog-driven, no quick revenue wins)",
-          ebitdaMargin: "+100-150 bps from change order discipline",
+          ebitdaMargin: "+50-75 bps from change order discipline",
           ebitdaDollars: "$0.6M",
         },
       },
@@ -1533,8 +1538,8 @@ export const PLAYBOOKS = [
         ],
         expectedValueCreation: {
           revenue: "+15-25% from larger projects + improved win rate",
-          ebitdaMargin: "+150-250 bps from project selection + rework reduction",
-          ebitdaDollars: "$2.5M",
+          ebitdaMargin: "+100-150 bps from project selection + rework reduction",
+          ebitdaDollars: "$2.3M",
         },
       },
       "months-19-36": {
@@ -1580,8 +1585,8 @@ export const PLAYBOOKS = [
         ],
         expectedValueCreation: {
           revenue: "+33-60% total reaching $70-85M",
-          ebitdaMargin: "+100-200 bps from specialization premium",
-          ebitdaDollars: "$2.5-3.5M",
+          ebitdaMargin: "+50-100 bps from specialization, reaching 12-13%",
+          ebitdaDollars: "+$3.2-5.8M",
         },
       },
     },
@@ -1617,7 +1622,7 @@ export const PLAYBOOKS = [
     },
     exitTargets: {
       revenue: "22-30",
-      adjustedEbitdaMargin: "22-25%",
+      adjustedEbitdaMargin: "26-28%",
       moicTarget: "3-4x",
     },
     primaryLevers: [
@@ -1719,7 +1724,7 @@ export const PLAYBOOKS = [
             name: "Clinic Acquisitions (3-5 Practices)",
             leverId: "buy-and-build",
             description:
-              "Close 3-5 clinic acquisitions at 4-6x EBITDA. Integrate onto central PIMS, billing, and procurement within 60 days each. Roll out wellness plan model to acquired clinics. Multiple arbitrage: buy individual clinics at 4-6x, scaled platform valued at 10-14x.",
+              "Close 3-5 clinic acquisitions at 4-6x EBITDA. Integrate onto central PIMS, billing, and procurement within 60 days each. Roll out wellness plan model to acquired clinics. Multiple arbitrage: buy individual clinics at 4-6x, the platform is worth 6-8x today and 10-12x once scaled (rules of thumb).",
             owner: "Founder + M&A partner",
             timeline: "Months 7-18",
             startCondition: "Pipeline mature + playbook proven",
@@ -1816,8 +1821,8 @@ export const PLAYBOOKS = [
         ],
         expectedValueCreation: {
           revenue: "+160-260% total reaching $22-30M",
-          ebitdaMargin: "Stabilize at 22-25%",
-          ebitdaDollars: "$5.0-7.0M",
+          ebitdaMargin: "Recover past today's 25.6% to 26-28% as central services scale",
+          ebitdaDollars: "+$3.6-6.3M",
         },
       },
     },
@@ -2035,8 +2040,8 @@ export const PLAYBOOKS = [
         ],
         expectedValueCreation: {
           revenue: "+70-120% total reaching $50-65M",
-          ebitdaMargin: "+100-200 bps from technology premium + scale",
-          ebitdaDollars: "$5.5-8.0M",
+          ebitdaMargin: "+0-100 bps from technology premium + scale, reaching 18-21%",
+          ebitdaDollars: "+$4.4-9.0M",
         },
       },
     },

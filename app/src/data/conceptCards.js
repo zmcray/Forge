@@ -33,7 +33,7 @@ export const CONCEPT_CARDS = [
           { label: "Above-Market Rent", path: "incomeStatement.addBacks.aboveMarketRent" },
         ],
         insight:
-          "Summit's clean add-backs total $0.9M on $4.6M reported EBITDA (20%). The above-market rent of $0.2M is the most defensible (the lease can be renegotiated at close). The $0.4M in owner perks needs line-item scrutiny, and the $2.0M owner salary is negotiated separately against a market-rate GM.",
+          "Summit's clean add-backs total $0.9M on $4.6M reported EBITDA (20%). The above-market rent of $0.2M is among the most defensible (check it against lease comps and reset the lease at close). The $0.4M in owner perks needs line-item scrutiny, and the excess in the $2.0M owner salary is a fair add-back in principle but contested in size, so it is negotiated separately against a market-rate GM.",
       },
       {
         companyId: "precision-manufacturing",
@@ -53,7 +53,7 @@ export const CONCEPT_CARDS = [
         "Summit HVAC reports $4.6M EBITDA and claims $5.5M adjusted after $0.9M of add-backs, and the broker hints at $7.25M if you fully normalize the owner's $2.4M of comp and perks against a $250K GM. Walk through how you would evaluate each add-back category and decide which are defensible.",
       type: "adjustment",
       modelAnswer:
-        "Take the categories one at a time: (1) Owner perks ($0.4M) -- ask for the detail (vehicles, travel, family payroll) and W-2s; defensible where genuinely personal. (2) One-time expenses ($0.3M) -- get the list and check prior years; if similar costs recur annually, they are operating costs, not add-backs. (3) Above-market rent ($0.2M) -- most defensible, compare to market lease comps and reset the lease at close. Those support the $5.5M. (4) The normalization to $7.25M is a negotiation, not a fact: the owner takes $2.4M all-in, a replacement GM costs ~$250K, but whether a buyer credits the full $2.15M delta depends on how much of what the owner does (sales, vendor relationships) a GM can actually replicate. Most buyers underwrite between $5.5M and $7.25M and bridge the gap with structure (earnout or consulting agreement).",
+        "Take the categories one at a time: (1) Owner perks ($0.4M) -- ask for the detail (vehicles, travel, family payroll) and W-2s; defensible where genuinely personal. (2) One-time expenses ($0.3M) -- get the list and check prior years; if similar costs recur annually, they are operating costs, not add-backs. (3) Above-market rent ($0.2M) -- highly defensible, compare to market lease comps and reset the lease at close. Those support the $5.5M. (4) The step from $5.5M to $7.25M is $1.75M: the $2.0M salary less a ~$250K GM. The $0.4M of perks is already inside the $5.5M, so adding the full $2.15M delta on top would count it twice and land at $7.65M. That $1.75M is a negotiation, not a fact: whether a buyer credits all of it depends on how much of what the owner does (sales, vendor relationships) a GM can actually replicate. Most buyers underwrite between $5.5M and $7.25M and bridge the gap with structure (earnout or consulting agreement).",
     },
   },
   {
@@ -69,7 +69,7 @@ export const CONCEPT_CARDS = [
       "Businesses with contracted or recurring revenue streams",
     ],
     redFlags: [
-      "Debt service coverage ratio (DSCR) below 1.5x -- thin margin for error",
+      "Debt service coverage ratio (DSCR) below 1.5x -- a thin cushion over the usual 1.25x covenant minimum",
       "Cyclical revenue that could drop 20-30% in a downturn",
       "High existing capex requirements competing with debt service for cash",
       "Aggressive leverage (>4x EBITDA) on a business with <$5M EBITDA",
@@ -103,7 +103,7 @@ export const CONCEPT_CARDS = [
         "You are acquiring TrueNorth Analytics for 8x adjusted EBITDA. Walk through the LBO math: how much equity do you need, what leverage is appropriate, and what equity return could you expect if EBITDA grows 15% annually for 5 years?",
       type: "valuation",
       modelAnswer:
-        "TrueNorth adjusted EBITDA is $3.0M. At 8x, enterprise value = $24M. SaaS businesses with 92% recurring revenue can support 3-4x leverage. At 3.5x = $10.5M debt, equity check = $13.5M. If EBITDA grows 15%/year for 5 years: Year 5 EBITDA = $6.0M. Exit at 8x (same multiple) = $48.3M EV. Subtract remaining debt (~$5M after paydown) = $43.3M equity. Return = $43.3M / $13.5M = 3.2x MOIC, or ~26% IRR. The deal 'works' because recurring revenue de-risks the leverage and organic growth does the heavy lifting. Key sensitivities: exit multiple and growth rate. (Note: a competitive process would likely price TrueNorth off ARR at a higher headline value; an 8x EBITDA entry assumes a negotiated, non-auction deal.)",
+        "TrueNorth adjusted EBITDA is $3.0M. At 8x, enterprise value = $24M. SaaS businesses with 92% recurring revenue can often support 3-4x leverage, but free cash flow here is only about half of EBITDA, so size to cash: 3.0x = $9M debt, equity check = $15M. If EBITDA grows 15%/year for 5 years: Year 5 EBITDA = $6.0M. Exit at 8x (same multiple) = $48.3M EV. About $1M a year is left for principal after interest, taxes, capex, and working capital, so remaining debt is ~$4M and exit equity is $44.3M. Return = $44.3M / $15M = 3.0x MOIC, or ~24% IRR. The deal 'works' because recurring revenue de-risks the leverage and organic growth does the heavy lifting. Key sensitivities: exit multiple and growth rate. (Note: a competitive process would likely price TrueNorth off ARR at a higher headline value; an 8x EBITDA entry assumes a negotiated, non-auction deal.)",
     },
   },
   {
@@ -134,7 +134,7 @@ export const CONCEPT_CARDS = [
           { label: "Revenue", path: "revenue" },
         ],
         insight:
-          "Coastal's 19.1% gross margin (down from 20.1% a year ago) is typical for food distribution but leaves thin EBITDA margins (8.1% adjusted). Margin improvement means recovering pass-through pricing, negotiating supplier terms, and shifting mix toward higher-margin specialty items.",
+          "Coastal's 19.1% gross margin (down from 20.1% a year ago) is typical for food distribution but leaves thin EBITDA margins: 8.1% as the CIM claims it, about 6.2% once the $0.9M of other income is stripped out. Margin improvement means recovering pass-through pricing, negotiating supplier terms, and shifting mix toward higher-margin specialty items.",
       },
       {
         companyId: "bright-dental",
@@ -150,10 +150,10 @@ export const CONCEPT_CARDS = [
     ],
     practicePrompt: {
       question:
-        "Coastal Fresh Foods runs a 19.1% gross margin and an 8.1% adjusted EBITDA margin. A PE buyer believes they can reach a 10-11% EBITDA margin within 3 years. What specific operational changes would drive this, and how realistic is it?",
+        "Coastal Fresh Foods runs a 19.1% gross margin and claims an 8.1% adjusted EBITDA margin, but $0.9M of other income sits inside it, so the QoE-adjusted margin is about 6.2% ($3.0M on $48.2M). A PE buyer believes they can add 200-300 bps within 3 years. What specific operational changes would drive this, and how realistic is it?",
       type: "thesis",
       modelAnswer:
-        "A 200-300 bps EBITDA margin improvement in food distribution is ambitious but achievable; anything much beyond that is fantasy in a pass-through industry. The path: (1) Gross margin recovery (19.1% toward 21%): reprice contracts with input-cost escalators, renegotiate supplier terms on volume, shift mix toward higher-margin specialty lines. Note the first ~100 bps just restores the 2024 baseline of 20.1%. Worth 150-200 bps. (2) SGA discipline (hold SGA growth below revenue growth): route optimization, warehouse labor scheduling, admin automation. Worth 50-100 bps. (3) Scale leverage as fixed costs spread over mid-single-digit revenue growth. The risk: distribution is competitive, aggressive repricing loses volume, and the 22% concentrated customer has real negotiating power. A conservative underwrite is 10%; 11% is the stretch case.",
+        "A 200-300 bps EBITDA margin improvement in food distribution is ambitious but achievable; as a rule of thumb, anything much beyond that is fantasy in a pass-through industry. From a 6.2% base it means 8-9%, not the 10-11% you would get by starting from the seller's 8.1%. The path: (1) Gross margin recovery (19.1% toward 21%): reprice contracts with input-cost escalators, save 1-2% of COGS on supplier terms ($0.4-0.8M, or 80-160 bps), shift mix toward higher-margin specialty lines. Note the first ~100 bps just restores the 2024 baseline of 20.1%. Worth 150-200 bps in total. (2) SGA discipline (hold SGA growth below revenue growth): route optimization, warehouse labor scheduling, admin automation. Worth 50-100 bps. (3) Scale leverage as fixed costs spread over mid-single-digit revenue growth. The risk: distribution is competitive, aggressive repricing loses volume, and the 22% concentrated customer has real negotiating power. A conservative underwrite is 8%; 9% is the stretch case.",
     },
   },
   {
@@ -195,7 +195,7 @@ export const CONCEPT_CARDS = [
           { label: "Recurring Revenue %", path: "keyMetrics.recurringRevenuePct" },
         ],
         insight:
-          "TrueNorth's SaaS model has minimal capex (-$0.4M) and positive working capital dynamics from annual prepaid contracts. Cash conversion is excellent, with most EBITDA flowing through to distributable cash.",
+          "TrueNorth's SaaS model has minimal capex (-$0.4M), but working capital is a use of cash, not a source: it absorbed $0.6M as receivables grew with new bookings. FCF is $1.7M + $0.8M - $0.6M - $0.4M = $1.5M, or 50% of adjusted EBITDA. Annual prepayment would flip that; it is worth asking how many contracts bill up front.",
       },
     ],
     practicePrompt: {
@@ -211,15 +211,15 @@ export const CONCEPT_CARDS = [
     title: "Customer Concentration",
     oneLiner: "The risk that one customer leaving can torpedo the business.",
     whyItMatters:
-      "Customer concentration is one of the fastest ways to kill a deal in LMM PE. If one customer represents 20%+ of revenue, losing them can wipe out all EBITDA. Lenders hate it (reduces borrowing capacity), buyers discount for it (lower multiple), and sellers often do not realize how much it hurts their valuation.",
+      "Customer concentration is one of the fastest ways to kill a deal in LMM PE. If one customer represents 20%+ of revenue, losing them can wipe out most of EBITDA. Lenders hate it (reduces borrowing capacity), buyers discount for it (lower multiple), and sellers often do not realize how much it hurts their valuation.",
     howToSpot: [
-      "Top customer as % of revenue -- above 15% is a concern, above 25% is a deal issue",
+      "Top customer as % of revenue -- as a rule of thumb, above 20% is a red flag, 35% or more is often a deal-breaker",
       "Top 5 customers as % of revenue -- above 50% means a handful of relationships drive the business",
       "Contract terms -- are there long-term contracts, or can customers leave anytime?",
       "Trend -- is concentration improving (diversifying) or worsening?",
     ],
     redFlags: [
-      "Single customer above 30% of revenue with no long-term contract",
+      "Single customer above 20% of revenue with no long-term contract",
       "Top customer's contract renews within 12 months of the deal closing",
       "Customer concentration is increasing year-over-year",
       "The largest customer has superior bargaining power (e.g., major retailer)",
@@ -233,7 +233,7 @@ export const CONCEPT_CARDS = [
           { label: "Gross Margin", path: "keyMetrics.grossMargin" },
         ],
         insight:
-          "Coastal's 22% concentration in a single grocery chain means ~$10.6M in revenue depends on one relationship. In food distribution at a 19.1% gross margin, losing that customer would eliminate ~$2.0M of gross profit, more than half of adjusted EBITDA.",
+          "Coastal's 22% concentration in a single grocery chain means ~$10.6M in revenue depends on one relationship. In food distribution at a 19.1% gross margin, losing that customer would eliminate ~$2.0M of gross profit, about two-thirds of the $3.0M QoE-adjusted EBITDA.",
       },
       {
         companyId: "apex-logistics",
@@ -330,7 +330,7 @@ export const CONCEPT_CARDS = [
           { label: "EBITDA Margin", path: "keyMetrics.adjustedEbitdaMargin" },
         ],
         insight:
-          "TrueNorth's 92% recurring revenue and 27.9% growth justify a premium multiple (8-12x EBITDA, or priced off ARR in a competitive process). SaaS businesses with these metrics trade at the top of the LMM range because the revenue is predictable and the growth is real.",
+          "TrueNorth's 92% recurring revenue and 27.9% growth justify a premium multiple (8-12x EBITDA, or priced off ARR in a competitive process). SaaS businesses with these metrics tend to trade at the top of the LMM range because the revenue is predictable and the growth is real.",
       },
       {
         companyId: "summit-hvac",
@@ -360,7 +360,7 @@ export const CONCEPT_CARDS = [
         "You are evaluating three companies: TrueNorth Analytics ($3.0M adjusted EBITDA, 92% recurring, 27.9% growth), Summit HVAC ($5.5M adjusted EBITDA, 35% recurring, 15.7% growth), and Meridian Fulfillment ($4.65M adjusted EBITDA, 40% contracted, 12.2% growth). Rank them by appropriate valuation multiple and explain your reasoning.",
       type: "valuation",
       modelAnswer:
-        "Ranking highest to lowest multiple: (1) TrueNorth Analytics: 8-12x EBITDA, and a competitive process would price it off ARR (4-6x). 92% recurring SaaS revenue is the gold standard for predictability and 27.9% growth means it is scaling fast. (2) Meridian Fulfillment: 6-8x. Long-term contracts on 40% of revenue and 12% growth are solid, but capital intensity (warehouse capex near half of EBITDA) caps the multiple; cash conversion matters here. (3) Summit HVAC: 5-7x. Faster-growing than Meridian, but only 35% recurring, founder-dependent, and in a competitive local services market with low barriers to entry. The key takeaway: recurring revenue quality, capital intensity, and transferability drive multiples at least as much as growth. A dollar of SaaS EBITDA is worth roughly twice a dollar of HVAC EBITDA because it is more predictable, more scalable, and cheaper to convert into cash.",
+        "Ranking highest to lowest multiple: (1) TrueNorth Analytics: 8-12x EBITDA as a rule of thumb, and a competitive process would price it off ARR (4-6x). 92% recurring SaaS revenue is the gold standard for predictability and 27.9% growth means it is scaling fast. (2) Meridian Fulfillment: 6-8x. Long-term contracts on 40% of revenue and 12% growth are solid, but capital intensity (warehouse capex near half of EBITDA) caps the multiple; cash conversion matters here. (3) Summit HVAC: 5-7x. Faster-growing than Meridian, but only 35% recurring, founder-dependent, and in a competitive local services market with low barriers to entry. The key takeaway: recurring revenue quality, capital intensity, and transferability drive multiples at least as much as growth. A dollar of SaaS EBITDA (8-12x) can be worth one and a half to two times a dollar of HVAC EBITDA (5-7x) because it is more predictable, more scalable, and cheaper to convert into cash.",
     },
   },
   {
@@ -410,7 +410,7 @@ export const CONCEPT_CARDS = [
         "Write a 3-point investment thesis for acquiring BrightSmile Dental Partners. Include the value creation plan, target hold period, and exit strategy.",
       type: "thesis",
       modelAnswer:
-        "Investment Thesis -- BrightSmile Dental Partners: (1) Multiple arbitrage through continued roll-up: Acquire individual practices at 4-5x EBITDA, integrate onto shared back-office platform (billing, scheduling, procurement). Current adjusted EBITDA of $2.5M can grow to $6-8M in 3-4 years through same-store growth (5-7%) plus tuck-in acquisitions ($10M invested). (2) Margin expansion through operational consolidation: Centralize procurement (dental supplies = 15-20% of COGS), implement shared scheduling and billing systems, and rationalize administrative staff across locations. Target: improve EBITDA margin from 25.5% to 30%+ by year 3. (3) Exit to a national dental platform at premium valuation: DSOs (dental service organizations) like Aspen, Heartland, and Pacific Dental pay 10-12x EBITDA for established multi-location platforms with $5M+ EBITDA and proven integration playbooks. Hold period: 4-5 years. Target return: 3-4x MOIC / 25-30% IRR. Key risks: integration execution, dentist retention post-acquisition, and organic growth in a competitive market.",
+        "Investment Thesis -- BrightSmile Dental Partners: (1) Multiple arbitrage through continued roll-up: Acquire individual practices at 4-5x EBITDA, integrate onto shared back-office platform (billing, scheduling, procurement). Current adjusted EBITDA of $2.5M can grow to about $6M in 5 years through same-store growth (5-7%) plus tuck-in acquisitions ($10M invested). (2) Margin expansion through operational consolidation: Centralize procurement (dental supplies = 15-20% of COGS), implement shared scheduling and billing systems, and rationalize administrative staff across locations. Target: improve adjusted EBITDA margin from 25.5% toward 28% by year 3. (3) Exit to a national dental platform at premium valuation: DSOs (dental service organizations) often pay 10-12x EBITDA (rule of thumb) for established multi-location platforms with $5M+ EBITDA and proven integration playbooks. Hold period: 5 years. The math: enter at 7x ($17.5M EV) with $10M equity and $7.5M debt, fund the $10M of add-ons half equity and half debt, exit at 11x on $6M ($66M EV) with ~$9.5M of debt left. $56.5M on $15M of equity = ~3.8x MOIC / ~30% IRR. Key risks: integration execution, dentist retention post-acquisition, and organic growth in a competitive market.",
     },
   },
 ];
