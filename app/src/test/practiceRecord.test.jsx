@@ -259,8 +259,15 @@ describe("app shell", () => {
     );
   };
 
-  it.each(["/nope", "/practice"])("%s shows a not-found screen", (route) => {
-    renderApp(route);
+  it("/practice lists every case and scenario", () => {
+    renderApp("/practice");
+    expect(screen.getByRole("heading", { name: "Practice" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Apex Last-Mile Logistics/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Growth Goes Flat/ })).toBeInTheDocument();
+  });
+
+  it("an unknown address shows a not-found screen", () => {
+    renderApp("/nope");
     expect(screen.getByRole("heading", { name: /not found/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /back to dashboard/i })).toBeInTheDocument();
   });

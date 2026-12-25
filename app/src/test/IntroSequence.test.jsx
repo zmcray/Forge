@@ -49,6 +49,19 @@ describe("IntroSequence", () => {
     expect(onSkip).toHaveBeenCalledOnce();
   });
 
+  it("is a modal dialog named by its title, with the main button focused", () => {
+    renderIntro({ currentStep: 0 });
+    const dialog = screen.getByRole("dialog", { name: "Welcome to Forge" });
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(document.activeElement).toBe(screen.getByText("Let's Go"));
+  });
+
+  it("Escape closes it as Skip does", () => {
+    const { onSkip } = renderIntro({ currentStep: 2 });
+    fireEvent.keyDown(document.activeElement, { key: "Escape" });
+    expect(onSkip).toHaveBeenCalledOnce();
+  });
+
   it("renders step 1 with Learn content", () => {
     renderIntro({ currentStep: 1 });
     expect(screen.getByText("Learn the Fundamentals")).toBeTruthy();
@@ -81,7 +94,7 @@ describe("IntroSequence", () => {
 
   it("step 3 CTA navigates to /progress", () => {
     const { onComplete } = renderIntro({ currentStep: 3 });
-    fireEvent.click(screen.getByText("See Dashboard"));
+    fireEvent.click(screen.getByText("See Progress"));
     expect(onComplete).toHaveBeenCalledOnce();
     expect(mockNavigate).toHaveBeenCalledWith("/progress");
   });

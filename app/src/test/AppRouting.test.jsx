@@ -48,7 +48,7 @@ describe("App routing", () => {
 
   it("renders the progress dashboard at /progress", async () => {
     renderWithProviders(<App />, { route: "/progress" });
-    expect(await screen.findByText("Questions Completed")).toBeInTheDocument();
+    expect(await screen.findByText("Answers scored")).toBeInTheDocument();
     expect(screen.getByText("Performance by Category")).toBeInTheDocument();
   });
 
@@ -84,6 +84,6 @@ describe("App routing", () => {
     renderWithProviders(<App />, { route: "/quickfire" });
     // "Quick Screen" also appears as a sidebar nav label; target the heading.
     expect(await screen.findByRole("heading", { name: "Quick Screen" })).toBeInTheDocument();
-    expect(screen.getByText(/Company 1 of/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Screen 5 companies" })).toBeInTheDocument();
   });
 });

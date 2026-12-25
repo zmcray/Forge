@@ -1,26 +1,33 @@
 import { QUESTION_TYPES } from "../data/questionTypes";
 
-export default function WeakSpotCard({ weakSpots, quantitativeAccuracy }) {
-  if (!weakSpots && !quantitativeAccuracy) return null;
-
+/**
+ * Skills whose recent average is below 3.0, weakest first, each with the case to
+ * practice it on. `items`: [{ type, recent, company }]
+ */
+export default function WeakSpotCard({ items, onPractice }) {
   return (
-    <div className="bg-surface-container-lowest border border-warning-container rounded-xl p-4">
-      <h3 className="text-sm font-semibold text-on-warning-container mb-2">Focus Areas</h3>
-      {weakSpots && weakSpots.map(w => {
-        const info = QUESTION_TYPES[w.type];
-        return (
-          <div key={w.type} className="flex items-center gap-2 text-sm mb-1.5">
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">{info?.icon}</span>
-            <span className="text-on-surface-variant">{info?.label}</span>
-            <span className="text-warning font-mono text-xs">avg {w.avg.toFixed(1)}/5</span>
-          </div>
-        );
-      })}
-      {quantitativeAccuracy && (
-        <div className="text-xs text-on-surface-variant mt-2 pt-2 border-t border-outline-variant">
-          Quantitative accuracy: {quantitativeAccuracy.within} of {quantitativeAccuracy.total} within tolerance
-        </div>
+    <section className="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-5">
+      <h3 className="text-lg font-bold font-headline text-on-surface mb-3">Focus Areas</h3>
+      {items.length === 0 ? (
+        <p className="text-sm text-on-surface-variant">No skill you have practiced averages below 3.0.</p>
+      ) : (
+        <ul className="divide-y divide-outline-variant/40">
+          {items.map(({ type, recent, company }) => (
+            <li key={type} className="py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <p className="text-sm text-on-surface">
+                <span className="font-semibold">{QUESTION_TYPES[type].label}</span>
+                <span className="text-error"> avg {recent.toFixed(1)}/5</span>
+              </p>
+              <button
+                onClick={() => onPractice(company)}
+                className="min-h-10 text-sm font-semibold text-primary text-left hover:underline"
+              >
+                Practice on {company.name}
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
-    </div>
+    </section>
   );
 }

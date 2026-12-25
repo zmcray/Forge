@@ -14,9 +14,9 @@ export default function ReviewPill({ className = "" }) {
   return (
     <button
       onClick={() => navigate("/review")}
-      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-tertiary-container text-on-tertiary-container hover:opacity-90 transition-opacity ${className}`}
+      className={`inline-flex items-center gap-1.5 min-h-10 px-4 rounded-full text-xs font-semibold bg-tertiary-container text-on-tertiary-container hover:opacity-90 transition-opacity ${className}`}
     >
-      <span className="material-symbols-outlined text-[16px]">history</span>
+      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">history</span>
       Review ({dueCount} due)
     </button>
   );

@@ -1,17 +1,19 @@
 import { useCallback, lazy, Suspense } from "react";
 import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import AppShell from "./AppShell";
-import ProgressDashboard from "./ProgressDashboard";
 import RouteLoader from "./RouteLoader";
 import NotFound from "./NotFound";
 import ErrorBoundary from "./ErrorBoundary";
 import HomeScreen from "../screens/HomeScreen";
+import PracticeList from "../screens/PracticeList";
 import PracticeRoute from "../screens/PracticeRoute";
 
 // Route-level code splitting: the Learn tree carries ~300 kB of content data
 // plus react-markdown, and QuickFire is a standalone mode. Lazy boundaries
 // here keep them out of the entry chunk.
 const LearnModule = lazy(() => import("./learn/LearnModule"));
+// Progress lists past answers, which it resolves against the learn data.
+const ProgressDashboard = lazy(() => import("./ProgressDashboard"));
 const QuickFireScreen = lazy(() => import("./QuickFireScreen"));
 // Consult (Stage 2 consulting wedge) lazy-imports companyOperations.js
 // (~1.6K lines of content data), keeping it out of the eager bundle.
@@ -41,7 +43,7 @@ export default function AppShellWrapper({
   const navigate = useNavigate();
   const { pathname } = useLocation();
   // Determine active view from current URL
-  const activeView = viewFromPath(window.location.pathname);
+  const activeView = viewFromPath(pathname);
 
   const handleNavigate = useCallback(
     (v) => {
@@ -70,9 +72,14 @@ export default function AppShellWrapper({
             <Route
               index
               element={
-                <HomeScreen
+                <HomeScreen startPractice={startPractice} generatedCompanies={generatedCompanies} />
+              }
+            />
+            <Route
+              path="practice"
+              element={
+                <PracticeList
                   startPractice={startPractice}
-                  setView={setView}
                   generatedCompanies={generatedCompanies}
                   onGeneratedCompany={onGeneratedCompany}
                 />

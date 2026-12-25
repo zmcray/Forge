@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { exportProgress, importProgress, parseBackup } from "../utils/progressBackup";
 
 const BUTTON =
-  "px-4 py-2 text-sm font-semibold rounded-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-colors";
+  "min-h-10 px-4 text-sm font-semibold rounded-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-colors";
 
 function download() {
   const blob = new Blob([JSON.stringify(exportProgress(), null, 2)], { type: "application/json" });

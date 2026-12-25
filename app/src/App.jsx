@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect, lazy, Suspense } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
-import { COMPANIES } from "./data/companies";
 import AppShellWrapper from "./components/AppShellWrapper";
 
 // Loaded on first Cmd+K / search click, not eagerly: the modal indexes learn
@@ -47,7 +46,7 @@ export default function App() {
     (v) => {
       const routes = {
         home: "/",
-        practice: "/",
+        practice: "/practice",
         progress: "/progress",
         learn: "/learn",
         quickfire: "/quickfire",
@@ -57,17 +56,6 @@ export default function App() {
     },
     [navigate],
   );
-
-  // Navigation only; PracticeRoute owns the session (timer + questions), so
-  // ticks re-render just the practice subtree and stop when the route unmounts.
-  const handleSearchCompany = useCallback((companyId) => {
-    const company = COMPANIES.find(c => c.id === companyId);
-    if (company) navigate(`/practice/${company.id}`);
-  }, [navigate]);
-
-  const handleSearchLearn = useCallback(() => {
-    navigate("/learn");
-  }, [navigate]);
 
   const handleGeneratedCompany = useCallback((company) => {
     setGeneratedCompanies(addGeneratedCompany(company));
@@ -81,9 +69,8 @@ export default function App() {
           <SearchModal
             open={searchOpen}
             onClose={() => setSearchOpen(false)}
-            onNavigateCompany={handleSearchCompany}
-            onNavigateLearn={handleSearchLearn}
-            onNavigateView={setView}
+            onNavigate={navigate}
+            generatedCompanies={generatedCompanies}
           />
         </Suspense>
       )}

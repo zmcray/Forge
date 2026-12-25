@@ -10,4 +10,14 @@ export const QUESTION_TYPES = {
   // first-class instead of leaning on info?. null-tolerance.
   "process-decomposition": { label: "Process Decomposition", color: "bg-secondary-container text-on-secondary-container", icon: "account_tree", inputMode: "qualitative" },
   "opportunity-ranking": { label: "AI Opportunity Ranking", color: "bg-tertiary-container text-on-tertiary-container", icon: "leaderboard", inputMode: "qualitative" },
+  // Learn atoms and Quick Screen carry their atom type as the question type.
+  "learn-exercise": { label: "Lesson Exercises", color: "bg-secondary-container text-on-secondary-container", icon: "menu_book", inputMode: "qualitative" },
+  concept: { label: "Concept Cards", color: "bg-secondary-container text-on-secondary-container", icon: "lightbulb", inputMode: "qualitative" },
+  lever: { label: "Value Levers", color: "bg-secondary-container text-on-secondary-container", icon: "tune", inputMode: "qualitative" },
+  bridge: { label: "Value Bridge", color: "bg-secondary-container text-on-secondary-container", icon: "stacked_bar_chart", inputMode: "qualitative" },
+  playbook: { label: "Playbooks", color: "bg-secondary-container text-on-secondary-container", icon: "auto_stories", inputMode: "qualitative" },
+  "quick-screen": { label: "Quick Screen", color: "bg-tertiary-container text-on-tertiary-container", icon: "bolt", inputMode: "qualitative" },
 };
+
+/** The six deal skills that every case tests. Mastery is measured on these. */
+export const CASE_SKILLS = ["metric", "adjustment", "valuation", "risk", "diagnostic", "thesis"];

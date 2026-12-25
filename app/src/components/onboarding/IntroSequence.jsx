@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { useDialog } from "../../hooks/useDialog";
 
 const STEPS = [
   {
@@ -24,8 +25,8 @@ const STEPS = [
   },
   {
     title: "Track Your Progress",
-    body: "Your scores, streaks, and weak spots are tracked automatically. The dashboard surfaces where to focus next.",
-    cta: "See Dashboard",
+    body: "Your scores, streaks, and weak spots are tracked automatically. The Progress page shows where to focus next.",
+    cta: "See Progress",
     ctaAction: "navigate:/progress",
     alt: "Next",
   },
@@ -46,6 +47,7 @@ export default function IntroSequence({
   startPractice,
 }) {
   const navigate = useNavigate();
+  const { dialogRef, dialogProps } = useDialog({ onClose: onSkip });
   const step = STEPS[currentStep] || STEPS[0];
 
   function handleCta() {
@@ -75,18 +77,16 @@ export default function IntroSequence({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-scrim/60 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
 
       {/* Card */}
-      <div className="relative bg-surface-container-lowest rounded-2xl shadow-xl max-w-md w-full mx-4 p-8 ghost-border">
-        {/* Skip button */}
-        <button
-          onClick={onSkip}
-          className="absolute top-4 right-4 text-xs text-on-surface-variant hover:text-on-surface transition-colors uppercase tracking-widest font-medium"
-        >
-          Skip
-        </button>
-
+      <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-labelledby="intro-title"
+        aria-describedby="intro-body"
+        className="relative bg-surface-container-lowest rounded-2xl shadow-xl max-w-md w-full mx-4 p-6 sm:p-8 ghost-border focus:outline-none"
+      >
         {/* Step indicator dots */}
         <div className="flex gap-1.5 mb-6">
           {STEPS.map((_, i) => (
@@ -104,10 +104,10 @@ export default function IntroSequence({
         </div>
 
         {/* Content */}
-        <h3 className="text-2xl font-bold font-headline text-on-surface mb-3">
+        <h3 id="intro-title" className="text-2xl font-bold font-headline text-on-surface mb-3">
           {step.title}
         </h3>
-        <p className="text-sm text-on-surface-variant leading-relaxed mb-8">
+        <p id="intro-body" className="text-sm text-on-surface-variant leading-relaxed mb-8" aria-live="polite">
           {step.body}
         </p>
 
@@ -115,7 +115,7 @@ export default function IntroSequence({
         <div className="flex items-center gap-3">
           <button
             onClick={handleCta}
-            className="flex-1 py-3 rounded-lg text-sm font-semibold text-on-primary bg-gradient-to-r from-primary to-primary-container hover:opacity-90 transition-opacity"
+            className="flex-1 py-3 rounded-lg text-sm font-semibold text-on-primary bg-primary hover:opacity-90 transition-opacity"
           >
             {step.cta}
           </button>
@@ -128,6 +128,14 @@ export default function IntroSequence({
             </button>
           )}
         </div>
+
+        {/* Last in the DOM so the main button takes the initial focus. */}
+        <button
+          onClick={onSkip}
+          className="absolute top-3 right-3 min-h-10 px-3 text-sm text-on-surface-variant hover:text-on-surface transition-colors font-medium"
+        >
+          Skip
+        </button>
       </div>
     </div>
   );

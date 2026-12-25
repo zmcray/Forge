@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { average, averageScore, numericAccuracy, attemptedCompanyIds } from "./scoreMath";
+import {
+  average, averageScore, numericAccuracy, attemptedCompanyIds, caseProgress, answerLog, skillStanding, skillsByType, mastery,
+} from "./scoreMath";
 
 describe("average", () => {
   it("returns null for an empty array", () => {
@@ -63,5 +65,92 @@ describe("attemptedCompanyIds", () => {
       { companyId: "c", questions: [{ score: 5 }] },
     ];
     expect(attemptedCompanyIds(sessions)).toEqual(new Set(["a", "c"]));
+  });
+});
+
+describe("cases attempted", () => {
+  const sessions = [
+    { companyId: "quickfire", date: "2026-07-01", questions: [{ score: 5, type: "quick-screen", atomType: "quick-screen" }] },
+    { companyId: "review", date: "2026-07-01", questions: [{ score: 4, type: "lever", atomType: "lever" }] },
+    { companyId: "b", date: "2026-07-01", questions: [{ score: 4, type: "opportunity-ranking", atomType: "opportunity-ranking" }] },
+    {
+      companyId: "a", date: "2026-07-01", questions: [
+        { score: 1, atomType: "company-question", atomId: "a-q1", timestamp: "2026-07-01T10:00:00Z" },
+        { score: 2, atomType: "company-question", atomId: "a-q2", timestamp: "2026-07-01T10:05:00Z" },
+        { score: 5, atomType: "company-question", atomId: "a-q1", timestamp: "2026-07-01T11:00:00Z" },
+      ],
+    },
+  ];
+
+  it("ignores Quick Screen, Review self-marks and Consult", () => {
+    expect(attemptedCompanyIds(sessions)).toEqual(new Set(["a"]));
+  });
+
+  it("counts different questions and averages the latest score on each", () => {
+    expect(caseProgress(sessions)).toEqual(new Map([["a", { answered: 2, avg: 3.5 }]]));
+  });
+});
+
+describe("answerLog", () => {
+  it("orders entries across sessions by time, falling back to the session date", () => {
+    const log = answerLog([
+      { companyId: "b", date: "2026-07-05", questions: [{ type: "risk", score: 3 }] },
+      { companyId: "a", date: "2026-07-01", questions: [{ type: "metric", score: 4, timestamp: "2026-07-01T10:00:00Z" }] },
+    ]);
+    expect(log.map((e) => [e.companyId, e.score])).toEqual([["a", 4], ["b", 3]]);
+  });
+});
+
+describe("skillStanding", () => {
+  it("averages only the last five answers", () => {
+    expect(skillStanding([1, 1, 1, 5, 5, 5, 5, 5]).recent).toBe(5);
+  });
+
+  it("reads the trend from the answers just before, once there are four", () => {
+    expect(skillStanding([1, 5, 5]).trend).toBeNull();
+    expect(skillStanding([2, 2, 4, 4]).trend).toBe("up");
+    expect(skillStanding([4, 4, 2, 2]).trend).toBe("down");
+    expect(skillStanding([3, 3, 3, 3]).trend).toBe("flat");
+  });
+});
+
+describe("mastery", () => {
+  const TYPES = ["metric", "adjustment", "valuation", "risk", "diagnostic", "thesis"];
+  const skills = (scores, count = 3) =>
+    Object.fromEntries(scores.map((score, i) => [TYPES[i], skillStanding(Array(count).fill(score))]));
+
+  it("keeps 200 answers scoring 1/5 at the lowest level", () => {
+    const log = Array.from({ length: 200 }, (_, i) => ({ type: TYPES[i % 6], score: 1 }));
+    expect(mastery(skillsByType(log))).toMatchObject({ level: "Beginner", index: 0 });
+  });
+
+  it("starts at the lowest level with no answers and says what is next", () => {
+    expect(mastery({})).toEqual({
+      level: "Beginner", index: 0, next: { name: "Junior Analyst", skills: 2, score: 2.5, have: 0 },
+    });
+  });
+
+  it("needs breadth: one excellent skill does not advance", () => {
+    expect(mastery(skills([5], 100)).level).toBe("Beginner");
+  });
+
+  it("does not count a skill with a single answer", () => {
+    expect(mastery(skills([5, 5, 5, 5, 5, 5], 1)).level).toBe("Beginner");
+  });
+
+  it("advances with score and breadth, and tops out with all six strong", () => {
+    expect(mastery(skills([3, 3])).level).toBe("Junior Analyst");
+    expect(mastery(skills([3, 3, 3, 3])).level).toBe("Analyst");
+    expect(mastery(skills([4, 4, 4, 4, 4, 2])).level).toBe("Senior Analyst");
+    expect(mastery(skills([4, 4, 4, 4, 4, 4]))).toMatchObject({ level: "Associate", next: null });
+  });
+
+  it("never drops a level for trying a new skill and doing badly", () => {
+    expect(mastery(skills([3, 3, 3, 3, 1])).level).toBe("Analyst");
+  });
+
+  it("ignores Quick Screen and Learn categories", () => {
+    const other = { "quick-screen": skillStanding([5, 5]), lever: skillStanding([5, 5]) };
+    expect(mastery(other).level).toBe("Beginner");
   });
 });
