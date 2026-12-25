@@ -52,7 +52,7 @@ function exerciseIdsOf(subsection) {
 }
 
 // Shared module-level store: App.jsx's copy and the Learn module's copy see the
-// same state, so the home-screen ModuleCard no longer goes stale after learn
+// same state, so the home screen no longer goes stale after learn
 // activity (MCR-423).
 const store = createStore({ key: STORAGE_KEY, load: loadProgress, save: saveProgress });
 

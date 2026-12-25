@@ -165,7 +165,6 @@ forge/
         TimerBar.jsx              # 15-minute countdown with pace milestones
         StatCard.jsx              # Dashboard stat card
         MasteryCard.jsx           # Mastery level card
-        ModuleCard.jsx            # Module card with progress bar
         WeakSpotCard.jsx          # Focus areas by question type
         SessionSummary.jsx        # Post-session modal with copy-to-clipboard
         QuickFireScreen.jsx       # 60-second go/no-go screening mode
