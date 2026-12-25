@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { getScoreChipClass } from "../../utils/format";
 import { formatLine } from "../../utils/lboLines";
 import { SCORE_RULE } from "../../utils/lboGrading";
+import DealBridgeNote from "../practice/DealBridgeNote";
 import LineResult from "./LineResult";
 import ModelTable from "./ModelTable";
 import RestartLbo from "./RestartLbo";
@@ -76,6 +77,7 @@ export default function LboDebrief({ company, model, run, verdict, lesson }) {
         <VerdictReview model={model} run={run} verdict={verdict} lesson={lesson} />
         <ValueSplit model={model} />
       </div>
+      <DealBridgeNote companyId={company.id} />
       <Lines lines={run.lines} />
       <ModelTable model={model} />
       <SensitivityTable model={model} />

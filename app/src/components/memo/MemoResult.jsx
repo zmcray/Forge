@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import DealBridgeNote from "../practice/DealBridgeNote";
 import MemoActions from "./MemoActions";
 import MemoComparison from "./MemoComparison";
 import RubricTable from "./RubricTable";
@@ -29,6 +30,7 @@ export default function MemoResult({ company, record, headingRef }) {
         <h2 id="memo-rubric" className="text-lg font-bold text-on-surface mb-3">Score by dimension</h2>
         <RubricTable grade={grade} selfScores={selfScores} />
       </section>
+      <DealBridgeNote companyId={company.id} />
       <MemoComparison company={company} memo={memo} />
       <div className="flex flex-wrap gap-2">
         <Link to="/memo" className={QUIET}>All memos</Link>

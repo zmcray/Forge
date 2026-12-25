@@ -11,7 +11,10 @@
 import { COMPANIES } from "./companies.js";
 import { QUICK_SCREENS } from "./quickScreen.js";
 import { formatMultiple, formatPercent, formatValue } from "../utils/format.js";
+import { buildCaseModel, buildModel, maxEntryMultiple } from "../utils/lboMath.js";
 import { roundMoney } from "../utils/memoFormat.js";
+import { formatMoney } from "../utils/addBackMath.js";
+import { supportedEbitda } from "./addBackCases.js";
 
 const usd = (value) => formatValue(roundMoney(value), "$M");
 const exact = (value) => formatValue(Number(value.toFixed(2)), "$M");
@@ -64,10 +67,35 @@ export function memoNumbers(company) {
   };
 }
 
+/** The paper LBO at the asking price, and the most a buyer can pay at the hurdle. */
+export function lboPrice(company) {
+  const model = buildCaseModel(company);
+  const { a, exit } = model;
+  const multiple = maxEntryMultiple(model);
+  return {
+    irr: exit.irr,
+    hurdle: a.hurdle,
+    growth: a.growth,
+    multiple,
+    price: roundMoney(multiple * a.ebitda),
+    irrAt: (entryMultiple) => buildModel({ ...a, entryMultiple }).exit.irr,
+  };
+}
+
+const lboLine = ({ irr, hurdle, multiple, price }) =>
+  `The paper LBO returns ${irr < 0 ? "a loss" : pct(irr)} at the ask. A buyer who needs ${hurdle}% could pay up to ${usd(price)}, or ${x(multiple)} the seller's EBITDA.`;
+
+/** Adjusted EBITDA and asking multiple with other income and one-time costs both out. */
+function strictAsk(id) {
+  const n = memoNumbers(COMPANIES.find((c) => c.id === id));
+  return x(n.ask / (n.operating - n.oneTime));
+}
+
 function figures(company) {
   const n = memoNumbers(company);
   const { incomeStatement: is, keyMetrics: km } = company;
   return {
+    id: company.id,
     n,
     is,
     km,
@@ -84,6 +112,8 @@ function figures(company) {
     afterCapex: exact(n.afterCapex),
     ask: usd(n.ask),
     askMultiple: x(n.askMultiple),
+    lbo: lboPrice(company),
+    supported: formatMoney(supportedEbitda(company).point),
   };
 }
 
@@ -96,7 +126,7 @@ const NOTES = {
       "A growing service business at a fair price. The owner is the risk, and terms can deal with it.",
     covers: {
       price: (f) => [
-        `Prices the clean ${f.adjusted}, not a figure that also swaps the owner's ${exact(f.n.ownerCost)} for a $250K manager.`,
+        `Prices the clean ${f.adjusted}, not a figure that also swaps the owner's ${exact(f.n.ownerCost)} for a $250K manager. The add-back evidence supports ${f.supported} with that swap: that is what the business could earn, not yet what a buyer should pay for.`,
         `${f.askMultiple} is a ${pct(Number(((f.n.afterCapex / f.n.ask) * 100).toFixed(1)))} cash yield after capex. ${f.recurring} recurring revenue is short of the 60% that earns a premium.`,
       ],
       business: (f) => [
@@ -210,7 +240,7 @@ const NOTES = {
     covers: {
       price: (f) => [
         `Takes out ${f.otherIncome} of other income, which makes the ask ${x(f.n.ask / f.n.operating)} against 6-8x for a group this size.`,
-        `Challenges the ${f.oneTime} of one-time costs. A serial buyer has deal costs every year, and without them EBITDA is ${exact(f.n.operating - f.n.oneTime)}.`,
+        `Challenges the ${f.oneTime} of one-time costs. A serial buyer has deal costs every year, and without them EBITDA is ${exact(f.n.operating - f.n.oneTime)} and the ask is ${strictAsk(f.id)}.`,
       ],
       business: (f) => [
         `Five dental offices, ${f.revenue} of revenue, ${f.recurring} from returning patients, no patient concentration.`,
@@ -248,7 +278,7 @@ const NOTES = {
     covers: {
       price: (f) => [
         `Takes out ${f.otherIncome} of other income, leaving ${f.operating}.`,
-        `Names the price that would reopen it, about 3-3.5x, against ${exact(f.n.netDebt)} of net debt. Or argues that no price works.`,
+        `Names the price that would reopen it, about 3-3.5x once revenue has found a floor, against ${exact(f.n.netDebt)} of net debt. Or argues that no price works.`,
       ],
       business: (f) => [
         `Heavy-item home delivery, ${f.revenue} of revenue, down ${pct(-f.km.revenueGrowth)} as pandemic demand faded.`,
@@ -286,6 +316,7 @@ const NOTES = {
       price: (f) => [
         `${f.askMultiple} EBITDA is only ${x(f.n.ask / last(f.is.revenue))} revenue, cheap for a Rule of 40 score of ${Math.round(f.km.revenueGrowth + f.km.ebitdaMargin)}.`,
         "Expects the seller to argue for 4-6x recurring revenue, and says how high it would go. Treats capitalized software as a cost.",
+        `Says what 12x needs. At that price the paper LBO returns ${pct(f.lbo.irrAt(12))}, so the top of the range is only for a buyer who believes growth stays well above ${f.lbo.growth}%.`,
       ],
       business: (f) => [
         `Compliance software, ${f.revenue} of revenue growing ${f.growth}, ${f.recurring} recurring, and customers who spend more each year.`,
@@ -322,7 +353,7 @@ const NOTES = {
       "Thin margins and project revenue are why it is cheap. The price pays for that risk, if you stop at about 5x.",
     covers: {
       price: (f) => [
-        `${f.askMultiple} is ${x(f.n.ask / f.n.afterCapex)} EBITDA after capex. With ${f.recurring} repeat revenue, the returns do not support more than about 5x.`,
+        `${f.askMultiple} is ${x(f.n.ask / f.n.afterCapex)} EBITDA after capex. With ${f.recurring} repeat revenue, 5x is the ceiling, not the target: there the paper LBO returns ${pct(f.lbo.irrAt(5))}.`,
         "Accepts the rent add-back only if the lease to the owner is reset at close.",
       ],
       business: (f) => [
@@ -360,7 +391,8 @@ const NOTES = {
       "Small, but the clinic economics are what a platform needs. The price is full, so growth has to be real.",
     covers: {
       price: (f) => [
-        `Without the ${f.oneTime} add-back for deal costs the ask is ${x(f.n.ask / (f.n.adjusted - f.n.oneTime))}. Says so, and says why it still pays.`,
+        `Without the ${f.oneTime} add-back for deal costs the ask is ${x(f.n.ask / (f.n.adjusted - f.n.oneTime))}. Says so, and says why it still pays: growth of the existing clinics.`,
+        `Explains why BrightSmile gets a lower price for the same add-back. There ${exact(memoNumbers(COMPANIES.find((c) => c.id === "bright-dental")).otherIncome)} of other income has to come out too, and the ask becomes ${strictAsk("bright-dental")}. Here other income is ${f.otherIncome} and the ask stays near 8x.`,
         "Stays in the 6-8x range for a small group. Does not pay the 10-12x of a large platform.",
       ],
       business: (f) => [
@@ -393,7 +425,7 @@ const NOTES = {
   "meridian-fulfillment": {
     recommendation: "lower",
     basis: { label: "the seller's adjusted EBITDA", of: (n) => n.adjusted },
-    multiples: [6, 7],
+    multiples: [6, 6.5],
     call: () =>
       "Solid growth that does not turn into cash. Pay less until the seller shows how much capex is optional.",
     covers: {
@@ -442,7 +474,10 @@ const buildCase = (company) => {
     multiples,
     range: multiples.map((m) => roundMoney(m * ebitda)),
     covers: Object.fromEntries(
-      Object.entries(covers).map(([key, points]) => [key, points(f)]),
+      Object.entries(covers).map(([key, points]) => [
+        key,
+        key === "price" ? [...points(f), lboLine(f.lbo)] : points(f),
+      ]),
     ),
     otherCall: otherCall(f),
   };

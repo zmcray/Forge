@@ -124,7 +124,9 @@ describe("carry-forward", () => {
     expect(m.exit.debt).toBe(0);
     const inputs = workByHand(m, 2);
     expect(statuses(gradeStage(2, m, inputs)).debt5).toBe("right");
-    expect(statuses(gradeStage(2, m, { ...inputs, debt5: "-1.62" })).debt5).toBe("missed");
+    const negative = (m.years[3].closingDebt - m.years[4].freeCashFlow).toFixed(2);
+    expect(Number(negative)).toBeLessThan(0);
+    expect(statuses(gradeStage(2, m, { ...inputs, debt5: negative })).debt5).toBe("missed");
   });
 
   it("accepts a call that follows from the learner's own wrong IRR", () => {

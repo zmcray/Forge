@@ -18,8 +18,8 @@
  * Titles, claims and evidence are shown before the learner commits, so they
  * state facts only. Judgment belongs in reason and lesson.
  */
-import { QUICK_SCREENS } from "./quickScreen";
-import { formatMoney } from "../utils/addBackMath";
+import { QUICK_SCREENS } from "./quickScreen.js";
+import { formatMoney } from "../utils/addBackMath.js";
 
 const latest = (values) => values[values.length - 1];
 const prior = (values) => values[values.length - 2];
@@ -35,7 +35,8 @@ const SCHEDULES = {
       claimed: latest(is.ownerComp) + addBacks.ownerPerks - 0.25,
       ruling: "resize",
       supported: latest(is.ownerComp) - 0.25,
-      range: [latest(is.ownerComp) - 0.3, latest(is.ownerComp) - 0.2],
+      // Owner pay is negotiated, so leaving it all out (the memo's position) also counts.
+      range: [0, latest(is.ownerComp) - 0.2],
       evidence: [
         {
           source: "Banker's worksheet",
@@ -55,8 +56,8 @@ const SCHEDULES = {
           text: `Line 1: owner compensation. Line 2: owner perks, ${formatMoney(addBacks.ownerPerks)}. Both lines are included in the adjusted EBITDA total.`,
         },
       ],
-      reason: `The perks have their own line on the schedule, so leaving them in this one counts ${formatMoney(addBacks.ownerPerks)} twice. The signed offer supports the salary less a $250K manager, though many buyers would still negotiate how much of it to pay for.`,
-      lesson: "Check whether two add-backs claim the same dollars before you judge either one.",
+      reason: `The perks have their own line on the schedule, so leaving them in this one counts ${formatMoney(addBacks.ownerPerks)} twice. The signed offer supports the salary less a $250K manager as normalized EBITDA, but a cautious buyer may underwrite none of it until that manager has replaced the founder.`,
+      lesson: "Check whether two add-backs claim the same dollars. Then keep normalized EBITDA, what the business could earn under a hired manager, apart from underwritten EBITDA, what you will pay for today.",
     },
     {
       id: "owner-perks",
@@ -461,6 +462,7 @@ const SCHEDULES = {
       claimed: addBacks.oneTimeExpenses,
       ruling: "reject",
       supported: 0,
+      range: [0, addBacks.oneTimeExpenses / 2],
       evidence: [
         {
           source: "Invoices",
@@ -470,7 +472,7 @@ const SCHEDULES = {
         { source: "Same accounts, 2024", text: "$430K, on the two offices added that year." },
         { source: "Board plan", text: "Three acquisitions in 2026, with $560K budgeted for deal and integration costs." },
       ],
-      reason: "The company spent nearly as much in 2024 and plans to spend more in 2026. Buying offices is the strategy, so these are costs of running it.",
+      reason: "The company spent nearly as much in 2024 and plans to spend more in 2026. Buying offices is the strategy, so start from zero, though allowing up to half for closed deals is a fair compromise.",
       lesson: "In a roll-up, deal costs recur for as long as the roll-up does.",
     },
     {
@@ -582,7 +584,7 @@ const SCHEDULES = {
       id: "rental-trucks",
       title: "Rental trucks",
       lines: ["cogs"],
-      seller: "New trucks arrived four months late, so Apex rented replacements.",
+      seller: "New box trucks with liftgates arrived four months late, so Apex rented the same type.",
       claimed: 0.35,
       ruling: "accept",
       supported: 0.35,
@@ -642,12 +644,12 @@ const SCHEDULES = {
       evidence: [
         {
           source: "Other income detail",
-          rows: [["Gain on sale of 14 surplus trucks", 480], ["Settlement received from a software vendor", 220]],
+          rows: [["Gain on sale of 14 surplus cargo vans", 480], ["Settlement received from a software vendor", 220]],
           equals: latest(is.otherIncome),
         },
-        { source: "Fleet plan", text: "No further truck sales planned. The remaining 65 trucks are all on routes." },
+        { source: "Fleet plan", text: "The 14 vans had no liftgate and could not carry furniture or appliances. No further sales planned. The 65 box trucks are all on routes." },
       ],
-      reason: "Selling surplus trucks and winning a settlement do not repeat, and neither comes from making deliveries. Removing them shows how far earnings really fell.",
+      reason: "Selling surplus vans and winning a settlement do not repeat, and neither comes from making deliveries. Removing them shows how far earnings really fell.",
       lesson: "In a declining business, check whether asset sales are filling the gap.",
     },
   ],
@@ -974,11 +976,12 @@ const SCHEDULES = {
       claimed: addBacks.oneTimeExpenses,
       ruling: "reject",
       supported: 0,
+      range: [0, addBacks.oneTimeExpenses / 2],
       evidence: [
         { source: "Invoices", rows: [["Deal counsel and diligence", 125], ["Signage and records migration", 105], ["Recruiter", 70]], sumTo: "claimed" },
         { source: "Management presentation", text: "Use of proceeds: buy three to four more clinics. Expected deal and integration cost: about $100K for each." },
       ],
-      reason: "This clinic is finished, but the plan is to buy three or four more at a similar cost each. The seller cannot sell the acquisition story and call its cost one-time.",
+      reason: "Each future clinic should cost about $100K, a third of this one, but three or four of them add up to $300K to $400K. Start from zero because buying clinics is the plan, though allowing up to half for the unusually costly part is a fair compromise.",
       lesson: "Read the add-back schedule next to the growth plan. They have to agree.",
     },
     {
@@ -1020,7 +1023,7 @@ const SCHEDULES = {
     },
   ],
 
-  "meridian-fulfillment": ({ is, addBacks }) => [
+  "meridian-fulfillment": ({ is, keyMetrics, addBacks }) => [
     {
       id: "one-time",
       title: "System change and peak season costs",
@@ -1128,9 +1131,9 @@ const SCHEDULES = {
       evidence: [
         { source: "Lease ending December 31, 2025", text: "120,000 sq ft at $6.00 per sq ft." },
         { source: "Signed renewal, from January 1, 2026", text: "120,000 sq ft at $8.25 per sq ft." },
-        { source: "Customer contracts", text: "Storage rates are fixed until each contract renews." },
+        { source: "Customer contracts", text: "Storage rates are fixed until each contract renews. Customers without a contract pay the current rate card." },
       ],
-      reason: "The signed renewal costs $2.25 more on 120,000 sq ft, or $270K a year, and none of it is in 2025. Customers' rates do not rise to cover it.",
+      reason: `The signed renewal costs $2.25 more on 120,000 sq ft, or $270K a year, and none of it is in 2025. Rates are fixed for the ${keyMetrics.recurringRevenuePct}% of revenue under contract, and no other customer has agreed to pay more.`,
       lesson: "A signed cost increase is as certain as a signed saving. Put both in the run-rate.",
     },
   ],
@@ -1154,6 +1157,17 @@ export function buildAddBackCase(company) {
     reported: keyMetrics.ebitda,
     caseAdjusted: keyMetrics.adjustedEbitda,
     multiple: QUICK_SCREENS[company.id].priceMultiple,
-    items: items({ is: incomeStatement, cashFlow, addBacks: incomeStatement.addBacks }).map(exact),
+    items: items({ is: incomeStatement, cashFlow, keyMetrics, addBacks: incomeStatement.addBacks }).map(exact),
+  };
+}
+
+/** EBITDA the evidence supports, with the lowest and highest figure that also grade as right. */
+export function supportedEbitda(company) {
+  const { reported, items } = buildAddBackCase(company);
+  const total = (amountOf) => toM(items.reduce((sum, item) => sum + amountOf(item), reported) * 1000);
+  return {
+    point: total((item) => item.supported),
+    low: total((item) => item.range?.[0] ?? item.supported),
+    high: total((item) => item.range?.[1] ?? item.supported),
   };
 }

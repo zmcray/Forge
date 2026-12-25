@@ -4,7 +4,7 @@
  * Items on the seller's schedule are accepted, rejected or resized. Items the
  * seller left off (`offSchedule`) are either left alone or deducted.
  */
-import { formatCurrency } from "./format";
+import { formatCurrency } from "./format.js";
 
 /** Work in whole $K so sums of tenths compare exactly. */
 const toK = (value) => Math.round(value * 1000) / 1000;

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { COMPANIES } from "../data/companies";
 import { LBO_CASES } from "../data/lboCases";
+import { QUICK_SCREENS } from "../data/quickScreen";
 import {
   DRIVERS, buildCaseModel, buildModel, irrPercent, irrSensitivity, lboInputs,
   lowestCoverage, maxEntryMultiple, roundToTotal, sweep,
@@ -59,6 +60,7 @@ describe("the nine cases", () => {
     const m = buildCaseModel(company);
     const { entry, years, exit, split } = m;
     expect(m.a.ebitda).toBe(company.keyMetrics.adjustedEbitda);
+    expect(m.a.entryMultiple).toBe(QUICK_SCREENS[company.id].priceMultiple);
     expect(entry.debt + entry.equity).toBeCloseTo(entry.price + entry.fees + entry.minCash, 10);
     expect(entry.equity).toBeGreaterThan(0);
     for (const y of years) {
@@ -83,7 +85,7 @@ describe("the nine cases", () => {
   it("mixes deals that clear the hurdle, fall short, and lose money", () => {
     const models = COMPANIES.map(buildCaseModel);
     const irrOf = (id) => buildCaseModel(COMPANIES.find((c) => c.id === id)).exit.irr;
-    expect(models.filter((m) => m.clearsHurdle)).toHaveLength(3);
+    expect(models.filter((m) => m.clearsHurdle)).toHaveLength(2);
     expect(irrOf("apex-logistics")).toBeLessThan(0);
     expect(new Set(models.map((m) => m.split.biggest)).size).toBeGreaterThan(1);
   });
@@ -91,27 +93,41 @@ describe("the nine cases", () => {
   // The debrief prose makes these claims; a retuned assumption must not falsify them.
   it("backs the claims in each lesson", () => {
     const m = Object.fromEntries(COMPANIES.map((c) => [c.id, buildCaseModel(c)]));
-    for (const id of ["summit-hvac", "bright-dental", "vitality-vet"]) expect(m[id].clearsHurdle).toBe(true);
+    for (const id of ["summit-hvac", "vitality-vet"]) expect(m[id].clearsHurdle).toBe(true);
     for (const id of ["summit-hvac", "bright-dental", "truenorth-saas", "vitality-vet"]) {
       expect(m[id].split.biggest).toBe("ebitdaGrowth");
     }
     for (const id of ["coastal-foods", "precision-manufacturing", "ironclad-construction"]) {
       expect(m[id].split.biggest).toBe("debtPaydown");
     }
+    // "between 20% and 25%"
+    for (const id of ["truenorth-saas", "ironclad-construction"]) {
+      expect(m[id].exit.irr).toBeGreaterThan(20);
+      expect(m[id].exit.irr).toBeLessThan(25);
+    }
     const truenorth = lboInputs(COMPANIES.find((c) => c.id === "truenorth-saas"));
-    expect(buildModel({ ...truenorth, growth: 16 }).clearsHurdle).toBe(true);
+    expect(buildModel({ ...truenorth, growth: 18 }).clearsHurdle).toBe(true);
+    expect(buildModel({ ...truenorth, entryMultiple: 8 }).clearsHurdle).toBe(true);
+    // The concept card's version of the deal: in and out at 8x, 15% growth, about 24%.
+    expect(Math.abs(buildModel({ ...truenorth, entryMultiple: 8, exitMultiple: 8 }).exit.irr - 24)).toBeLessThan(1.5);
+    // Same-store growth of 5-7% (lesson 4I) leaves BrightSmile short of the hurdle.
+    expect(m["bright-dental"].a.growth).toBeGreaterThanOrEqual(5);
+    expect(m["bright-dental"].a.growth).toBeLessThanOrEqual(7);
     const vitality = m["vitality-vet"].a;
-    expect(buildModel({ ...vitality, exitMultiple: vitality.entryMultiple }).clearsHurdle).toBe(true);
+    expect(buildModel({ ...vitality, exitMultiple: vitality.entryMultiple }).clearsHurdle).toBe(false);
+    expect((m["vitality-vet"].years[4].revenue / vitality.revenue) * 7).toBeCloseTo(12, 0); // vets needed
     const precision = m["precision-manufacturing"];
-    expect(precision.exit.ebitda / precision.a.ebitda - 1).toBeLessThan(0.7 * (precision.years[4].revenue / precision.a.revenue - 1));
+    expect(precision.exit.ebitda / precision.a.ebitda - 1).toBeLessThan(0.75 * (precision.years[4].revenue / precision.a.revenue - 1));
     const apex = m["apex-logistics"];
     expect(apex.exit.debt / apex.entry.debt).toBeGreaterThan(0.75);
     expect(lowestCoverage(apex).ratio).toBeLessThan(1.25);
     const meridian = m["meridian-fulfillment"];
     expect(meridian.exit.debt / meridian.entry.debt).toBeGreaterThan(0.6);
-    const first = m["summit-hvac"].entry.debt;
-    const summit = m["summit-hvac"].a;
-    expect((summit.ebitda - 1.5) / (first / 7 + first * 0.09)).toBeLessThan(1.25);
+    // "In most of these deals" seven-year amortization misses 1.25x in year 1.
+    const short = Object.values(m).filter(({ entry, years: [y] }) =>
+      (y.ebitda - y.capex - y.taxes) / (y.interest + entry.debt / 7) < 1.25);
+    expect(short).toHaveLength(8);
+    expect(short).toContain(m["summit-hvac"]);
   });
 });
 

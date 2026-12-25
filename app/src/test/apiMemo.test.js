@@ -84,6 +84,12 @@ describe("api/memo", () => {
     expect(content).toContain("$15.0M enterprise value, 5.0x $3.0M EBITDA");
   });
 
+  it("tells the grader which EBITDA the add-back exercise supports", async () => {
+    const { params } = await send({ ...body, companyId: "summit-hvac" });
+    expect(params.messages[0].content).toContain("Supported EBITDA: $7.01M, or anything from $5.25M to $7.07M");
+    expect(params.messages[0].content).toContain("or the $5.5M above. Neither is a wrong number.");
+  });
+
   it("works for every built-in company", async () => {
     for (const { id } of COMPANIES) {
       const { res, params } = await send({ ...body, companyId: id });

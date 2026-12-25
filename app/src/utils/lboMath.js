@@ -6,8 +6,8 @@
  * one tranche, minimum cash funded at close and returned at exit, fees not
  * deductible, no tax on a loss and no carry-forward of it.
  */
-import { LBO_CASES, LBO_TERMS } from "../data/lboCases";
-import { calculateBridge, calculateIRR } from "./bridgeMath";
+import { LBO_CASES, LBO_TERMS } from "../data/lboCases.js";
+import { calculateBridge, calculateIRR } from "./bridgeMath.js";
 
 export const DRIVERS = ["ebitdaGrowth", "multipleExpansion", "debtPaydown"];
 

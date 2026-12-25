@@ -2,7 +2,9 @@
 // /api/memo and the eval runner in app/evals, so both test one prompt.
 import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
 import { COMPANIES } from "../../src/data/companies.js";
+import { supportedEbitda } from "../../src/data/addBackCases.js";
 import { askingPrice, memoCase, rangeText } from "../../src/data/memoCases.js";
+import { formatMoney } from "../../src/utils/addBackMath.js";
 import { formatValue } from "../../src/utils/format.js";
 import { MEMO_SECTIONS, RECOMMENDATIONS, memoBody } from "../../src/utils/memoFormat.js";
 import { MEMO_RUBRIC } from "../../src/utils/memoRubric.js";
@@ -79,7 +81,14 @@ export const MEMO_GRADE_SCHEMA = {
 
 const SECTION_TITLES = Object.fromEntries(MEMO_SECTIONS.map((s) => [s.key, s.title]));
 
-function referenceNotes(reference) {
+/** The add-back exercise shows evidence the fact sheet lacks, so its result is not an error. */
+function supportedNote(company, reference) {
+  const { point, low, high } = supportedEbitda(company);
+  return `Supported EBITDA: ${formatMoney(point)}, or anything from ${formatMoney(low)} to ${formatMoney(high)}, from a separate add-back exercise with evidence that is not in the fact sheet. The trainee may price that figure or the ${formatMoney(reference.ebitda)} above. Neither is a wrong number. Judge whether the memo says what the figure includes.`;
+}
+
+function referenceNotes(company) {
+  const reference = memoCase(company.id);
   const sections = Object.entries(reference.covers).map(
     ([key, points]) =>
       `${SECTION_TITLES[key]}:\n${points.map((p) => `- ${p}`).join("\n")}`,
@@ -87,6 +96,7 @@ function referenceNotes(reference) {
   return [
     `Call: ${RECOMMENDATIONS[reference.recommendation]}. ${reference.call}`,
     `Defensible enterprise value: ${rangeText(reference)}`,
+    supportedNote(company, reference),
     ...sections,
     `A different call that can score 5: ${reference.otherCall}`,
   ].join("\n");
@@ -107,7 +117,7 @@ export function buildMemoRequest({ companyId, memo }) {
   const content = [
     `<fact_sheet>\n${defuse(factsFor(company))}\n</fact_sheet>`,
     `Asking price: ${formatValue(ask.ev, "$M")} enterprise value, ${formatValue(ask.multiple, "x")} the seller's ${formatValue(ask.ebitda, "$M")} of adjusted EBITDA.`,
-    `<reference_notes>\n${referenceNotes(memoCase(companyId))}\n</reference_notes>`,
+    `<reference_notes>\n${referenceNotes(company)}\n</reference_notes>`,
     `<trainee_memo>\n${defuse(memoBody(memo))}\n</trainee_memo>`,
   ].join("\n\n");
 

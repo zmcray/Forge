@@ -5,6 +5,7 @@ import { dealExercise } from "../../data/dealExercises";
 import useAddBackProgress, { addBackStatus, restartAddBacks } from "../../hooks/useAddBackProgress";
 import { formatMoney, gradeSchedule } from "../../utils/addBackMath";
 import { formatMultiple, formatValue, getScoreChipClass } from "../../utils/format";
+import DealBridgeNote from "../practice/DealBridgeNote";
 import Icon from "../practice/Icon";
 import ResultItem from "./ResultItem";
 
@@ -137,6 +138,7 @@ export default function AddBackResults({ company, schedule, record, focusOnMount
         </p>
       </section>
 
+      <div className="mt-4"><DealBridgeNote companyId={company.id} /></div>
       <h2 className="text-lg font-bold font-headline text-on-surface mt-6 mb-3">Item by item</h2>
       <ul className="space-y-3">
         {rows.map((row) => <ResultItem key={row.item.id} row={row} multiple={multiple} />)}

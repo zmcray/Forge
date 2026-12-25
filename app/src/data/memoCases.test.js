@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { COMPANIES } from "./companies";
-import { askingPrice, memoCase, memoNumbers, pricePosition, rangeText } from "./memoCases";
+import { askingPrice, lboPrice, memoCase, memoNumbers, pricePosition, rangeText } from "./memoCases";
 import { QUICK_SCREENS, screenPrice } from "./quickScreen";
+import { buildCaseModel, buildModel } from "../utils/lboMath";
 import { MEMO_SECTIONS } from "../utils/memoFormat";
 import { getExpected } from "../utils/expectedAnswer";
 
@@ -28,7 +29,7 @@ describe("memo references", () => {
     const ask = askingPrice(company).ev;
     expect(ref.range[0]).toBeLessThan(ref.range[1]);
     if (ref.recommendation === "proceed") expect(pricePosition(ref, ask)).toBe("inside");
-    else expect(ref.range[1]).toBeLessThanOrEqual(ask);
+    else expect(ref.range[1]).toBeLessThan(ask);
   });
 
   it("states the ranges the case answers and Quick Screen flips use", () => {
@@ -38,12 +39,36 @@ describe("memo references", () => {
     expect(range("ironclad-construction")).toEqual([21, 26.3]); // "above about 5x ($26.3M)"
     expect(range("vitality-vet")).toEqual([12.9, 17.2]); // "$12.9-17.2M EV"
     expect(range("truenorth-saas")).toEqual([24, 36]); // "$24-36M"
-    expect(range("meridian-fulfillment")[0]).toBe(27.9); // "at 6x ($27.9M)"
+    expect(range("meridian-fulfillment")).toEqual([27.9, 30.2]); // "at 6x ($27.9M)", and "6.5-7.5x = $30.2-34.9M"
     expect(pricePosition(memoCase("coastal-foods"), 15)).toBe("inside"); // "go at about $15.0M"
     expect(pricePosition(memoCase("bright-dental"), 14.7)).toBe("inside");
     expect(rangeText(memoCase("coastal-foods"))).toBe(
       "$13.5M to $16.5M (4.5x to 5.5x $3.0M, adjusted EBITDA without other income)",
     );
+  });
+
+  it.each(each)("%s: says what a buyer at the hurdle could pay, by the paper LBO", (id, company) => {
+    const { irr, multiple, price } = lboPrice(company);
+    const { a } = buildCaseModel(company);
+    expect(buildModel({ ...a, entryMultiple: multiple }).exit.irr).toBeCloseTo(a.hurdle, 6);
+    const line = memoCase(id).covers.price.at(-1);
+    expect(line).toContain(`up to $${price.toFixed(1)}M, or ${multiple.toFixed(1)}x`);
+    expect(line).toContain(irr < 0 ? "a loss" : `${irr.toFixed(1)}%`);
+  });
+
+  it("does not claim more than the LBO supports", () => {
+    const irrAt = (id, multiple) => lboPrice(byId(id)).irrAt(multiple);
+    expect(irrAt("ironclad-construction", 5)).toBeCloseTo(17.4, 1);
+    expect(allText("ironclad-construction")).toContain("returns 17.4%");
+    expect(irrAt("truenorth-saas", 12)).toBeCloseTo(16.6, 1);
+    expect(allText("truenorth-saas")).toContain("returns 16.6%");
+  });
+
+  it("explains why BrightSmile and Vitality differ on the same add-back", () => {
+    expect(17.5 / 1.6).toBeCloseTo(10.9, 1);
+    expect(15.05 / 1.85).toBeCloseTo(8.1, 1);
+    expect(memoCase("bright-dental").covers.price.join(" ")).toContain("10.9x");
+    expect(memoCase("vitality-vet").covers.price.join(" ")).toMatch(/8\.1x.*BrightSmile.*10\.9x/);
   });
 
   it("computes the deciding numbers from the statements", () => {

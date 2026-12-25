@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { COMPANIES } from "./companies";
-import { buildAddBackCase } from "./addBackCases";
+import { buildAddBackCase, supportedEbitda } from "./addBackCases";
 import { gradeSchedule } from "../utils/addBackMath";
 
 const cases = COMPANIES.map((company) => ({ company, schedule: buildAddBackCase(company) }));
@@ -171,6 +171,32 @@ describe("agreement with the practice case answers", () => {
   it("Vitality: perks and a resized salary land in the underwritten range", () => {
     expect(supportedOf("vitality-vet", ["owner-perks", "one-time", "owner-comp"]))
       .toBeCloseTo(answer("vitality-vet", "vitality-vet-q2"), 6);
+  });
+});
+
+describe("where a buyer has room to negotiate", () => {
+  const scheduleOf = (id) => cases.find((c) => c.company.id === id).schedule;
+  const withRuling = (id, itemId, entry) => {
+    const { items } = scheduleOf(id);
+    return gradeSchedule(scheduleOf(id), { ...keyRulings(items), [itemId]: entry });
+  };
+
+  it("Summit: following the memo and leaving owner pay out still scores 5", () => {
+    expect(withRuling("summit-hvac", "owner-comp", { ruling: "reject" })).toMatchObject({ score: 5, under: 0 });
+    // Double-counting the perks is still wrong.
+    expect(withRuling("summit-hvac", "owner-comp", { ruling: "accept" }).over).toBeCloseTo(0.4, 6);
+    const { low, point, high } = supportedEbitda(COMPANIES.find((c) => c.id === "summit-hvac"));
+    expect([low, point, high]).toEqual([5.25, 7.01, 7.07]);
+  });
+
+  it.each([["bright-dental", 0.25], ["vitality-vet", 0.15]])("%s: up to half of the deal costs is fair", (id, half) => {
+    expect(find(id, "one-time").range).toEqual([0, half]);
+    expect(withRuling(id, "one-time", { ruling: "resize", amount: half }).over).toBe(0);
+    expect(withRuling(id, "one-time", { ruling: "resize", amount: half + 0.05 }).over).toBeGreaterThan(0);
+  });
+
+  it("Vitality: three or four future clinics cost what the reason says", () => {
+    expect(find("vitality-vet", "one-time").claimed / 3).toBeCloseTo(0.1, 6);
   });
 });
 
