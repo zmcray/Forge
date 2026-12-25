@@ -73,7 +73,7 @@ describe("ScoringContext referential stability", () => {
     expect(result.current.state.attemptedCompanyIds).toEqual(new Set(["summit-hvac"]));
     expect(result.current.state.weakSpots).toEqual([{ type: "metric", avg: 2, count: 10 }]);
     expect(result.current.state.scoresByType).toEqual({ metric: Array(10).fill(2) });
-    expect(result.current.state.quantitativeAccuracy).toEqual({ avgDelta: "1.5", count: 10 });
+    expect(result.current.state.quantitativeAccuracy).toEqual({ within: 10, total: 10 });
     expect(result.current.state.allScores).toHaveLength(10);
   });
 });

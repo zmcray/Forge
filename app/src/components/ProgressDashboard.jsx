@@ -38,7 +38,7 @@ export default function ProgressDashboard() {
       {quantitativeAccuracy && (
         <div className="bg-surface-container-lowest ghost-border rounded-xl p-4">
           <h3 className="font-semibold text-on-surface mb-1">Quantitative Accuracy</h3>
-          <p className="text-sm text-on-surface-variant">Average delta: <span className="font-mono font-semibold">{quantitativeAccuracy.avgDelta}pp</span> off across {quantitativeAccuracy.count} questions</p>
+          <p className="text-sm text-on-surface-variant"><span className="font-mono font-semibold">{quantitativeAccuracy.within} of {quantitativeAccuracy.total}</span> numeric answers within tolerance</p>
         </div>
       )}
 

@@ -13,6 +13,7 @@ const quantQuestion = {
   q: "What is the adjusted EBITDA margin?",
   answer: "The adjusted EBITDA margin is 16.9%",
   hint: "Divide adjusted EBITDA by revenue.",
+  expected: { value: 16.9, unit: "%", label: "Adjusted EBITDA margin" },
 };
 
 const qualQuestion = {

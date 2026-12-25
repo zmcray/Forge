@@ -18,7 +18,7 @@ export default function WeakSpotCard({ weakSpots, quantitativeAccuracy }) {
       })}
       {quantitativeAccuracy && (
         <div className="text-xs text-on-surface-variant mt-2 pt-2 border-t border-outline-variant">
-          Quantitative accuracy: avg {quantitativeAccuracy.avgDelta}pp off ({quantitativeAccuracy.count} questions)
+          Quantitative accuracy: {quantitativeAccuracy.within} of {quantitativeAccuracy.total} within tolerance
         </div>
       )}
     </div>

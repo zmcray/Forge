@@ -55,15 +55,15 @@ export const COMPARISONS = [
     analysisPrompts: [
       "Each company has a different growth model (organic SaaS, roll-up acquisition, project-based). How does the growth model affect margin trajectory?",
       "If you could only pick one of these three to invest in, which one and why? What is the margin expansion path for your pick?",
-      "TrueNorth is growing 28% with an 18% EBITDA margin. Ironclad is growing 6% with an 8% EBITDA margin. Which is actually generating more incremental cash? Show your math."
+      "TrueNorth is growing 28% with an 18% EBITDA margin. Ironclad is growing 6% with a 9% EBITDA margin. Which is actually generating more incremental cash? Show your math."
     ],
-    keyInsight: "TrueNorth's growth creates long-term value because SaaS has near-zero marginal cost. Each new customer flows almost entirely to gross profit. BrightSmile's growth via acquisition is riskier because each new practice comes with integration costs and new clinical staff to retain. Ironclad's growth is the least valuable because construction projects have thin margins, high working capital needs, and no compounding effect. The PE strategy should match the model: for TrueNorth, invest in sales; for BrightSmile, optimize integration; for Ironclad, focus on margin expansion rather than growth."
+    keyInsight: "TrueNorth's growth creates long-term value because SaaS has low marginal cost. About 78 cents of each new revenue dollar becomes gross profit, against 18 cents at Ironclad. BrightSmile's growth via acquisition is riskier because each new practice comes with integration costs and new clinical staff to retain. Ironclad's growth is the least valuable because construction projects have thin margins, high working capital needs, and no compounding effect. The PE strategy should match the model: for TrueNorth, invest in sales; for BrightSmile, optimize integration; for Ironclad, focus on margin expansion rather than growth."
   },
   {
     id: "working-capital-intensity",
     title: "Working Capital Intensity",
     subtitle: "Same balance sheet line items, wildly different dynamics by business model",
-    description: "Working capital, the cash tied up in receivables, inventory, and payables, behaves completely differently depending on the business model. A SaaS company that collects upfront has negative working capital (a source of cash). A food distributor carrying perishable inventory has positive working capital (a use of cash). Understanding these dynamics is essential for modeling cash flow and structuring deals.",
+    description: "Working capital, the cash tied up in receivables, inventory, and payables, behaves completely differently depending on the business model. A SaaS company that bills annually upfront often runs negative working capital (a source of cash), but only if customers really prepay. A food distributor carrying perishable inventory has positive working capital (a use of cash). Understanding these dynamics is essential for modeling cash flow and structuring deals.",
     companies: ["meridian-fulfillment", "coastal-foods", "truenorth-saas"],
     dataPoints: [
       { label: "Accounts Receivable", path: "balanceSheet.ar", prefix: "$", suffix: "M" },
@@ -77,6 +77,6 @@ export const COMPARISONS = [
       "As each company grows 20% next year, estimate the additional working capital each one will need. Which business model is the most capital-efficient for growth?",
       "If you were setting a working capital peg for each company in an acquisition, what trailing average would you use and why?"
     ],
-    keyInsight: "TrueNorth's SaaS model collects annual subscriptions upfront, creating negative working capital, meaning the company gets paid before it delivers the service. Growth actually generates cash. Coastal's food distribution model requires carrying perishable inventory and offering 45+ day payment terms, meaning growth consumes cash. Every $1M in revenue growth requires roughly $100K in additional working capital. Meridian's 3PL model has no inventory but carries significant AR ($3.8M on $29.5M revenue), making cash collection the key lever."
+    keyInsight: "Do not assume the textbook SaaS answer. Annual prepaid subscriptions should give TrueNorth negative working capital, but its balance sheet shows the opposite: $1.9M of AR (49 days), no deferred revenue line, about $0.4M of positive working capital, and $0.6M of cash absorbed in 2025. Ask how much is really billed upfront; moving customers to annual prepay is a cash lever. Coastal's food distribution model requires carrying perishable inventory and waiting 51 days to collect, meaning growth consumes cash. Every $1M in revenue growth requires roughly $90K in additional working capital ($4.3M on $48.2M of revenue). Meridian's 3PL model has no inventory but carries significant AR ($3.8M on $29.5M revenue, 47 days), making cash collection the key lever."
   }
 ];

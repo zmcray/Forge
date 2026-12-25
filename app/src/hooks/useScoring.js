@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo } from "react";
 import { isRecord } from "../utils/normalizeRecordMap";
-import { average, averageAbsDelta, attemptedCompanyIds } from "../utils/scoreMath";
+import { average, numericAccuracy, attemptedCompanyIds } from "../utils/scoreMath";
 import { loadJSON, saveJSON } from "../utils/storage";
 
 const STORAGE_KEY = "forge-data";
@@ -20,6 +20,7 @@ const SCHEMA_VERSION = 2;
  *       score: number,                // 1-5
  *       delta: number | null,         // quantitative delta vs model answer
  *       unit: string | null,          // "$M" | "%" | "x" | etc
+ *       band: string | null,          // "exact" | "close" | "off" | "way_off"; absent on older entries
  *       atomId: string | null,        // stable ID of the learnable atom (e.g., "summit-q3", "ebitda-add-backs")
  *       atomType: string | null,      // "company-question" | "concept" | "lever" | "bridge" | "playbook" | null
  *       feedback: { strengths, gaps, suggestion } | null,  // full LLM feedback when qualitative
@@ -138,6 +139,7 @@ export default function useScoring() {
    * @param {number} entry.score                   1-5
    * @param {number|null} [entry.delta]            quantitative delta vs model answer
    * @param {string|null} [entry.unit]
+   * @param {string|null} [entry.band]             tolerance band from gradeNumeric
    * @param {string|null} [entry.atomId]           stable ID of the learnable atom (e.g., "summit-q3")
    * @param {string|null} [entry.atomType]         "company-question" | "concept" | "lever" | "bridge" | "playbook"
    * @param {{strengths: string[], gaps: string[], suggestion: string}|null} [entry.feedback]   full LLM feedback (qualitative only)
@@ -151,6 +153,7 @@ export default function useScoring() {
         score: entry.score,
         delta: entry.delta ?? null,
         unit: entry.unit ?? null,
+        band: entry.band ?? null,
         atomId: entry.atomId ?? null,
         atomType: entry.atomType ?? null,
         feedback: entry.feedback ?? null,
@@ -229,11 +232,7 @@ export default function useScoring() {
     return weaknesses.length > 0 ? weaknesses : null;
   }, [allScores, scoresByType]);
 
-  const quantitativeAccuracy = useMemo(() => {
-    const avgDelta = averageAbsDelta(allScores);
-    if (avgDelta === null) return null;
-    return { avgDelta: avgDelta.toFixed(1), count: allScores.filter(q => q.delta != null).length };
-  }, [allScores]);
+  const quantitativeAccuracy = useMemo(() => numericAccuracy(allScores), [allScores]);
 
   const attemptedIds = useMemo(() => attemptedCompanyIds(data.sessions), [data.sessions]);
 

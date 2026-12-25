@@ -1,6 +1,11 @@
 // Scenario overlays that modify base company data.
 // Each scenario patches specific fields and provides new questions.
 // The mergeScenario function validates all patch paths exist in the base.
+//
+// A scenario that patches the income statement must also patch what follows from
+// it (cashFlow.netIncome, margins, revenue per employee, both flag lists).
+// src/test/caseKeys.test.js fails when a merged scenario does not tie.
+// Balance sheets stay at the last close, before the event.
 
 export const SCENARIOS = [
   {
@@ -16,6 +21,7 @@ export const SCENARIOS = [
         grossProfit: [9.2, 7.2],
         netIncome: [0.9, -1.8],
       },
+      cashFlow: { netIncome: -1.8 },
       keyMetrics: {
         customerConcentration: 15,
         ebitda: 0.9,
@@ -23,21 +29,39 @@ export const SCENARIOS = [
         ebitdaMargin: 2.4,
         adjustedEbitdaMargin: 5.1,
         revenueGrowth: -17.9,
+        avgRevenuePerEmployee: 0.442,
       },
+      redFlags: [
+        "Lost the 22% customer. Revenue falls to $37.6M, 17.9% below 2024",
+        "All $0.9M of reported EBITDA is other income. Strip it and operating EBITDA is zero, and adjusted is $1.0M rather than $1.9M",
+        "Net loss of $1.8M, against net income of $0.9M in 2024",
+        "SG&A of $6.3M has not been cut to match the smaller revenue base",
+        "$6.0M of debt is 3.2x adjusted EBITDA as presented and 6.0x without the other income",
+        "Only $0.4M of cash. The balance sheet is as of the last close, before the loss",
+        "The next largest customer is 15% of what is left",
+        "Depreciation doubled ($1.1M to $2.1M) against only $0.8M of capex. Still unexplained",
+      ],
+      greenFlags: [
+        "Gross margin held at 19.1%, so the remaining book is priced like the business that left",
+        "60% recurring revenue from contracted accounts, if those contracts hold",
+        "Collecting the lost customer's receivables releases working capital once",
+        "85 employees on $37.6M of revenue ($442K each) leaves room to cut cost",
+      ],
     },
     questions: [
       {
         type: "risk",
         q: "Coastal just lost its top customer (22% of revenue). What is the immediate financial impact and what are the biggest risks going forward?",
         hint: "Think about fixed vs. variable costs and what happens to margins when revenue drops but overhead stays.",
-        answer: "Immediate impact: Revenue drops from $48.2M to ~$37.6M. But COGS is largely variable (food costs), so gross profit drops proportionally. The real pain is in SG&A, which is mostly fixed. Adjusted EBITDA collapses from $3.9M to ~$1.9M. Margin drops from 8.1% to 5.1%. At these margins, debt service becomes dangerous. Leverage goes from 1.5x to 3.2x. The business is no longer bankable. Key risks: (1) Other customers may follow if the competitor offers better pricing. (2) Supplier terms may tighten as volume drops. (3) Morale and retention of sales/delivery staff.",
+        answer: "Immediate impact: Revenue drops from $48.2M to ~$37.6M. But COGS is largely variable (food costs), so gross profit drops proportionally. The real pain is in SG&A, which is mostly fixed. Adjusted EBITDA collapses from $3.9M to ~$1.9M. Margin drops from 8.1% to 5.1%. Leverage goes from 1.5x to 3.2x. And that is the flattering version: $0.9M of the $1.9M is other income. Strip it and adjusted EBITDA is $1.0M, below the $1.1M of annual interest and principal. On operating earnings the business cannot carry its $6.0M of debt. Key risks: (1) Other customers may follow if the competitor offers better pricing. (2) Supplier terms may tighten as volume drops. (3) Morale and retention of sales/delivery staff.",
         keywords: ["fixed costs", "SG&A", "leverage", "debt service", "margins", "supplier"],
       },
       {
         type: "valuation",
-        q: "Before the customer loss, Coastal was valued at 4-5x adjusted EBITDA ($15.6-19.5M). What is the appropriate valuation now?",
-        hint: "Consider whether the remaining EBITDA is sustainable and what multiple a buyer would pay for a declining, low-margin distributor.",
-        answer: "Post-loss adjusted EBITDA of $1.9M at a reduced multiple of 3-4x (distressed discount) = $5.7-7.6M. This is a roughly 60% decline in enterprise value from a 22% revenue loss. The multiple compression reflects: (1) Declining revenue trajectory scares buyers. (2) 5.1% margins leave zero room for error. (3) The customer loss proves concentration risk was real. A buyer might pay even less, demanding a sub-3x multiple for a turnaround situation. The business is now a distressed asset, not a PE platform.",
+        q: "Before the customer loss, Coastal was valued at 4-5x adjusted EBITDA ($15.6-19.5M). On the $1.9M adjusted EBITDA as presented, what enterprise value would you put on it now, in $M?",
+        hint: "A declining, low-margin distributor does not hold its old multiple. Think a full turn lower at each end. Then ask whether the $1.9M is even the right EBITDA.",
+        answer: "Post-loss adjusted EBITDA of $1.9M at a reduced multiple of 3-4x (distressed discount) = $5.7-7.6M. This is a roughly 60% decline in enterprise value from a 22% revenue loss. The multiple compression reflects: (1) Declining revenue trajectory scares buyers. (2) 5.1% margins leave zero room for error. (3) The customer loss proves concentration risk was real. A careful buyer goes lower still: $0.9M of the $1.9M is other income, and the same 3-4x on $1.0M of operating adjusted EBITDA is only $3-4M, less than the $5.6M of net debt. The business is now a distressed asset, not a PE platform.",
+        expected: { value: 6.65, unit: "$M", label: "Enterprise value", range: [5.7, 7.6] },
         keywords: ["multiple compression", "distressed", "concentration risk", "enterprise value"],
       },
     ],
@@ -55,6 +79,7 @@ export const SCENARIOS = [
         grossProfit: [9.8, 9.6],
         netIncome: [1.6, 1.0],
       },
+      cashFlow: { netIncome: 1.0 },
       keyMetrics: {
         revenueGrowth: 0,
         ebitda: 2.5,
@@ -62,7 +87,21 @@ export const SCENARIOS = [
         ebitdaMargin: 8.9,
         adjustedEbitdaMargin: 12.1,
         grossMargin: 34.2,
+        avgRevenuePerEmployee: 0.221,
       },
+      redFlags: [
+        "Revenue flat at $28.1M in both years. Market, capacity, or share loss?",
+        "Gross margin slipped from 34.9% to 34.2%: costs are rising with no pricing to cover them",
+        "Reported EBITDA fell from $2.9M to $2.5M. Flat revenue does not mean flat earnings",
+        "Owner cost of $2.4M ($2.0M comp plus $0.4M perks) is nearly as large as reported EBITDA",
+        "Other income of $0.2M sits inside EBITDA. Strip it and operating EBITDA is $2.3M, adjusted $3.2M",
+      ],
+      greenFlags: [
+        "35% recurring revenue from service contracts",
+        "Low customer concentration at 12%",
+        "34% gross margins are still healthy for HVAC services",
+        "Low leverage: $3.3M of debt on $3.4M adjusted EBITDA = 1.0x",
+      ],
     },
     questions: [
       {
@@ -87,21 +126,29 @@ export const SCENARIOS = [
     name: "Owner Exits in 6 Months",
     description: "Precision's owner/founder announces they're leaving in 6 months, not the planned 2-year transition. How does this change the risk profile?",
     patches: {
-      context: "Owner/founder is leaving in 6 months due to health reasons. No formal succession plan. The owner personally manages the top 3 customer relationships (28% concentration) and oversees all quality control.",
+      context: "Owner/founder is leaving in 6 months due to health reasons. No formal succession plan. The owner personally manages the top 3 customer relationships, including the one that is 28% of revenue, and oversees all quality control.",
+      redFlags: [
+        "Owner leaves in 6 months with no succession plan, not the 2-year transition the deal assumed",
+        "The 28% customer is the owner's personal relationship",
+        "The owner is the final word on quality. Who signs off when he is gone?",
+        "CapEx heavy ($1.2M on $12.8M revenue = 9.4%) and a single facility",
+        "SG&A fell 28% and owner comp fell 42% while revenue grew 14%. A replacement GM will put cost back in, so 2025 EBITDA is a ceiling until proven",
+      ],
     },
     questions: [
       {
         type: "risk",
         q: "The owner is leaving in 6 months instead of 2 years. They manage the top customer relationships and oversee quality. What are the immediate risks and how would you mitigate them?",
         hint: "Think about key person risk across three dimensions: customer relationships, operational knowledge, and employee morale.",
-        answer: "Critical risks: (1) Customer retention: The top customer (28% of revenue) has a personal relationship with the owner. Without a warm handoff, that relationship is at risk. Mitigation: Start customer introductions immediately, ideally with the owner present. Get contracts extended or renewed before the transition. (2) Quality control: If the owner is the quality gatekeeper, defect rates could spike. Mitigation: Document QC processes, hire a quality manager immediately, consider ISO certification. (3) Employee morale: In a 45-person shop, the founder leaving is seismic. Key machinists might leave. Mitigation: Retention bonuses for critical employees, transparent communication. (4) Pricing: Does the owner set pricing by instinct? If so, you need to systematize it before they leave. Timeline is extremely tight. 6 months is not enough for a clean transition in a founder-dependent business.",
+        answer: "Critical risks: (1) Customer retention: The top customer (28% of revenue) has a personal relationship with the owner. Without a warm handoff, that relationship is at risk. Mitigation: Start customer introductions immediately, ideally with the owner present. Get contracts extended or renewed before the transition. (2) Quality control: If the owner is the quality gatekeeper, defect rates could spike. Mitigation: hire a quality manager immediately and test the existing ISO 13485 and AS9100 system. The certificates are already in place; the question is how much of the process is documented and how much is in the owner's head. Confirm who the named quality representative will be, and check with the registrar and key customers whether the change needs notice or a re-audit. (3) Employee morale: In a 45-person shop, the founder leaving is seismic. Key machinists might leave. Mitigation: Retention bonuses for critical employees, transparent communication. (4) Pricing: Does the owner set pricing by instinct? If so, you need to systematize it before they leave. Timeline is extremely tight. 6 months is not enough for a clean transition in a founder-dependent business.",
         keywords: ["customer retention", "key person risk", "quality control", "employee retention", "transition", "documentation"],
       },
       {
         type: "valuation",
-        q: "How should the accelerated owner departure affect the purchase price? What deal structure protections would you want?",
-        hint: "Think about the incremental risk vs. the base case. What's the probability-weighted downside?",
-        answer: "The accelerated departure should reduce the offer price by 10-20% (from ~5x to 4-4.5x adjusted EBITDA). At $4.15M adjusted EBITDA, that's $16.6-18.7M vs. the base case of $20.8M. Deal structure protections: (1) Earnout tied to customer retention (especially the 28% customer) for 18 months post-close. (2) Consulting agreement with the owner for 12 months post-close (even if part-time). (3) Holdback or escrow of 10-15% of purchase price released after 12-month customer and revenue benchmarks. (4) Reps and warranties specifically covering customer relationships and quality certifications. (5) Consider hiring a GM 3 months pre-close so there's overlap with the owner.",
+        q: "Precision's base case was ~5x adjusted EBITDA ($20.8M on $4.15M). With the owner leaving in 6 months, what enterprise value would you offer now, in $M? Use your work to list the deal protections you want.",
+        hint: "Think about the incremental risk vs. the base case. A 10-20% price cut is half a turn to a full turn off a 5x multiple. What should price cover, and what should structure cover?",
+        answer: "The accelerated departure should reduce the offer price by 10-20% (from ~5x to 4-4.5x adjusted EBITDA). At $4.15M adjusted EBITDA, that's $16.6-18.7M vs. the base case of $20.8M. Deal structure protections: (1) Earnout tied to customer retention (especially the 28% customer) for 18 months post-close. (2) Consulting agreement with the owner for 12 months post-close (even if part-time). (3) Holdback or escrow of 10-15% of purchase price released after 12-month customer and revenue benchmarks. (4) Reps and warranties specifically covering customer relationships and quality certifications. (5) Consider hiring a GM 3 months pre-close so there's overlap with the owner. Also take the GM's salary out of EBITDA before you apply the multiple.",
+        expected: { value: 17.6, unit: "$M", label: "Enterprise value", range: [16.6, 18.7] },
         keywords: ["earnout", "holdback", "consulting agreement", "reps and warranties", "GM hire", "escrow"],
       },
     ],
@@ -120,21 +167,30 @@ export const SCENARIOS = [
         grossProfit: [4.0, 4.3],
         netIncome: [0.3, -0.4],
       },
+      cashFlow: { netIncome: -0.4 },
       keyMetrics: {
         ebitda: 0.8,
         adjustedEbitda: 1.4,
         ebitdaMargin: 9.6,
         adjustedEbitdaMargin: 16.9,
         grossMargin: 51.8,
-        revenueGrowth: 12.2, // down from 32.4% to organic-only growth minus attrition
+        revenueGrowth: 12.2, // down from 32.4% after attrition
+        avgRevenuePerEmployee: 0.134,
       },
       redFlags: [
         "$3.2M goodwill on balance sheet from acquisitions... overpay risk?",
-        "SGA grew 36% vs 32% revenue growth. Overhead creeping",
+        "SGA grew 36% while revenue now grows 12%. Overhead was built for a bigger business",
+        "Other income of $0.4M is half of reported EBITDA. Strip it and operating EBITDA is $0.4M, adjusted $1.0M, and leverage is 5.0x",
         "Leverage: $5.0M total debt on $1.4M adjusted EBITDA = 3.6x. Dangerous.",
         "Lead clinical director retiring with no succession plan",
         "40% of patients request the departing dentist. Key-person risk is severe.",
-        "Revenue drops ~15% from patient attrition; margins compress significantly",
+        "Revenue drops ~15% from the $9.8M run rate; gross margin falls from 55.1% to 51.8%",
+      ],
+      greenFlags: [
+        "Non-clinical founder/operator stays, so the business side keeps running",
+        "70% recurring patient revenue, if patients accept a new dentist",
+        "3% customer concentration. No single payer or patient matters",
+        "Dental is recession-resistant",
       ],
     },
     questions: [
@@ -147,10 +203,11 @@ export const SCENARIOS = [
       },
       {
         type: "valuation",
-        q: "Pre-departure, BrightSmile was valued at 8x adjusted EBITDA ($20M EV). How does the clinical director departure change the valuation, and what deal structure would you propose?",
-        hint: "Consider the EBITDA impact, multiple compression from increased risk, and creative structuring to protect against further attrition.",
-        answer: "Adjusted EBITDA drops from $2.5M to ~$1.4M due to patient attrition, a 44% decline. But the multiple also compresses because the risk profile is much worse. Instead of 8x (platform premium for a growing dental roll-up), you are looking at 5-6x for a business with clinical leadership risk and declining revenue. Valuation range: $1.4M x 5-6x = $7.0-8.4M, a 58-65% decline from the pre-departure $20M. Deal structure: (1) Earnout tied to patient retention rates at the departing dentist's two locations, measured quarterly for 24 months. (2) Escrow holdback of 15-20% of purchase price, released only if revenue stays above $7.5M in Year 1. (3) Require the departing dentist to sign a non-compete within a 25-mile radius. (4) Employment agreements with all associate dentists as a closing condition. (5) Consider structuring as a minority investment with a re-price mechanism if attrition exceeds projections.",
+        q: "Pre-departure, BrightSmile was valued at 8x adjusted EBITDA ($20M EV). After the clinical director's departure, adjusted EBITDA is $1.4M. What enterprise value would you put on it now, in $M? Use your work to propose a deal structure.",
+        hint: "Both the EBITDA and the multiple move. 8x is a price for a growing platform; think 2-3 turns lower for a group with no clinical leader and falling revenue.",
+        answer: "Adjusted EBITDA drops from $2.5M to ~$1.4M due to patient attrition, a 44% decline. But the multiple also compresses because the risk profile is much worse. Instead of 8x (platform premium for a growing dental roll-up), you are looking at 5-6x for a business with clinical leadership risk and revenue 15% below its run rate. Valuation range: $1.4M x 5-6x = $7.0-8.4M, a 58-65% decline from the pre-departure $20M. Net debt is $4.4M, so equity is only $2.6-4.0M. Watch the EBITDA too: $0.4M of it is other income, and on $1.0M of operating adjusted EBITDA the same multiples give $5-6M. Deal structure: (1) Earnout tied to patient retention rates at the departing dentist's two locations, measured quarterly for 24 months. (2) Escrow holdback of 15-20% of purchase price, released only if revenue stays above $7.5M in Year 1. (3) Require the departing dentist to sign a non-compete within a 25-mile radius. (4) Employment agreements with all associate dentists as a closing condition. (5) Consider structuring as a minority investment with a re-price mechanism if attrition exceeds projections.",
         keywords: ["multiple compression", "earnout", "patient retention", "escrow", "non-compete", "closing condition", "re-price"],
+        expected: { value: 7.7, unit: "$M", label: "Enterprise value", range: [7, 8.4] },
       },
       {
         type: "thesis",
@@ -173,6 +230,7 @@ export const SCENARIOS = [
         grossProfit: [11.8, 7.2],
         netIncome: [2.6, -2.6],
       },
+      cashFlow: { netIncome: -2.6 },
       keyMetrics: {
         ebitda: 0.8,
         adjustedEbitda: 1.35,
@@ -188,7 +246,14 @@ export const SCENARIOS = [
         "Other states may follow with similar rulings, compounding the cost increase",
         "Adjusted EBITDA margin drops to 3.5%. Debt service coverage is now critical.",
         "Total debt of $8.6M on $1.35M adjusted EBITDA = 6.4x leverage. Unsustainable.",
+        "Other income of $0.7M is most of the $0.8M reported EBITDA. Strip it and operating EBITDA is $0.1M, adjusted $0.65M",
         "Equity is only $1.9M. Thin cushion with mounting losses.",
+      ],
+      greenFlags: [
+        "White-glove last-mile is harder to displace than standard delivery",
+        "Infrastructure (fleet, routes, driver network) is a real asset",
+        "If the ruling spreads, competitors face the same cost and industry prices can reset",
+        "Full recovery needs an 8.3% price increase across all customers. Steep, but not impossible",
       ],
     },
     questions: [
@@ -196,7 +261,7 @@ export const SCENARIOS = [
         type: "diagnostic",
         q: "The IC reclassification adds $3.2M in annual costs. Walk through the financial impact across the P&L and explain why this is so devastating for a logistics business.",
         hint: "Think about where the $3.2M comes from (payroll taxes, benefits, workers comp) and how it flows through COGS to EBITDA. Consider the fixed vs. variable cost dynamics.",
-        answer: "The $3.2M breaks down roughly as: employer payroll taxes (~$0.8M at ~9% of IC labor costs, FICA plus federal and state unemployment), health benefits (~$1.2M at ~$1,250/month for 80 drivers), workers compensation insurance (~$700K, logistics is high-risk), and wage parity, overtime, and other statutory costs (~$500K). This flows directly into COGS, crushing gross margin from 27.0% to 18.7%. Because SGA and other fixed costs do not change, the impact flows almost dollar-for-dollar to EBITDA. EBITDA drops from $4.0M to $0.8M. Adjusted EBITDA goes from $4.55M to $1.35M. The business was already operating on thin margins with declining revenue. At 3.5% adjusted EBITDA margin, there is essentially zero room for any additional cost pressure. Debt service alone ($1.2M in annual payments) now exceeds adjusted EBITDA. The business is cash-flow negative on a levered basis.",
+        answer: "The $3.2M breaks down roughly as: employer payroll taxes (~$0.8M at ~9% of IC labor costs, FICA plus federal and state unemployment), health benefits (~$1.2M at ~$1,250/month for 80 drivers), workers compensation insurance (~$700K, logistics is high-risk), and wage parity, overtime, and other statutory costs (~$500K). This flows directly into COGS, crushing gross margin from 27.0% to 18.7%. Because SGA and other fixed costs do not change, the impact flows almost dollar-for-dollar to EBITDA. EBITDA drops from $4.0M to $0.8M. Adjusted EBITDA goes from $4.55M to $1.35M. The business was already operating on thin margins with declining revenue. At 3.5% adjusted EBITDA margin, there is essentially zero room for any additional cost pressure. Debt service is $2.6M a year ($1.2M principal plus $1.4M interest), about twice adjusted EBITDA, before $2.5M of CapEx. The business is cash-flow negative on a levered basis. And $0.7M of that EBITDA is other income; without it, adjusted EBITDA is $0.65M.",
         keywords: ["payroll taxes", "benefits", "workers comp", "COGS increase", "margin compression", "debt service coverage", "cash-flow negative"],
       },
       {
@@ -208,10 +273,11 @@ export const SCENARIOS = [
       },
       {
         type: "valuation",
-        q: "Pre-reclassification, Apex was arguably worth 3-3.5x adjusted EBITDA ($13.7-15.9M). What is it worth now, and is there any scenario where you would still invest?",
-        hint: "At $1.35M adjusted EBITDA, even a 5x multiple only gets you to $6.75M. But consider the infrastructure value and whether the cost structure can be fixed.",
-        answer: "At face value, the business is nearly uninvestable. $1.35M adjusted EBITDA at 3-4x = $4.1-5.4M EV. With $8.6M in debt, equity value is deeply negative. This is a distressed situation. However, there are paths where an investment makes sense: (1) Distressed buyout: acquire the business from the lender at a steep discount (maybe $2-3M for the assets) after a debt restructuring or foreclosure. The fleet, routes, customer relationships, and driver network have real value. (2) Price increases: if Apex can pass through even 50% of the cost increase to customers, EBITDA recovers to ~$3.0M. The question is whether the 35% customer will accept an 8-10% rate increase. (3) Operational restructuring: optimize routes, reduce fleet size, renegotiate leases, cut SGA. Maybe recover $0.5-1.0M. (4) Industry thesis: if all last-mile carriers face the same IC reclassification, the entire industry reprices higher. First movers who adjust their cost structure survive and gain share from those who collapse. Bottom line: this is a restructuring play, not a traditional PE deal. Only pursue if you have logistics operating experience and can negotiate with both the lender and the key customer simultaneously.",
+        q: "Pre-reclassification, Apex was arguably worth 3-3.5x adjusted EBITDA ($13.7-15.9M). On the $1.35M adjusted EBITDA after reclassification, what enterprise value would you put on it now, in $M? Use your work to say whether there is any scenario where you would still invest.",
+        hint: "The old 3-3.5x was already a discounted multiple, so stay near it: the damage is in the EBITDA. Even 5x only gets you to $6.75M, below the $8.6M of debt. Then consider the infrastructure value and whether the cost structure can be fixed.",
+        answer: "At face value, the business is nearly uninvestable. $1.35M adjusted EBITDA at 3-4x = $4.1-5.4M EV. With $8.6M in debt ($7.4M net of cash), equity value is negative by $2-3M, so the lender owns the outcome. This is a distressed situation. However, there are paths where an investment makes sense: (1) Distressed buyout: acquire the business from the lender at a steep discount (maybe $2-3M for the assets) after a debt restructuring or foreclosure. The fleet, routes, customer relationships, and driver network have real value. (2) Price increases: if Apex can pass through even 50% of the cost increase to customers, EBITDA recovers to ~$3.0M. Spread over all customers that is a 4.2% rate increase ($1.6M on $38.5M); full recovery is 8.3%. If only the 35% customer pays, the same $1.6M is a 12% increase on its $13.5M, which it will probably refuse. (3) Operational restructuring: optimize routes, reduce fleet size, renegotiate leases, cut SGA. Maybe recover $0.5-1.0M. (4) Industry thesis: if all last-mile carriers face the same IC reclassification, the entire industry reprices higher. First movers who adjust their cost structure survive and gain share from those who collapse. Bottom line: this is a restructuring play, not a traditional PE deal. Only pursue if you have logistics operating experience and can negotiate with both the lender and the key customer simultaneously.",
         keywords: ["distressed buyout", "negative equity", "price pass-through", "debt restructuring", "route optimization", "industry repricing", "restructuring play"],
+        expected: { value: 4.75, unit: "$M", label: "Enterprise value", range: [4.1, 5.4] },
       },
     ],
   },

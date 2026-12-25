@@ -68,14 +68,14 @@ describe("ProgressDashboard", () => {
     seedSessions([
       q("metric", 5, { delta: 0.5, unit: "%" }),
       q("metric", 4, { delta: -1.5, unit: "%" }),
+      q("valuation", 1, { delta: 12, unit: "$M", band: "way_off" }),
       q("risk", 3),
     ]);
     renderWithProviders(<ProgressDashboard />);
 
     expect(screen.getByText("Quantitative Accuracy")).toBeInTheDocument();
-    // (|0.5| + |-1.5|) / 2 = 1.0pp across 2 questions
-    expect(screen.getByText("1.0pp")).toBeInTheDocument();
-    expect(screen.getByText(/across 2 questions/)).toBeInTheDocument();
+    expect(screen.getByText("2 of 3")).toBeInTheDocument();
+    expect(screen.getByText(/numeric answers within tolerance/)).toBeInTheDocument();
   });
 
   it("surfaces categories under 3.0 as focus areas", () => {

@@ -1,4 +1,4 @@
-import { formatCurrency, formatCurrencyK, formatPercent } from "../utils/format";
+import { formatCurrency, formatCurrencyK, formatPercent, formatValue } from "../utils/format";
 
 const ADDBACK_LABELS = {
   ownerPerks: "Owner Perks",
@@ -11,6 +11,28 @@ function formatAddBackLabel(key) {
   // Title-case fallback for any future keys: "fooBarBaz" -> "Foo Bar Baz"
   const spaced = key.replace(/([A-Z])/g, " $1").trim();
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+// Colour says whether the move helped margin, not which way the number went.
+// Costs are judged against revenue growth: a cost that rose slower than sales
+// helped, and one that rose while sales fell never did. Other income stays
+// neutral because it is not operating performance.
+const CHANGE_CLASSES = { good: "text-success", bad: "text-error", neutral: "text-on-surface-variant" };
+
+function percentChange([before, after]) {
+  return before ? ((after - before) / Math.abs(before)) * 100 : null;
+}
+
+function changeTone(row, change, revenueChange) {
+  if (row.neutral || change === null) return "neutral";
+  const benefit = row.negative ? (revenueChange ?? 0) - change : change;
+  if (Math.abs(benefit) < 0.05) return "neutral";
+  return benefit > 0 ? "good" : "bad";
+}
+
+function formatChange(change, [before, after]) {
+  if (change === null) return before === after ? "\u2014" : "new";
+  return change === 0 ? "\u2014" : formatPercent(change, { signed: true });
 }
 
 export default function FinancialTable({ company, view }) {
@@ -28,9 +50,10 @@ export default function FinancialTable({ company, view }) {
       { label: "Depreciation", values: income.depreciation, indent: true, negative: true },
       { label: "Amortization", values: income.amortization, indent: true, negative: true },
       { label: "Interest Expense", values: income.interestExpense, indent: true, negative: true },
-      { label: "Other Income", values: income.otherIncome, indent: true },
+      { label: "Other Income", values: income.otherIncome, indent: true, neutral: true },
       { label: "Net Income", values: income.netIncome, bold: true, line: true, highlight: true },
     ];
+    const revenueChange = percentChange(income.revenue);
     return (
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -43,7 +66,7 @@ export default function FinancialTable({ company, view }) {
           </thead>
           <tbody>
             {rows.map((r, i) => {
-              const change = r.values[1] && r.values[0] ? ((r.values[1] - r.values[0]) / Math.abs(r.values[0]) * 100) : 0;
+              const change = percentChange(r.values);
               return (
                 <tr key={i} className={`${r.line ? "border-t border-outline-variant" : ""} ${r.highlight ? "bg-amber-50 dark:bg-amber-950/40" : ""}`}>
                   <td className={`py-1.5 pr-4 ${r.indent ? "pl-4" : ""} ${r.bold ? "font-semibold" : "text-on-surface-variant"}`}>{r.label}</td>
@@ -52,19 +75,22 @@ export default function FinancialTable({ company, view }) {
                       {r.negative ? `(${formatCurrency(v)})` : formatCurrency(v)}
                     </td>
                   ))}
-                  <td className={`text-right py-1.5 px-3 font-mono text-sm ${change > 0 ? "text-success" : change < 0 ? "text-error" : "text-on-surface-variant"}`}>
-                    {change !== 0 ? formatPercent(change, { signed: true }) : "\u2014"}
+                  <td className={`text-right py-1.5 px-3 font-mono text-sm ${CHANGE_CLASSES[changeTone(r, change, revenueChange)]}`}>
+                    {formatChange(change, r.values)}
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
+        <p className="mt-2 text-xs text-on-surface-variant">
+          Change is green when it helped margin and red when it hurt. Costs are compared with revenue growth.
+        </p>
         <div className="mt-3 pt-3 border-t border-outline-variant">
           <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wide mb-1">Reported Add-Backs</p>
           <div className="flex gap-4 text-xs text-on-surface-variant">
             {Object.entries(income.addBacks).map(([k, v]) => (
-              <span key={k}>{formatAddBackLabel(k)}: {formatCurrency(v)}</span>
+              <span key={k}>{formatAddBackLabel(k)}: {formatValue(v, "$M")}</span>
             ))}
           </div>
         </div>
@@ -138,7 +164,7 @@ export default function FinancialTable({ company, view }) {
     const sections = [
       { title: "Profitability", items: [
         ["EBITDA", formatCurrency(km.ebitda)],
-        ["Adjusted EBITDA", formatCurrency(km.adjustedEbitda)],
+        ["Adjusted EBITDA", formatValue(km.adjustedEbitda, "$M")],
         ["Gross Margin", formatPercent(km.grossMargin)],
         ["EBITDA Margin", formatPercent(km.ebitdaMargin)],
         ["Adj. EBITDA Margin", formatPercent(km.adjustedEbitdaMargin)],

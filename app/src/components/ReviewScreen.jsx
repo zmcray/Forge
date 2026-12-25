@@ -135,6 +135,7 @@ export default function ReviewScreen() {
               score,
               delta: meta?.delta ?? null,
               unit: meta?.unit ?? null,
+              band: meta?.band ?? null,
               atomId: meta?.atomId ?? current.atomId,
               atomType: meta?.atomType ?? "company-question",
               feedback: meta?.feedback ?? null,

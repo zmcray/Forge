@@ -2,6 +2,9 @@
  * Pure score-aggregation math shared by useScoring selectors and components
  * that compute over prop-passed question lists (e.g. SessionSummary).
  */
+import { getDeltaBand } from "./format";
+
+const WITHIN_TOLERANCE = ["exact", "close"];
 
 /** Arithmetic mean of a number array. Null for an empty list so callers can render a placeholder. */
 export function average(values) {
@@ -14,9 +17,21 @@ export function averageScore(questions) {
   return average(questions.map((q) => q.score));
 }
 
-/** Average absolute `delta` across quantitative questions (delta != null). Null when none. */
-export function averageAbsDelta(questions) {
-  return average(questions.filter((q) => q.delta != null).map((q) => Math.abs(q.delta)));
+/**
+ * How many numeric answers landed within tolerance (band exact or close).
+ * Deltas are never averaged: they carry different units ($M, %, days).
+ * Entries saved before `band` existed fall back to the delta + unit bands.
+ * Returns { within, total }, or null when there are no numeric answers.
+ */
+export function numericAccuracy(questions) {
+  const bands = questions
+    .filter((q) => q.band || q.delta != null)
+    .map((q) => q.band ?? getDeltaBand(q.delta, q.unit));
+  if (bands.length === 0) return null;
+  return {
+    within: bands.filter((band) => WITHIN_TOLERANCE.includes(band)).length,
+    total: bands.length,
+  };
 }
 
 /**

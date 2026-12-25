@@ -1,24 +1,72 @@
+import { useId, useState } from "react";
+import { parseNumericInput } from "../utils/format";
+
 const MIN_QUALITATIVE_CHARS = 50;
 
 const INPUT_CLASS =
   "w-full border border-outline-variant rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary focus:border-transparent bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/60 disabled:bg-surface-container disabled:text-on-surface-variant/50";
 
-export default function CommitInput({ mode, disabled, value, onChange, numericValue, onNumericChange }) {
+function NumericInput({ disabled, numericValue, onNumericChange, expected }) {
+  const inputId = useId();
+  const errorId = useId();
+  const [typed, setTyped] = useState("");
+  // The parent owns the number and this keeps the keystrokes ("-", "1,2"). When
+  // the two disagree (reset, or remount with a saved answer) the parent wins.
+  const current = numericValue ?? null;
+  const shown = parseNumericInput(typed) === current ? typed : String(current ?? "");
+  const invalid = /[^\s$(+.-]/.test(shown) && parseNumericInput(shown) === null;
+  const unit = expected?.unit;
+
+  const handleChange = (e) => {
+    setTyped(e.target.value);
+    onNumericChange(parseNumericInput(e.target.value));
+  };
+
+  return (
+    <div>
+      <label htmlFor={inputId} className="block text-sm font-medium text-on-surface-variant mb-1">
+        {expected?.label ?? "Your answer"}
+        {unit && ` (${unit})`}
+      </label>
+      <div className="flex items-center gap-2">
+        <input
+          id={inputId}
+          type="text"
+          autoComplete="off"
+          className={`${INPUT_CLASS} px-3 py-2 font-mono`}
+          placeholder="Enter your numeric answer..."
+          value={shown}
+          onChange={handleChange}
+          disabled={disabled}
+          aria-invalid={invalid}
+          aria-describedby={invalid ? errorId : undefined}
+        />
+        {unit && (
+          <span aria-hidden="true" className="font-mono text-sm text-on-surface-variant">
+            {unit}
+          </span>
+        )}
+      </div>
+      {invalid && (
+        <p id={errorId} className="text-xs text-error mt-1">
+          Enter one number, such as 12.5 or -0.4.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** `expected` (the answer key) is optional; only its unit and label are shown. */
+export default function CommitInput({ mode, disabled, value, onChange, numericValue, onNumericChange, expected }) {
   if (mode === "quantitative") {
     return (
       <div className="space-y-3">
-        <div>
-          <label className="block text-sm font-medium text-on-surface-variant mb-1">Your answer</label>
-          <input
-            type="number"
-            step="any"
-            className={`${INPUT_CLASS} px-3 py-2 font-mono`}
-            placeholder="Enter your numeric answer..."
-            value={numericValue ?? ""}
-            onChange={e => onNumericChange(e.target.value === "" ? null : parseFloat(e.target.value))}
-            disabled={disabled}
-          />
-        </div>
+        <NumericInput
+          disabled={disabled}
+          numericValue={numericValue}
+          onNumericChange={onNumericChange}
+          expected={expected}
+        />
         <div>
           <label className="block text-sm font-medium text-on-surface-variant/80 mb-1">Show your work (optional)</label>
           <textarea

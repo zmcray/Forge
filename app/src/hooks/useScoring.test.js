@@ -429,19 +429,19 @@ describe("getQuantitativeAccuracy", () => {
     expect(result.current.getQuantitativeAccuracy()).toBeNull();
   });
 
-  it("averages absolute deltas and skips delta == null entries", () => {
+  it("counts answers within tolerance, never mixing units, and skips non-numeric entries", () => {
     seedSessions([
       {
         date: "2026-06-01", companyId: "summit-hvac", duration: 0,
         questions: [
-          question("metric", 4, { delta: -2, unit: "%" }),   // |−2| = 2
-          question("valuation", 3, { delta: 1, unit: "x" }),  // 1
+          question("metric", 4, { delta: -0.4, unit: "%", band: "exact" }),
+          question("valuation", 3, { delta: 1, unit: "x" }),  // legacy, no band: off
           question("risk", 3),                                 // delta null → skipped
         ],
       },
     ]);
     const result = renderScoring();
-    expect(result.current.getQuantitativeAccuracy()).toEqual({ avgDelta: "1.5", count: 2 });
+    expect(result.current.getQuantitativeAccuracy()).toEqual({ within: 1, total: 2 });
   });
 
   it("has no minimum sample size gate (returns a result with a single delta)", () => {
@@ -452,7 +452,7 @@ describe("getQuantitativeAccuracy", () => {
       },
     ]);
     const result = renderScoring();
-    expect(result.current.getQuantitativeAccuracy()).toEqual({ avgDelta: "0.3", count: 1 });
+    expect(result.current.getQuantitativeAccuracy()).toEqual({ within: 1, total: 1 });
   });
 });
 

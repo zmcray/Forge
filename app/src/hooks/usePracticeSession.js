@@ -30,12 +30,13 @@ export default function usePracticeSession() {
       score,
       delta: meta?.delta ?? null,
       unit: meta?.unit ?? null,
+      band: meta?.band ?? null,
       atomId: meta?.atomId ?? null,
       atomType: meta?.atomType ?? null,
       feedback: meta?.feedback ?? null,
       // timestamp defaults to now() inside addScore (ISO8601)
     });
-    setSessionQuestions(prev => [...prev, { type, score, delta: meta?.delta ?? null, unit: meta?.unit ?? null, selfScore: meta?.selfScore ?? null, aiScore: meta?.aiScore ?? null }]);
+    setSessionQuestions(prev => [...prev, { type, score, delta: meta?.delta ?? null, unit: meta?.unit ?? null, band: meta?.band ?? null, selfScore: meta?.selfScore ?? null, aiScore: meta?.aiScore ?? null }]);
   }, [selectedCompany, addScore]);
 
   const startPractice = useCallback((company, scenarioId) => {

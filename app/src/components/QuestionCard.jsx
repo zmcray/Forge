@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { QUESTION_TYPES } from "../data/questionTypes";
-import { extractNumericValue, getScoreChipClass, STATUS_CHIP_COLORS } from "../utils/format";
+import { BAND_LABELS, formatValue, getScoreChipClass, STATUS_CHIP_COLORS } from "../utils/format";
+import { BAND_SCORES, getExpected, gradeNumeric } from "../utils/expectedAnswer";
 import { LLMGrading, LLMFeedbackSkeleton } from "./LLMFeedback";
 import CommitInput from "./CommitInput";
 import DeltaDisplay from "./DeltaDisplay";
@@ -65,11 +66,9 @@ export default function QuestionCard({ question, index, onScore, companyContext 
     setSelfScore(n);
     setPhase("scored");
     onScore(question.type, n, {
-      delta:
-        committedNumeric !== null && modelExtracted
-          ? committedNumeric - modelExtracted.value
-          : null,
-      unit: modelExtracted?.unit || null,
+      delta: grade?.delta ?? null,
+      unit: grade ? expected.unit : null,
+      band: grade?.band ?? null,
       atomId: question.id ?? null,
       atomType: question.id ? "company-question" : null,
       feedback: null,
@@ -86,9 +85,10 @@ export default function QuestionCard({ question, index, onScore, companyContext 
     resetLLM();
   };
 
-  const modelExtracted = isQuantitative
-    ? extractNumericValue(question.answer)
-    : null;
+  const expected = isQuantitative ? getExpected(question) : null;
+  const grade =
+    expected && committedNumeric !== null ? gradeNumeric(committedNumeric, expected) : null;
+  const suggestedScore = grade ? BAND_SCORES[grade.band] : null;
 
   // Keyboard shortcuts: Enter reveals a committable answer; 1-5 self-scores
   // when the self-score UI is showing (quantitative always, qualitative only
@@ -113,7 +113,7 @@ export default function QuestionCard({ question, index, onScore, companyContext 
         </span>
         {isQuantitative && committedNumeric !== null && (
           <p className="mt-1 font-mono font-semibold text-on-surface">
-            {committedNumeric}
+            {expected ? formatValue(committedNumeric, expected.unit) : committedNumeric}
           </p>
         )}
         {committedText && <p className="mt-1 text-on-surface-variant">{committedText}</p>}
@@ -162,6 +162,7 @@ export default function QuestionCard({ question, index, onScore, companyContext 
               onChange={setTextAnswer}
               numericValue={numericAnswer}
               onNumericChange={setNumericAnswer}
+              expected={expected}
             />
             <div className="flex gap-2 mt-3">
               <button
@@ -194,6 +195,7 @@ export default function QuestionCard({ question, index, onScore, companyContext 
               onChange={setTextAnswer}
               numericValue={numericAnswer}
               onNumericChange={setNumericAnswer}
+              expected={expected}
             />
             <div className="flex gap-2 mt-3">
               <button
@@ -213,7 +215,7 @@ export default function QuestionCard({ question, index, onScore, companyContext 
             {isQuantitative && (
               <DeltaDisplay
                 committedNumeric={committedNumeric}
-                modelExtracted={modelExtracted}
+                modelExtracted={expected}
               />
             )}
 
@@ -245,13 +247,18 @@ export default function QuestionCard({ question, index, onScore, companyContext 
               <div>
                 <p className="text-sm font-medium text-on-surface-variant mb-2">
                   How close was your analysis? Rate yourself:
+                  {suggestedScore && (
+                    <span className="ml-1 font-normal">
+                      {`${BAND_LABELS[grade.band]} suggests ${suggestedScore}.`}
+                    </span>
+                  )}
                 </p>
                 <div className="flex gap-2">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button
                       key={n}
                       onClick={() => handleSelfScore(n)}
-                      className="w-10 h-10 rounded-lg border-2 border-outline-variant hover:border-primary hover:bg-primary/10 font-semibold text-on-surface-variant transition-all"
+                      className={`w-10 h-10 rounded-lg border-2 hover:border-primary hover:bg-primary/10 font-semibold transition-all ${n === suggestedScore ? "border-primary bg-primary/10 text-on-surface" : "border-outline-variant text-on-surface-variant"}`}
                     >
                       {n}
                     </button>
@@ -272,7 +279,7 @@ export default function QuestionCard({ question, index, onScore, companyContext 
             {isQuantitative && (
               <DeltaDisplay
                 committedNumeric={committedNumeric}
-                modelExtracted={modelExtracted}
+                modelExtracted={expected}
               />
             )}
 
