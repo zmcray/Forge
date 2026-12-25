@@ -11,7 +11,7 @@ export default function NotesBlock({ noteId, getNoteText, setNoteText }) {
           value={text}
           onChange={(e) => setNoteText(noteId, e.target.value)}
           placeholder="Write your own summary, key takeaways, or questions here. Notes are saved automatically."
-          className="w-full min-h-[100px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/20 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-outline-variant"
+          className="w-full min-h-[100px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/20 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-on-surface-variant"
         />
       </div>
     </div>

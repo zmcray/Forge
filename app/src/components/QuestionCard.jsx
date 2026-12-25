@@ -161,7 +161,7 @@ export default function QuestionCard({ question, index, onScore, companyContext,
               <button
                 onClick={handleReveal}
                 disabled={!hasValidInput}
-                className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${hasValidInput ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container text-on-surface-variant/40 cursor-not-allowed"}`}
+                className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${hasValidInput ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container text-on-surface-variant cursor-not-allowed"}`}
               >
                 Reveal Answer
               </button>
@@ -188,7 +188,7 @@ export default function QuestionCard({ question, index, onScore, companyContext,
               <button
                 onClick={handleReveal}
                 disabled={!hasValidInput}
-                className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${hasValidInput ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container text-on-surface-variant/40 cursor-not-allowed"}`}
+                className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${hasValidInput ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container text-on-surface-variant cursor-not-allowed"}`}
               >
                 Reveal Answer
               </button>
@@ -251,7 +251,7 @@ export default function QuestionCard({ question, index, onScore, companyContext,
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-on-surface-variant/60 mt-1">
+                <p className="text-xs text-on-surface-variant mt-1">
                   1 = completely off &nbsp; 3 = right direction &nbsp; 5 = nailed
                   it
                 </p>

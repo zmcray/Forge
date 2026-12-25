@@ -162,7 +162,7 @@ export default function RankingStage({ company, operations, aiOpportunities, imp
       <button
         onClick={handleCommit}
         disabled={ranked.length !== 3}
-        className={`px-4 py-2 text-sm rounded-lg transition-colors ${ranked.length === 3 ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-low text-on-surface-variant/40 cursor-not-allowed"}`}
+        className={`px-4 py-2 text-sm rounded-lg transition-colors ${ranked.length === 3 ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-low text-on-surface-variant cursor-not-allowed"}`}
       >
         Commit Ranking ({ranked.length}/3)
       </button>

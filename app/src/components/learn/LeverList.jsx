@@ -60,7 +60,7 @@ export default function LeverList() {
                 <h3 className="text-xs font-semibold text-on-surface-variant uppercase tracking-widest">
                   {category.label}
                 </h3>
-                <span className="text-xs text-outline-variant">
+                <span className="text-xs text-on-surface-variant">
                   {levers.length} {levers.length === 1 ? "lever" : "levers"}
                 </span>
               </div>
@@ -104,7 +104,7 @@ export default function LeverList() {
                         >
                           {lever.typicalImpact.ebitdaMargin.split("(")[0].trim()}
                         </span>
-                        <span className="text-[10px] text-outline-variant">
+                        <span className="text-[10px] text-on-surface-variant">
                           · {lever.typicalImpact.timeline.split(";")[0]}
                         </span>
                       </div>

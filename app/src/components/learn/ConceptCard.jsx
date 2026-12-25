@@ -221,7 +221,7 @@ export default function ConceptCard() {
                   <button
                     onClick={handleReveal}
                     disabled={!hasValidInput}
-                    className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${hasValidInput ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-high text-outline-variant cursor-not-allowed"}`}
+                    className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${hasValidInput ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-high text-on-surface-variant cursor-not-allowed"}`}
                   >
                     Reveal Answer
                   </button>
@@ -233,7 +233,7 @@ export default function ConceptCard() {
               <div>
                 {committedText && (
                   <div className="bg-surface-container-low border border-outline-variant/30 rounded-lg p-3 mb-3 text-sm">
-                    <span className="font-semibold text-outline-variant text-xs uppercase">
+                    <span className="font-semibold text-on-surface-variant text-xs uppercase">
                       Your Answer
                     </span>
                     <p className="mt-1 text-on-surface-variant">{committedText}</p>
@@ -267,7 +267,7 @@ export default function ConceptCard() {
           value={noteText}
           onChange={(e) => setNoteText(noteId, e.target.value)}
           placeholder="Capture your key takeaways..."
-          className="w-full min-h-[80px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/20 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-outline-variant"
+          className="w-full min-h-[80px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/20 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-on-surface-variant"
         />
       </section>
 
@@ -276,14 +276,14 @@ export default function ConceptCard() {
         <button
           onClick={() => prevCard && navigate(`/learn/concepts/${prevCard.id}`)}
           disabled={!prevCard}
-          className={`px-4 py-2 text-sm rounded-lg transition-colors ${!prevCard ? "text-outline-variant cursor-not-allowed" : "text-on-surface-variant hover:bg-surface-container-low"}`}
+          className={`px-4 py-2 text-sm rounded-lg transition-colors ${!prevCard ? "text-on-surface-variant cursor-not-allowed" : "text-on-surface-variant hover:bg-surface-container-low"}`}
         >
           Previous
         </button>
         <button
           onClick={() => nextCard && navigate(`/learn/concepts/${nextCard.id}`)}
           disabled={!nextCard}
-          className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${!nextCard ? "text-outline-variant cursor-not-allowed" : "bg-primary text-on-primary hover:opacity-90"}`}
+          className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${!nextCard ? "text-on-surface-variant cursor-not-allowed" : "bg-primary text-on-primary hover:opacity-90"}`}
         >
           Next
         </button>

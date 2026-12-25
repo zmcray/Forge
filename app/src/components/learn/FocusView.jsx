@@ -50,7 +50,7 @@ export default function FocusView({
           {/* Progress ring */}
           <div className="text-center shrink-0">
             <ProgressRing size={90} pct={pct} strokeWidth={5} />
-            <div className="text-xs text-outline-variant mt-1">
+            <div className="text-xs text-on-surface-variant mt-1">
               {overallStats.completedSteps} of {overallStats.totalSteps}
             </div>
           </div>
@@ -77,13 +77,13 @@ export default function FocusView({
               >
                 <span
                   className={`material-symbols-outlined text-[16px] mt-0.5 shrink-0 ${
-                    obj.done ? "text-on-tertiary-container" : "text-outline-variant"
+                    obj.done ? "text-on-tertiary-container" : "text-on-surface-variant"
                   }`}
                   style={obj.done ? { fontVariationSettings: "'FILL' 1" } : {}}
                 >
                   {obj.done ? "check_circle" : "radio_button_unchecked"}
                 </span>
-                <span className={obj.done ? "text-on-surface-variant/60" : ""}>
+                <span className={obj.done ? "text-on-surface-variant" : ""}>
                   {obj.text}
                 </span>
               </li>
@@ -111,7 +111,7 @@ export default function FocusView({
               <div className="text-xl font-bold text-on-tertiary-container">
                 {overallStats.completedExercises}
               </div>
-              <div className="text-[10px] uppercase tracking-widest text-outline-variant">
+              <div className="text-[10px] uppercase tracking-widest text-on-surface-variant">
                 Exercises
               </div>
             </div>
@@ -122,7 +122,7 @@ export default function FocusView({
               >
                 ~{overallStats.remainingTime}m
               </div>
-              <div className="text-[10px] uppercase tracking-widest text-outline-variant">
+              <div className="text-[10px] uppercase tracking-widest text-on-surface-variant">
                 Remaining
               </div>
             </div>
@@ -145,7 +145,7 @@ export default function FocusView({
           <div className="text-sm font-semibold font-headline text-on-surface">
             Quick Screen
           </div>
-          <div className="text-xs text-outline-variant mt-0.5">
+          <div className="text-xs text-on-surface-variant mt-0.5">
             60-second go/no-go decisions. Pattern recognition drill.
           </div>
         </button>
@@ -159,7 +159,7 @@ export default function FocusView({
           <div className="text-sm font-semibold font-headline text-on-surface">
             Explore Companies
           </div>
-          <div className="text-xs text-outline-variant mt-0.5">
+          <div className="text-xs text-on-surface-variant mt-0.5">
             Browse all 9 companies. Deep dive any industry.
           </div>
         </button>

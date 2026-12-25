@@ -36,7 +36,7 @@ export default function JourneyView({
           <div className="text-lg font-bold font-headline text-on-surface">
             Your Journey
           </div>
-          <div className="text-sm text-outline-variant">
+          <div className="text-sm text-on-surface-variant">
             {overallStats.completedSteps} of {overallStats.totalSteps} steps complete ...
             ~{overallStats.remainingTime} min remaining
           </div>
@@ -46,7 +46,7 @@ export default function JourneyView({
       {/* Vertical path grouped by section */}
       {sectionGroups.map((group, gi) => (
         <div key={gi} className="mb-6">
-          <h4 className="text-[10px] uppercase tracking-widest text-outline-variant font-semibold mb-3 pl-1">
+          <h4 className="text-[10px] uppercase tracking-widest text-on-surface-variant font-semibold mb-3 pl-1">
             {group.title}
           </h4>
           <div className="relative pl-7">
@@ -79,7 +79,7 @@ export default function JourneyView({
                   >
                     <div className="flex items-center justify-between">
                       <div
-                        className={`text-sm font-medium ${status === "completed" ? "text-on-surface-variant/60" : "text-on-surface"}`}
+                        className={`text-sm font-medium ${status === "completed" ? "text-on-surface-variant" : "text-on-surface"}`}
                       >
                         {status === "completed" && (
                           <span className="text-on-tertiary-container mr-1.5">
@@ -100,7 +100,7 @@ export default function JourneyView({
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 mt-0.5 text-[11px] text-outline-variant">
+                    <div className="flex items-center gap-2 mt-0.5 text-[11px] text-on-surface-variant">
                       <span className="material-symbols-outlined text-[13px]">timer</span>
                       {status === "completed"
                         ? `${step.timeEstimate || 8}m`
@@ -148,7 +148,7 @@ export default function JourneyView({
 
       {/* Reference modules */}
       <div className="mt-4 pt-4 border-t border-outline-variant/20">
-        <h4 className="text-[10px] uppercase tracking-widest text-outline-variant font-semibold mb-3 pl-1">
+        <h4 className="text-[10px] uppercase tracking-widest text-on-surface-variant font-semibold mb-3 pl-1">
           Reference & Practice Modules
         </h4>
         <div className="grid grid-cols-2 gap-3">
@@ -194,7 +194,7 @@ export default function JourneyView({
               </span>
               <div>
                 <div className="text-sm font-medium text-on-surface">{m.label}</div>
-                <div className="text-[11px] text-outline-variant">{m.desc}</div>
+                <div className="text-[11px] text-on-surface-variant">{m.desc}</div>
               </div>
             </button>
           ))}

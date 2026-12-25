@@ -65,7 +65,7 @@ export default function BridgeSliders({ assumptions, ranges, onChange, onReset, 
                 className="w-full accent-primary cursor-pointer"
                 aria-label={def.label}
               />
-              <div className="flex justify-between text-[10px] text-outline-variant">
+              <div className="flex justify-between text-[10px] text-on-surface-variant">
                 <span>{def.format(range.min)}</span>
                 <span>{def.format(range.max)}</span>
               </div>

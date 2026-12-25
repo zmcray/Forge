@@ -116,7 +116,7 @@ export default function ComparisonView() {
                     value={noteText}
                     onChange={(e) => setNoteText(noteId, e.target.value)}
                     placeholder="Type your analysis here..."
-                    className="w-full min-h-[80px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/20 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-outline-variant"
+                    className="w-full min-h-[80px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/20 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-on-surface-variant"
                   />
                 </div>
               </div>
@@ -147,14 +147,14 @@ export default function ComparisonView() {
         <button
           onClick={() => prevComparison && navigate(`/learn/compare/${prevComparison.id}`)}
           disabled={!prevComparison}
-          className={`px-4 py-2 text-sm rounded-lg transition-colors ${!prevComparison ? "text-outline-variant cursor-not-allowed" : "text-on-surface-variant hover:bg-surface-container-low"}`}
+          className={`px-4 py-2 text-sm rounded-lg transition-colors ${!prevComparison ? "text-on-surface-variant cursor-not-allowed" : "text-on-surface-variant hover:bg-surface-container-low"}`}
         >
           Previous
         </button>
         <button
           onClick={() => nextComparison && navigate(`/learn/compare/${nextComparison.id}`)}
           disabled={!nextComparison}
-          className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${!nextComparison ? "text-outline-variant cursor-not-allowed" : "bg-primary text-on-primary hover:opacity-90"}`}
+          className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${!nextComparison ? "text-on-surface-variant cursor-not-allowed" : "bg-primary text-on-primary hover:opacity-90"}`}
         >
           Next
         </button>

@@ -120,7 +120,7 @@ export default function DecompositionStage({ company, operations, onComplete }) 
           <button
             onClick={handleCommit}
             disabled={!canCommit}
-            className={`mt-3 px-4 py-2 text-sm rounded-lg transition-colors ${canCommit ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-low text-on-surface-variant/40 cursor-not-allowed"}`}
+            className={`mt-3 px-4 py-2 text-sm rounded-lg transition-colors ${canCommit ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-low text-on-surface-variant cursor-not-allowed"}`}
           >
             Commit Decomposition
           </button>

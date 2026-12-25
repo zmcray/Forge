@@ -140,7 +140,7 @@ export default function BridgeCalculator() {
         <span className="text-[10px] uppercase tracking-widest text-on-surface-variant font-semibold">
           Value Creation Bridge
         </span>
-        <span className="text-xs text-outline-variant">
+        <span className="text-xs text-on-surface-variant">
           {currentIndex + 1} / {BRIDGE_SCENARIOS.length}
         </span>
       </div>
@@ -251,7 +251,7 @@ export default function BridgeCalculator() {
           value={noteText}
           onChange={(e) => setNoteText(noteId, e.target.value)}
           placeholder="Capture your key takeaways..."
-          className="w-full min-h-[80px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-outline-variant"
+          className="w-full min-h-[80px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-on-surface-variant"
         />
       </section>
 
@@ -260,14 +260,14 @@ export default function BridgeCalculator() {
         <button
           onClick={() => prevScenario && navigate(`/learn/bridge/${prevScenario.id}`)}
           disabled={!prevScenario}
-          className={`px-4 py-2 text-sm rounded-lg transition-colors ${!prevScenario ? "text-outline-variant cursor-not-allowed" : "text-on-surface-variant hover:bg-surface-container-low"}`}
+          className={`px-4 py-2 text-sm rounded-lg transition-colors ${!prevScenario ? "text-on-surface-variant cursor-not-allowed" : "text-on-surface-variant hover:bg-surface-container-low"}`}
         >
           Previous
         </button>
         <button
           onClick={() => nextScenario && navigate(`/learn/bridge/${nextScenario.id}`)}
           disabled={!nextScenario}
-          className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${!nextScenario ? "text-outline-variant cursor-not-allowed" : "bg-primary text-on-primary hover:opacity-90"}`}
+          className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${!nextScenario ? "text-on-surface-variant cursor-not-allowed" : "bg-primary text-on-primary hover:opacity-90"}`}
         >
           Next
         </button>

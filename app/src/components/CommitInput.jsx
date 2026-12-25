@@ -4,7 +4,7 @@ import { parseNumericInput } from "../utils/format";
 const MIN_QUALITATIVE_CHARS = 50;
 
 const INPUT_CLASS =
-  "w-full border border-outline-variant rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary focus:border-transparent bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/60 disabled:bg-surface-container disabled:text-on-surface-variant/50";
+  "w-full border border-outline-variant rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary focus:border-transparent bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/80 disabled:bg-surface-container disabled:text-on-surface-variant/50";
 
 function NumericInput({ disabled, numericValue, onNumericChange, expected }) {
   const inputId = useId();
@@ -69,7 +69,7 @@ export default function CommitInput({ mode, disabled, value, onChange, numericVa
           expected={expected}
         />
         <div>
-          <label className="block text-sm font-medium text-on-surface-variant/80 mb-1">Show your work (optional)</label>
+          <label className="block text-sm font-medium text-on-surface-variant mb-1">Show your work (optional)</label>
           <textarea
             className={`${INPUT_CLASS} min-h-[60px]`}
             placeholder="Walk through your calculation..."
@@ -94,7 +94,7 @@ export default function CommitInput({ mode, disabled, value, onChange, numericVa
         onChange={e => onChange(e.target.value)}
         disabled={disabled}
       />
-      <div className={`text-xs mt-1 ${meetsMinimum ? "text-success" : "text-on-surface-variant/60"}`}>
+      <div className={`text-xs mt-1 ${meetsMinimum ? "text-success" : "text-on-surface-variant"}`}>
         {charCount}/{MIN_QUALITATIVE_CHARS} characters {meetsMinimum ? "... ready to reveal" : "minimum"}
       </div>
     </div>

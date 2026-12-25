@@ -131,9 +131,9 @@ export default function SearchModal({ open, onClose, onNavigateCompany, onNaviga
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search companies, metrics, topics..."
-            className="flex-1 text-sm bg-transparent text-on-surface placeholder:text-outline-variant focus:outline-none"
+            className="flex-1 text-sm bg-transparent text-on-surface placeholder:text-on-surface-variant focus:outline-none"
           />
-          <kbd className="text-[10px] text-outline-variant bg-surface-container-low px-1.5 py-0.5 rounded">ESC</kbd>
+          <kbd className="text-[10px] text-on-surface-variant bg-surface-container-low px-1.5 py-0.5 rounded">ESC</kbd>
         </div>
 
         {/* Results */}
@@ -154,7 +154,7 @@ export default function SearchModal({ open, onClose, onNavigateCompany, onNaviga
                   <div className="text-sm font-medium text-on-surface truncate">{item.title}</div>
                   <div className="text-xs text-on-surface-variant truncate">{item.subtitle}</div>
                 </div>
-                <span className="text-[10px] uppercase tracking-widest text-outline-variant">{item.type}</span>
+                <span className="text-[10px] uppercase tracking-widest text-on-surface-variant">{item.type}</span>
               </button>
             ))
           )}

@@ -120,7 +120,7 @@ export default function LearnExercise({ exercise, isComplete, onComplete, onOpen
               <button
                 onClick={handleReveal}
                 disabled={!hasValidInput}
-                className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${hasValidInput ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-high text-outline-variant cursor-not-allowed"}`}
+                className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${hasValidInput ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-high text-on-surface-variant cursor-not-allowed"}`}
               >
                 Reveal Answer
               </button>
@@ -133,7 +133,7 @@ export default function LearnExercise({ exercise, isComplete, onComplete, onOpen
             {isQuantitative && <DeltaDisplay committedNumeric={committedNumeric} modelExtracted={expected} />}
             {committedText && (
               <div className="bg-surface-container-low border border-outline-variant/30 rounded-lg p-3 mb-3 text-sm">
-                <span className="font-semibold text-outline-variant text-xs uppercase">Your Answer</span>
+                <span className="font-semibold text-on-surface-variant text-xs uppercase">Your Answer</span>
                 <p className="mt-1 text-on-surface-variant">{committedText}</p>
               </div>
             )}
