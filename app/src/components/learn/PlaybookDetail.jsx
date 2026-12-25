@@ -6,6 +6,7 @@ import usePlaybookProgress from "../../hooks/usePlaybookProgress";
 import PhaseBlock from "./PhaseBlock";
 import { LLMGrading } from "../LLMFeedback";
 import useLLMEvaluation from "../../hooks/useLLMEvaluation";
+import { buildGradeRef } from "../../utils/buildCompanyContext";
 
 const PHASE_KEYS = ["months-1-6", "months-7-18", "months-19-36"];
 
@@ -79,6 +80,7 @@ export default function PlaybookDetail() {
       questionText: playbook.exercise.prompt,
       questionType: "thesis",
       companyContext: `${company?.name} (${company?.industry}). ${playbook.description}`,
+      ...buildGradeRef(company),
     }).then((outcome) => {
       if (outcome.status === "success") {
         markExerciseAttempted(playbook.id, outcome.data.score);

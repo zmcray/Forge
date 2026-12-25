@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "eval": "node evals/run.js",
     "lint": "eslint src/ api/",
     "format": "prettier --check src/ api/",
     "format:fix": "prettier --write src/ api/"

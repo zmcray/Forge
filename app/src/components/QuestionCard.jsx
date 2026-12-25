@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { QUESTION_TYPES } from "../data/questionTypes";
+import { buildGradeRef } from "../utils/buildCompanyContext";
 import { BAND_LABELS, formatValue, getScoreChipClass } from "../utils/format";
 import { BAND_SCORES, getExpected, gradeNumeric } from "../utils/expectedAnswer";
 import { LLMGrading, LLMFeedbackSkeleton } from "./LLMFeedback";
@@ -10,7 +11,7 @@ import KeywordFeedback from "./KeywordFeedback";
 import useKeyboardShortcuts from "../hooks/useKeyboardShortcuts";
 import useCardAttempt from "../hooks/useCardAttempt";
 
-export default function QuestionCard({ question, index, onScore, companyContext, draftKey }) {
+export default function QuestionCard({ question, index, onScore, companyContext, company, draftKey }) {
   const cardRef = useRef(null);
   const typeInfo = QUESTION_TYPES[question.type];
   const isQuantitative = typeInfo.inputMode === "quantitative";
@@ -26,6 +27,7 @@ export default function QuestionCard({ question, index, onScore, companyContext,
           questionText: question.q,
           questionType: question.type,
           companyContext: companyContext || "",
+          ...buildGradeRef(company),
         }),
     // Auto-score using the LLM's score
     onGraded: (data, committed) =>

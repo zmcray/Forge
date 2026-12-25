@@ -181,6 +181,7 @@ export default function ReviewScreen() {
             question={resolved.question}
             index={reviewedIds.has(current.atomId) ? reviewedCount - 1 : reviewedCount}
             companyContext={buildCompanyContext(resolved.company)}
+            company={resolved.company}
             onScore={handleQuestionScore}
           />
           {scored && (

@@ -11,7 +11,16 @@ const TIMEOUT_MS = 28000;
  * Rejects with a typed ApiError (`.status`) on non-OK responses. `userMessage`
  * is set when the reason is something the learner can fix.
  */
-export function evaluateAnswer({ userAnswer, modelAnswer, questionText, questionType, companyContext }) {
+export function evaluateAnswer({
+  userAnswer,
+  modelAnswer,
+  questionText,
+  questionType,
+  companyContext,
+  companyId,
+  scenarioId,
+  companyFacts,
+}) {
   if (userAnswer?.length > MAX_ANSWER_LENGTH) {
     const error = new ApiError(
       "Your answer is over the 5,000 characters AI grading accepts. Shorten it and submit again.",
@@ -28,6 +37,10 @@ export function evaluateAnswer({ userAnswer, modelAnswer, questionText, question
       questionText,
       questionType,
       companyContext: companyContext || "",
+      // Lets the server check figures; undefined fields are not sent.
+      companyId,
+      scenarioId,
+      companyFacts,
     },
     { timeoutMs: TIMEOUT_MS }
   );

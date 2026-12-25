@@ -4,7 +4,7 @@ import ProcessMapReveal from "./ProcessMapReveal";
 import { LLMGrading, LLMFeedbackSkeleton } from "../LLMFeedback";
 import { useScoringDispatch } from "../../contexts/ScoringContext";
 import { buildProcessMapSummary } from "../../utils/processMapSummary";
-import { buildCompanyContext } from "../../utils/buildCompanyContext";
+import { buildCompanyContext, buildGradeRef } from "../../utils/buildCompanyContext";
 import { clearDraft, openDraft, readStoredCard, saveCard } from "../../utils/draftStore";
 import { cancelGrade, ensureGrade, recordOnce, startGrade, useGrade } from "../../utils/gradeRunner";
 import { MAX_ANSWER_LENGTH } from "../../utils/answerLimits";
@@ -57,6 +57,7 @@ export default function DecompositionStage({ company, operations, onComplete }) 
     questionText: `Decompose ${company.name}'s operations into its major functions. For each: estimated headcount, share of cost structure (COGS vs SG&A), the manual sub-processes involved, and the tools in use.`,
     modelAnswer: buildProcessMapSummary(operations),
     companyContext: buildCompanyContext(company),
+    ...buildGradeRef(company),
   });
 
   const record = (data) => recordOnce(gradeKey, () => {
