@@ -6,6 +6,7 @@ import MasteryCard from "../components/MasteryCard";
 import SmartHomeRecommendations from "../components/onboarding/SmartHomeRecommendations";
 import { useScoringState } from "../contexts/ScoringContext";
 import { useOnboarding } from "../contexts/OnboardingContext";
+import useConsultProgress, { consultStatus } from "../hooks/useConsultProgress";
 import useReviewQueue from "../hooks/useReviewQueue";
 import { draftStore } from "../utils/draftStore";
 import { getNextAction } from "../utils/nextAction";
@@ -23,10 +24,12 @@ export default function HomeScreen({ startPractice, generatedCompanies }) {
   const { dueCount } = useReviewQueue();
   const { drafts } = useSyncExternalStore(draftStore.subscribe, draftStore.getSnapshot);
 
-  const action = useMemo(
-    () => getNextAction({ sessions, drafts, dueCount, generatedCompanies }),
-    [sessions, drafts, dueCount, generatedCompanies],
-  );
+  const { getRecord } = useConsultProgress();
+
+  const action = useMemo(() => {
+    const consultStarted = COMPANIES.map((c) => c.id).filter((id) => consultStatus(getRecord(id)) === "started");
+    return getNextAction({ sessions, drafts, dueCount, generatedCompanies, consultStarted });
+  }, [sessions, drafts, dueCount, generatedCompanies, getRecord]);
   const progress = useMemo(() => caseProgress(sessions), [sessions]);
   const level = useMemo(() => mastery(skillsByType(answerLog(sessions))), [sessions]);
 

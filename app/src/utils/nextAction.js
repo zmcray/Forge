@@ -12,10 +12,6 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** Turn a draft key back into a place to resume, or null if it is not a case. */
 function draftTarget(key, generated) {
-  if (key.startsWith("consult:")) {
-    const company = COMPANIES.find((c) => `consult:${c.id}` === key);
-    return company && { name: company.name, route: `/consult/${company.id}` };
-  }
   const scenario = SCENARIOS.find((s) => s.id === key);
   const company = [...COMPANIES, ...generated].find((c) => c.id === (scenario?.companyId ?? key));
   if (!company) return null;
@@ -47,7 +43,7 @@ export function recommendedCase(sessions) {
   return { company: weakest, retry: true, avg: progress.get(weakest.id).avg };
 }
 
-export function getNextAction({ sessions, drafts, dueCount, generatedCompanies = [] }) {
+export function getNextAction({ sessions, drafts, dueCount, generatedCompanies = [], consultStarted = [] }) {
   const open = unfinishedCase(drafts, generatedCompanies);
   if (open) {
     const parts = [
@@ -57,6 +53,14 @@ export function getNextAction({ sessions, drafts, dueCount, generatedCompanies =
     return {
       id: "resume", eyebrow: "Pick up where you left off", title: open.target.name,
       description: parts.length ? `${parts.join(", ")}.` : "Your work is saved.", cta: "Resume case", route: open.target.route,
+    };
+  }
+
+  const consulting = COMPANIES.find((c) => consultStarted.includes(c.id));
+  if (consulting) {
+    return {
+      id: "resume", eyebrow: "Pick up where you left off", title: consulting.name,
+      description: "Your consulting exercise is started and saved.", cta: "Resume exercise", route: `/consult/${consulting.id}`,
     };
   }
 

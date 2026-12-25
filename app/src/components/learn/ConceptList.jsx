@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { CONCEPT_CARDS } from "../../data/conceptCards";
 import useConceptProgress from "../../hooks/useConceptProgress";
+import ItemStatus from "./ItemStatus";
 
 export default function ConceptList() {
   const navigate = useNavigate();
@@ -16,15 +17,13 @@ export default function ConceptList() {
       </p>
       {(studied > 0 || practiced > 0) && (
         <p className="text-xs text-on-surface-variant mb-4">
-          {studied}/{CONCEPT_CARDS.length} studied · {practiced}/{CONCEPT_CARDS.length} practiced
+          {studied}/{CONCEPT_CARDS.length} opened · {practiced}/{CONCEPT_CARDS.length} attempted
         </p>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
         {CONCEPT_CARDS.map((card) => {
           const cardProgress = getCard(card.id);
-          const hasStudied = !!cardProgress.lastStudied;
-          const hasPracticed = cardProgress.practiceAttempted;
 
           return (
             <button
@@ -34,18 +33,11 @@ export default function ConceptList() {
             >
               <div className="flex items-start justify-between gap-2 mb-1">
                 <h3 className="text-base font-bold text-on-surface">{card.title}</h3>
-                <div className="flex gap-1 shrink-0">
-                  {hasStudied && (
-                    <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container">
-                      Studied
-                    </span>
-                  )}
-                  {hasPracticed && (
-                    <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container">
-                      Practiced
-                    </span>
-                  )}
-                </div>
+                <ItemStatus
+                  opened={Boolean(cardProgress.lastStudied)}
+                  attempted={Boolean(cardProgress.practiceAttempted)}
+                  score={cardProgress.practiceScore}
+                />
               </div>
               <p className="text-xs text-on-surface-variant mb-3">{card.oneLiner}</p>
               <div className="flex flex-wrap gap-1.5">

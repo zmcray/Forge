@@ -1,9 +1,11 @@
-import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { COMPARISONS } from "../../data/comparisons";
 import { COMPANIES } from "../../data/companies";
 import { resolveDataPath } from "../../utils/resolveDataPath";
+import useCompareProgress from "../../hooks/useCompareProgress";
 import useNotes from "../../hooks/useNotes";
+import ComparisonInsight from "./ComparisonInsight";
+import PracticeOn from "./PracticeOn";
 
 function formatDataValue(value, dp) {
   if (value == null || value === undefined) return "N/A";
@@ -25,9 +27,9 @@ export default function ComparisonView() {
   const { comparisonId } = useParams();
   const navigate = useNavigate();
   const { getNoteText, setNoteText } = useNotes();
+  const { getAnswer, commitAnswer } = useCompareProgress();
 
   const comparison = COMPARISONS.find((c) => c.id === comparisonId);
-  const [insightRevealed, setInsightRevealed] = useState(false);
 
   if (!comparison) {
     return (
@@ -80,7 +82,7 @@ export default function ComparisonView() {
               {comparison.dataPoints.map((dp) => {
                 const value = resolveDataPath(co, dp.path);
                 return (
-                  <div key={dp.label} className="flex justify-between items-center">
+                  <div key={dp.label} className="flex justify-between items-center gap-3">
                     <span className="text-xs text-on-surface-variant">{dp.label}</span>
                     <span className="text-sm font-semibold text-on-surface font-mono">
                       {formatDataValue(value, dp)}
@@ -115,6 +117,7 @@ export default function ComparisonView() {
                   <textarea
                     value={noteText}
                     onChange={(e) => setNoteText(noteId, e.target.value)}
+                    aria-label={prompt}
                     placeholder="Type your analysis here..."
                     className="w-full min-h-[80px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/20 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-on-surface-variant"
                   />
@@ -126,21 +129,14 @@ export default function ComparisonView() {
       </div>
 
       {/* Key Insight */}
-      <div className="mb-8">
-        {!insightRevealed ? (
-          <button
-            onClick={() => setInsightRevealed(true)}
-            className="px-4 py-2 text-sm font-semibold rounded-lg bg-primary text-on-primary hover:opacity-90 transition-opacity"
-          >
-            Reveal Key Insight
-          </button>
-        ) : (
-          <div className="bg-tertiary-container border border-on-tertiary-container/30 rounded-lg p-4">
-            <p className="font-semibold text-on-tertiary-container text-xs uppercase mb-2">Key Insight</p>
-            <p className="text-sm text-on-tertiary-container">{comparison.keyInsight}</p>
-          </div>
-        )}
-      </div>
+      <ComparisonInsight
+        key={comparison.id}
+        insight={comparison.keyInsight}
+        answer={getAnswer(comparison.id)}
+        onCommit={(answer) => commitAnswer(comparison.id, answer)}
+      />
+
+      <PracticeOn companyIds={comparison.companies} />
 
       {/* Navigation */}
       <div className="flex justify-between pt-4 border-t border-outline-variant/30">

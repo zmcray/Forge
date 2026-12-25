@@ -19,6 +19,9 @@ const markExerciseAttempted = (scenarioId, passed) =>
     const wasPassed = existing.exerciseScore === 5;
     return { exerciseAttempted: true, exerciseScore: wasPassed || passed ? 5 : 0 };
   });
+// The committed MOIC guess: { moic, score, band }. Results stay hidden until it exists.
+const setPrediction = (scenarioId, prediction) =>
+  store.patchRecord(scenarioId, { prediction, exerciseAttempted: true });
 // Pass `null` for assumptions to clear the stored custom state (used by Reset to plan).
 const setCustomAssumptions = (scenarioId, assumptions) =>
   store.patchRecord(scenarioId, {
@@ -36,6 +39,7 @@ export default function useBridgeProgress() {
       markStudied,
       markExerciseAttempted,
       setCustomAssumptions,
+      setPrediction,
       getStudiedCount: () => Object.values(scenarios).filter((s) => s.lastStudied).length,
       getExerciseCount: () => Object.values(scenarios).filter((s) => s.exerciseAttempted).length,
       // Counts scenarios where the user has actually solved the exercise (score === 5).

@@ -37,6 +37,14 @@ describe("getNextAction", () => {
     expect(next().route).toBe("/practice/summit-hvac?scenario=summit-flat-growth");
   });
 
+  it("resumes a started consulting exercise once no case is open", () => {
+    const consultStarted = ["coastal-foods"];
+    expect(next({ consultStarted, dueCount: 3 })).toMatchObject({ id: "resume", route: "/consult/coastal-foods" });
+    openDraft("summit-hvac");
+    addResult("summit-hvac", { type: "metric", score: 4 });
+    expect(next({ consultStarted }).route).toBe("/practice/summit-hvac");
+  });
+
   it("ignores a case that was only opened, and drafts that are not cases", () => {
     openDraft("coastal-foods");
     openDraft("review:summit-hvac-q1");

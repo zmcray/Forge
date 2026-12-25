@@ -45,11 +45,19 @@ describe("ComparisonView", () => {
     expect(screen.getByText("Reveal Key Insight")).toBeInTheDocument();
   });
 
-  it("reveals key insight on button click", () => {
-    renderAtRoute("customer-concentration");
+  it("reveals key insight only after an answer is committed, and remembers it", () => {
+    const { unmount } = renderAtRoute("customer-concentration");
+    expect(screen.getByText("Reveal Key Insight")).toBeDisabled();
+    fireEvent.change(screen.getByLabelText(/Commit first/), {
+      target: { value: "Switching costs and contract length matter more than the share." },
+    });
     fireEvent.click(screen.getByText("Reveal Key Insight"));
     expect(screen.getByText("Key Insight")).toBeInTheDocument();
     expect(screen.getByText(/Concentration risk is not just about the percentage/)).toBeInTheDocument();
+    unmount();
+    renderAtRoute("customer-concentration");
+    expect(screen.getByText(/Switching costs and contract length/)).toBeInTheDocument();
+    expect(screen.getByText("Key Insight")).toBeInTheDocument();
   });
 
   it("shows 'not found' for invalid comparison id", () => {

@@ -7,7 +7,12 @@ const store = createProgressStore({ storageKey: "forge-concepts", containerKey: 
 
 // Module-stable mutators: safe in effect deps, shared across all instances.
 const markStudied = (cardId) => store.patchRecord(cardId, { lastStudied: new Date().toISOString() });
-const markPracticeAttempted = (cardId) => store.patchRecord(cardId, { practiceAttempted: true });
+// `score` is null until the answer is graded; it never erases an earlier grade.
+const markPracticeAttempted = (cardId, score = null) =>
+  store.patchRecord(cardId, {
+    practiceAttempted: true,
+    ...(score === null ? {} : { practiceScore: score }),
+  });
 const setCardNotes = (cardId, text) =>
   store.patchRecord(cardId, { notes: text, lastUpdated: new Date().toISOString() });
 

@@ -3,6 +3,7 @@ import { formatCurrency } from "../../utils/format";
 /**
  * Waterfall chart for a value creation bridge.
  * Five vertical bars: entry equity, three delta contributors, exit equity.
+ * Each bar carries its own name and value; there is no legend or axis to match up.
  * Pure Tailwind + inline height/bottom percentages. No charting library.
  */
 export default function BridgeWaterfall({ bridge }) {
@@ -42,75 +43,74 @@ export default function BridgeWaterfall({ bridge }) {
   const bars = [
     {
       label: "Entry Equity",
+      shortLabel: "Entry",
       valueLabel: formatCurrency(entryEquity),
       bottomPct: 0,
       heightPct: (entryEquity / scale) * 100,
       color: "bg-outline-variant",
-      labelColor: "text-on-surface-variant",
     },
     {
       label: "EBITDA Growth",
+      shortLabel: "EBITDA",
       valueLabel: formatCurrency(ebitdaGrowth, { signed: true }),
       bottomPct: ebitdaFloat.bottomPct,
       heightPct: ebitdaFloat.heightPct,
       color: ebitdaGrowth >= 0 ? "bg-primary" : "bg-error",
-      labelColor: "text-on-surface",
     },
     {
       label: "Multiple Expansion",
+      shortLabel: "Multiple",
       valueLabel: formatCurrency(multipleExpansion, { signed: true }),
       bottomPct: multipleFloat.bottomPct,
       heightPct: multipleFloat.heightPct,
       color: multipleExpansion >= 0 ? "bg-tertiary" : "bg-error",
-      labelColor: "text-on-surface",
     },
     {
       label: "Debt Paydown",
+      shortLabel: "Debt",
       valueLabel: formatCurrency(debtPaydown, { signed: true }),
       bottomPct: debtFloat.bottomPct,
       heightPct: debtFloat.heightPct,
       color: debtPaydown >= 0 ? "bg-secondary" : "bg-error",
-      labelColor: "text-on-surface",
     },
     {
       label: "Exit Equity",
+      shortLabel: "Exit",
       valueLabel: formatCurrency(exitEquity),
       bottomPct: 0,
       heightPct: (exitEquity / scale) * 100,
-      color: "bg-on-surface",
-      labelColor: "text-on-surface",
+      color: "bg-on-surface-variant",
     },
   ];
 
   return (
-    <div className="bg-surface-container-low border border-outline-variant/40 rounded-lg p-4">
-      <div className="relative h-64 flex items-end justify-between gap-3 px-2 pb-1 border-b border-outline-variant/40">
-        {bars.map((bar, i) => (
-          <div key={i} className="relative flex-1 h-full">
-            {bar.heightPct > 0 && (
+    <div className="bg-surface-container-low border border-outline-variant/40 rounded-lg px-3 sm:px-4 pb-4 pt-14">
+      <div className="h-64 flex gap-1.5 sm:gap-3 border-b border-outline-variant">
+        {bars.map((bar) => {
+          const heightPct = Math.max(0.5, bar.heightPct);
+          return (
+            <div key={bar.label} className="relative flex-1 min-w-0 h-full">
               <div
-                className={`absolute left-0 right-0 ${bar.color} rounded-t transition-all duration-200 ease-out`}
-                style={{
-                  bottom: `${bar.bottomPct}%`,
-                  height: `${Math.max(0.5, bar.heightPct)}%`,
-                }}
+                className={`absolute inset-x-0 ${bar.color} rounded-t transition-all duration-200 ease-out`}
+                style={{ bottom: `${bar.bottomPct}%`, height: `${heightPct}%` }}
+              />
+              <div
+                className="absolute -inset-x-1 mb-1 text-center leading-tight transition-all duration-200 ease-out"
+                style={{ bottom: `${bar.bottomPct + heightPct}%` }}
               >
-                <div className={`absolute -top-5 left-0 right-0 text-center text-[10px] font-semibold font-mono ${bar.labelColor}`}>
+                <span className="block text-[11px] text-on-surface-variant sm:hidden">
+                  {bar.shortLabel}
+                </span>
+                <span className="hidden text-[11px] text-on-surface-variant sm:block">
+                  {bar.label}
+                </span>
+                <span className="block text-[11px] font-semibold font-mono text-on-surface">
                   {bar.valueLabel}
-                </div>
+                </span>
               </div>
-            )}
-          </div>
-        ))}
-      </div>
-      <div className="flex items-start justify-between gap-3 px-2 pt-2">
-        {bars.map((bar, i) => (
-          <div key={i} className="flex-1 text-center">
-            <div className="text-[10px] uppercase tracking-wide text-on-surface-variant leading-tight">
-              {bar.label}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

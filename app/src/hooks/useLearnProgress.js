@@ -103,16 +103,16 @@ export default function useLearnProgress() {
       return ALL_STEPS[ALL_STEPS.length - 1];
     };
 
-    /** Returns whether a subsection is completed, in-progress, or locked. */
+    /** Returns whether a subsection is "completed", "active" or "not-started". Nothing is locked. */
     const getStepStatus = (subsection) => {
       const exerciseIds = exerciseIdsOf(subsection);
       if (exerciseIds.length === 0) {
-        return visitedSubsections.includes(subsection.id) ? "completed" : "locked";
+        return visitedSubsections.includes(subsection.id) ? "completed" : "not-started";
       }
       const done = exerciseIds.filter((id) => completedExercises.includes(id)).length;
       if (done === exerciseIds.length) return "completed";
       if (done > 0 || visitedSubsections.includes(subsection.id)) return "active";
-      return "locked";
+      return "not-started";
     };
 
     /** Aggregate stats for the hub. */

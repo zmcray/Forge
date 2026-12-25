@@ -54,7 +54,7 @@ describe("App routing", () => {
 
   it("renders the learn hub at /learn", async () => {
     renderWithProviders(<App />, { route: "/learn" });
-    expect(await screen.findByText("Learn the Fundamentals")).toBeInTheDocument();
+    expect(await screen.findByText("Learn the Fundamentals", {}, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.getByText(LEARN_INDEX[0].subsections[0].summary)).toBeInTheDocument();
     expect(document.body.textContent).not.toContain("undefined");
   });

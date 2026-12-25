@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithProviders as render } from "../../test/renderWithProviders";
 import { LEARN_CONTENT } from "../../data/learnContent";
 import { VALUE_LEVERS } from "../../data/valueLevers";
 import LearnExercise from "./LearnExercise";
 import LeverQuantExercise from "./LeverQuantExercise";
+
+beforeEach(() => localStorage.clear());
 
 const learnExercise = (id) =>
   LEARN_CONTENT.flatMap((s) => s.subsections.flatMap((sub) => sub.blocks)).find((b) => b.id === id);
@@ -39,7 +42,7 @@ describe("LeverQuantExercise", () => {
     [String(quantExercise.expected.value), "PASSED"],
     ["9", "MISS"],
   ])("marks %s as %s", (value, verdict) => {
-    render(<LeverQuantExercise exercise={quantExercise} resetKey="a" />);
+    render(<LeverQuantExercise exercise={quantExercise} leverId="procurement" />);
     enter(value);
     fireEvent.click(screen.getByRole("button", { name: "Check Answer" }));
     expect(screen.getByText(verdict)).toBeInTheDocument();

@@ -125,17 +125,14 @@ export default function ChatDrawer({
     mode === CHAT_MODES.SOCRATIC && assistantTurnCount >= 2 && !isStreaming;
 
   return (
-    <div
-      ref={dialogRef}
-      {...dialogProps}
-      aria-label={contextTitle ? `Chat: ${contextTitle}` : "Chat"}
-      className="w-96 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] max-lg:fixed max-lg:inset-0 max-lg:z-50 flex flex-col bg-surface-container rounded-xl border border-outline-variant/30 overflow-hidden max-lg:rounded-none max-lg:border-0">
-      {/* Backdrop for tablet/mobile overlay */}
+    <>
+      {/* Below xl the drawer is an overlay; from xl it sits beside the page. */}
+      <div aria-hidden="true" className="fixed inset-0 z-50 bg-black/40 xl:hidden" onClick={onClose} />
       <div
-        className="hidden max-lg:block fixed inset-0 bg-black/40 -z-10"
-        onClick={onClose}
-      />
-
+        ref={dialogRef}
+        {...dialogProps}
+        aria-label={contextTitle ? `Chat: ${contextTitle}` : "Chat"}
+        className="fixed inset-y-0 right-0 z-50 w-full sm:w-[26rem] flex flex-col overflow-hidden bg-surface-container border-outline-variant/60 sm:border-l xl:sticky xl:inset-auto xl:top-20 xl:z-20 xl:w-80 2xl:w-96 xl:shrink-0 xl:self-start xl:h-[calc(100dvh-6.5rem)] xl:rounded-xl xl:border">
       <ChatDrawerHeader
         contextTitle={contextTitle}
         mode={mode}
@@ -238,6 +235,7 @@ export default function ChatDrawer({
         onSend={sendMessage}
         inputRef={inputRef}
       />
-    </div>
+      </div>
+    </>
   );
 }

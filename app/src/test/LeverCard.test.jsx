@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { ScoringProvider } from "../contexts/ScoringContext";
 import LeverCard from "../components/learn/LeverCard";
 import LeverList from "../components/learn/LeverList";
 import { VALUE_LEVERS } from "../data/valueLevers";
@@ -25,7 +26,8 @@ function renderDetail(leverId) {
         <Route path="/learn/levers/:leverId" element={<LeverCard />} />
         <Route path="/practice/:companyId" element={<div>Practice page</div>} />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
+    { wrapper: ScoringProvider },
   );
 }
 
@@ -36,7 +38,8 @@ function renderList() {
         <Route path="/learn/levers" element={<LeverList />} />
         <Route path="/learn/levers/:leverId" element={<LeverCard />} />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
+    { wrapper: ScoringProvider },
   );
 }
 
@@ -75,7 +78,8 @@ describe("LeverList", () => {
           <Route path="/learn/levers" element={<LeverList />} />
           <Route path="/learn/levers/:leverId" element={<LeverCard />} />
         </Routes>
-      </MemoryRouter>
+      </MemoryRouter>,
+      { wrapper: ScoringProvider },
     );
     const backLink = screen.getByRole("button", { name: /All Levers/i });
     fireEvent.click(backLink);

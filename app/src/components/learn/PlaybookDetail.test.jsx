@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { renderWithProviders } from "../../test/renderWithProviders";
 import { Routes, Route } from "react-router-dom";
 import PlaybookList from "./PlaybookList";
@@ -147,5 +147,32 @@ describe("PlaybookDetail", () => {
     renderPlaybooks(summitRoute);
     const stored = JSON.parse(localStorageMock.getItem("forge-playbooks"));
     expect(stored.playbooks[summit.id].lastVisited).toBeTruthy();
+  });
+});
+
+describe("PlaybookDetail answers and phases", () => {
+  const route = "/learn/playbooks/summit-hvac-playbook";
+
+  it("labels the year 1 share as a share of the year 1 plan", () => {
+    renderPlaybooks(route);
+    expect(screen.getByText("Share of the Year 1 plan achieved")).toBeTruthy();
+    expect(screen.queryByText(/3-Year Plan/)).toBeNull();
+  });
+
+  it("opens only the first phase, and the others on request", () => {
+    renderPlaybooks(route);
+    const phases = screen.getAllByRole("button", { name: /Months/ });
+    expect(phases.map((b) => b.getAttribute("aria-expanded"))).toEqual(["true", "false", "false"]);
+    fireEvent.click(phases[1]);
+    expect(phases[1].getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("remembers an unfinished answer", () => {
+    const text = "Hire the CFO before touching price.";
+    const { unmount } = renderPlaybooks(route);
+    fireEvent.change(screen.getByPlaceholderText(/analysis here/), { target: { value: text } });
+    unmount();
+    renderPlaybooks(route);
+    expect(screen.getByPlaceholderText(/analysis here/)).toHaveValue(text);
   });
 });

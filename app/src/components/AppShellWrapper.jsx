@@ -91,6 +91,7 @@ export default function AppShellWrapper({
               element={<PracticeRoute generatedCompanies={generatedCompanies} />}
             />
             <Route path="learn" element={<LearnModule />} />
+            <Route path="learn/lesson/:subsectionId" element={<LearnModule />} />
             <Route path="learn/compare" element={<LearnModule />} />
             <Route path="learn/compare/:comparisonId" element={<LearnModule />} />
             <Route path="learn/concepts" element={<LearnModule />} />

@@ -32,7 +32,7 @@ export const LEARN_CONTENT = [
             type: "calculationExercise",
             id: "ex-1a-calc",
             layout: "division",
-            instruction: "Build the gross margin formula by dragging the correct items from the P&L into the equation.",
+            instruction: "Build the gross margin formula by putting the correct items from the P&L into the equation.",
             resultLabel: "Gross Margin",
             resultValue: "36.0%",
             explanation: "Summit's 36% gross margin is solid for HVAC services. It means for every dollar of revenue, $0.36 remains after paying technicians, parts, and direct job costs. In LMM screening, you compare gross margin within the industry. HVAC services typically run 30-40%, so Summit is at the higher end, suggesting good pricing discipline or an efficient service model.",
@@ -824,13 +824,13 @@ export const LEARN_CONTENT = [
             layout: "multiplication",
             pnlLines: [],
             paletteTitle: "TrueNorth ... Exit Inputs",
-            instruction: "Build Exit Enterprise Value: drop the Exit Multiple on the left and Year 4 EBITDA on the right.",
+            instruction: "Build Exit Enterprise Value: which multiple, times which EBITDA?",
             resultLabel: "Exit Enterprise Value",
             resultValue: "$62.2M",
             explanation: "Exit EV = 10x × $6.22M = $62.2M. Two value-creation levers are already at work: EBITDA roughly doubled (the operator's job) and the exit multiple expanded from 8x to 10x (the buyer's narrative + market environment). The third lever ... debt paydown ... shows up in the next step.",
             zones: [
-              { id: "left", correctIds: ["exit-multiple"], hint: "Exit multiple" },
-              { id: "right", correctIds: ["year4-ebitda"], hint: "Year 4 EBITDA" }
+              { id: "left", correctIds: ["exit-multiple"], hint: "Which multiple?" },
+              { id: "right", correctIds: ["year4-ebitda"], hint: "Which EBITDA?" }
             ],
             draggables: [
               { id: "exit-multiple", label: "Exit Multiple", value: "10x" },
@@ -859,13 +859,13 @@ export const LEARN_CONTENT = [
             layout: "division",
             pnlLines: [],
             paletteTitle: "TrueNorth ... MOIC Inputs",
-            instruction: "Build MOIC: drop Exit Equity Value over Initial Equity.",
+            instruction: "Build MOIC: what the investor gets back, over what the investor put in.",
             resultLabel: "MOIC",
             resultValue: "3.8x",
             explanation: "MOIC = $57.2M / $15.0M ≈ 3.8x. A $15.0M check became $57.2M of exit proceeds in 4 years, a $42.2M gain. Decompose it: $25.8M came from EBITDA growth ($3.22M × the 8x entry multiple), $12.4M from multiple expansion (2 turns × $6.22M), and $4.0M from debt paydown. If the multiple stayed flat at 8x, exit equity would be $49.8M − $5.0M = $44.8M and MOIC would be ~3.0x. Still strong, but you can see how multiple expansion supercharges returns.",
             zones: [
-              { id: "numerator", correctIds: ["exit-equity"], hint: "Exit Equity Value" },
-              { id: "denominator", correctIds: ["initial-equity"], hint: "Initial Equity" }
+              { id: "numerator", correctIds: ["exit-equity"], hint: "What comes back?" },
+              { id: "denominator", correctIds: ["initial-equity"], hint: "What went in?" }
             ],
             draggables: [
               { id: "exit-equity", label: "Exit Equity", value: "$57.2M" },

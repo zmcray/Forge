@@ -2,11 +2,23 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { ScoringProvider } from "../contexts/ScoringContext";
 import BridgeList from "../components/learn/BridgeList";
 import BridgeCalculator from "../components/learn/BridgeCalculator";
 import { BRIDGE_SCENARIOS } from "../data/valueBridge";
 
-function renderDetail(scenarioId) {
+/** Render a scenario and lock in a MOIC guess, which opens the sliders and results. */
+function renderDetail(scenarioId, { guess = "3" } = {}) {
+  const view = renderScenario(scenarioId);
+  const input = screen.queryByLabelText(/Plan-case MOIC/);
+  if (input && guess) {
+    fireEvent.change(input, { target: { value: guess } });
+    fireEvent.click(screen.getByRole("button", { name: "Lock In and Reveal" }));
+  }
+  return view;
+}
+
+function renderScenario(scenarioId) {
   return render(
     <MemoryRouter initialEntries={[`/learn/bridge/${scenarioId}`]}>
       <Routes>
@@ -14,7 +26,8 @@ function renderDetail(scenarioId) {
         <Route path="/learn/bridge/:scenarioId" element={<BridgeCalculator />} />
         <Route path="/practice/:companyId" element={<div>Practice page</div>} />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
+    { wrapper: ScoringProvider },
   );
 }
 
@@ -25,7 +38,8 @@ function renderList() {
         <Route path="/learn/bridge" element={<BridgeList />} />
         <Route path="/learn/bridge/:scenarioId" element={<BridgeCalculator />} />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
+    { wrapper: ScoringProvider },
   );
 }
 
@@ -51,7 +65,14 @@ describe("BridgeList", () => {
     renderList();
     const tile = screen.getByText("Services Platform (Baseline)").closest("button");
     fireEvent.click(tile);
-    expect(screen.getByText("Return Decomposition")).toBeInTheDocument();
+    expect(screen.getByText("Plan Case (Year 5)")).toBeInTheDocument();
+  });
+
+  it("keeps the plan MOIC off the tile until it has been predicted", () => {
+    renderDetail("services-platform");
+    fireEvent.click(screen.getByRole("button", { name: /All Scenarios/i }));
+    const tiles = screen.getAllByRole("button").map((b) => b.textContent);
+    expect(tiles.filter((text) => text.includes("?MOIC"))).toHaveLength(BRIDGE_SCENARIOS.length - 1);
   });
 });
 
@@ -95,7 +116,7 @@ describe("BridgeCalculator", () => {
   it("updates MOIC display when a slider changes", () => {
     renderDetail("services-platform");
     const cagrSlider = screen.getByLabelText("Revenue CAGR");
-    // Bump CAGR to max (18%) — MOIC should increase from plan baseline
+    // Bump CAGR to max (18%), so MOIC should increase from plan baseline
     fireEvent.change(cagrSlider, { target: { value: "18" } });
     // Reset button should now show
     expect(screen.getByRole("button", { name: /Reset to plan/i })).toBeInTheDocument();
@@ -252,13 +273,11 @@ describe("BridgeExercise practice links", () => {
     localStorage.clear();
   });
 
-  it("renders a practice link per relatedQuestions entry and navigates on click", () => {
+  it("ends with a link to the case the scenario is built on", () => {
     renderDetail("services-platform");
-    const links = screen.getAllByRole("button", { name: /Practice this/i });
-    expect(links).toHaveLength(
-      BRIDGE_SCENARIOS.find((s) => s.id === "services-platform").relatedQuestions.length
+    fireEvent.click(
+      screen.getByRole("link", { name: /Practice this on Summit Mechanical Services/ }),
     );
-    fireEvent.click(links[0]);
     expect(screen.getByText("Practice page")).toBeInTheDocument();
   });
 });

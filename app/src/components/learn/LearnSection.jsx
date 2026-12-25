@@ -6,7 +6,7 @@ import NotesBlock from "./NotesBlock";
 function LineItemTable({ rows, headers }) {
   return (
     <div className="overflow-x-auto my-3">
-      <table className="w-full text-sm border border-outline-variant/30 rounded-lg overflow-hidden">
+      <table className={`w-full ${headers.length > 3 ? "min-w-[40rem]" : ""} text-sm border border-outline-variant/30 rounded-lg overflow-hidden`}>
         <thead>
           <tr className="bg-surface-container-low">
             {headers.map((h, i) => (
@@ -31,7 +31,7 @@ function LineItemTable({ rows, headers }) {
 function MetricTable({ rows, headers }) {
   return (
     <div className="overflow-x-auto my-3">
-      <table className="w-full text-sm border border-outline-variant/30 rounded-lg overflow-hidden">
+      <table className={`w-full ${headers.length > 3 ? "min-w-[40rem]" : ""} text-sm border border-outline-variant/30 rounded-lg overflow-hidden`}>
         <thead>
           <tr className="bg-secondary-container">
             {headers.map((h, i) => (
@@ -53,15 +53,15 @@ function MetricTable({ rows, headers }) {
   );
 }
 
-export default function LearnSection({ subsection, isComplete, onExerciseComplete, onOpenChat, getNoteText, setNoteText }) {
+export default function LearnSection({ subsection, isComplete, scores, onExerciseComplete, onOpenChat, getNoteText, setNoteText }) {
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-start justify-between gap-3 mb-4">
         <h2 className="text-xl font-bold text-on-surface">{subsection.title}</h2>
         {onOpenChat && (
           <button
             onClick={() => onOpenChat()}
-            className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-secondary-container text-on-secondary-container hover:opacity-80 transition-opacity"
+            className="shrink-0 flex items-center gap-1 px-3 min-h-9 text-xs font-medium rounded-lg bg-secondary-container text-on-secondary-container hover:opacity-80 transition-opacity"
             title="Chat about this topic"
           >
             <span className="material-symbols-outlined text-base">chat</span>
@@ -88,6 +88,7 @@ export default function LearnSection({ subsection, isComplete, onExerciseComplet
               key={block.id}
               exercise={block}
               isComplete={isComplete(block.id)}
+              score={scores.get(block.id)}
               onComplete={onExerciseComplete}
               onOpenChat={onOpenChat}
             />
@@ -99,6 +100,7 @@ export default function LearnSection({ subsection, isComplete, onExerciseComplet
               key={block.id}
               exercise={block}
               isComplete={isComplete(block.id)}
+              score={scores.get(block.id)}
               onComplete={onExerciseComplete}
             />
           );

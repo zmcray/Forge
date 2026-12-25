@@ -1,14 +1,13 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { VALUE_LEVERS, LEVER_CATEGORIES } from "../../data/valueLevers";
-import { getScoreChipClass } from "../../utils/format";
 import LeverExamples from "./LeverExamples";
 import LeverQuantExercise from "./LeverQuantExercise";
 import useLeverProgress from "../../hooks/useLeverProgress";
 import useNotes from "../../hooks/useNotes";
-import CommitInput from "../CommitInput";
-import { LLMGrading, LLMFeedbackSkeleton } from "../LLMFeedback";
-import useLLMEvaluation from "../../hooks/useLLMEvaluation";
+import ExerciseCard from "./ExerciseCard";
+import PracticeOn from "./PracticeOn";
+import SolutionPanel from "./SolutionPanel";
 
 const CATEGORY_STYLES = {
   revenue: { chip: "bg-primary-container text-on-primary-container", dot: "bg-primary" },
@@ -29,21 +28,7 @@ export default function LeverCard() {
   const { markStudied, markExerciseAttempted, setLeverNotes } = useLeverProgress();
   const { getNoteText, setNoteText } = useNotes();
 
-  const [textAnswer, setTextAnswer] = useState("");
-  const [phase, setPhase] = useState("commit");
-  const [committedText, setCommittedText] = useState("");
-  // LLM state resets and inflight requests abort when leverId changes
-  const { llmResult, llmLoading, llmError, evaluate, reset: resetLLM } =
-    useLLMEvaluation({ resetKey: leverId });
-
   const lever = VALUE_LEVERS.find((l) => l.id === leverId);
-
-  // Reset practice state when navigating between levers
-  useEffect(() => {
-    setTextAnswer("");
-    setCommittedText("");
-    setPhase("commit");
-  }, [leverId]);
 
   useEffect(() => {
     if (lever) markStudied(leverId);
@@ -68,35 +53,6 @@ export default function LeverCard() {
   const nextLever = currentIndex < VALUE_LEVERS.length - 1 ? VALUE_LEVERS[currentIndex + 1] : null;
   const category = LEVER_CATEGORIES[lever.category];
   const styles = CATEGORY_STYLES[lever.category];
-
-  const hasValidInput = textAnswer.trim().length >= CommitInput.MIN_QUALITATIVE_CHARS;
-
-  const handleReveal = () => {
-    setCommittedText(textAnswer);
-    setPhase("done");
-    const modelAnswer = buildModelAnswer(lever.exercise.acceptanceCriteria);
-
-    evaluate({
-      userAnswer: textAnswer,
-      modelAnswer,
-      questionText: lever.exercise.prompt,
-      questionType: lever.exercise.type,
-      companyContext: "",
-    }).then((outcome) => {
-      if (outcome.status === "success") {
-        markExerciseAttempted(leverId, outcome.data?.score ?? null);
-      } else if (outcome.status === "error") {
-        markExerciseAttempted(leverId, null);
-      }
-    });
-  };
-
-  const handleRedo = () => {
-    setTextAnswer("");
-    setCommittedText("");
-    resetLLM();
-    setPhase("commit");
-  };
 
   const noteId = `lever-${leverId}`;
   const noteText = getNoteText(noteId);
@@ -213,83 +169,32 @@ export default function LeverCard() {
         <h3 className="text-xs font-semibold text-on-surface-variant uppercase tracking-widest mb-3">
           Practice
         </h3>
-        <div className="border border-outline-variant/40 rounded-lg overflow-hidden">
-          <div className={`px-4 py-2 flex items-center justify-between ${styles.chip}`}>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold">Exercise</span>
-              {phase === "done" && <span>&#10003;</span>}
-              {llmResult && (
-                <span
-                  className={`text-xs font-bold px-1.5 py-0.5 rounded ${getScoreChipClass(llmResult.score)}`}
-                >
-                  {llmResult.score}/5 AI
-                </span>
-              )}
-            </div>
-            {phase === "done" && (
-              <button onClick={handleRedo} className="text-xs hover:opacity-80">
-                Try Again
-              </button>
-            )}
-          </div>
-          <div className="p-4 bg-surface-container-lowest">
-            <p className="text-on-surface font-medium mb-3">{lever.exercise.prompt}</p>
-
-            {phase === "commit" && (
-              <div>
-                <CommitInput
-                  mode="qualitative"
-                  disabled={false}
-                  value={textAnswer}
-                  onChange={setTextAnswer}
-                />
-                <div className="mt-3">
-                  <button
-                    onClick={handleReveal}
-                    disabled={!hasValidInput}
-                    className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${hasValidInput ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-high text-on-surface-variant cursor-not-allowed"}`}
-                  >
-                    Reveal Rubric
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {phase === "done" && (
-              <div>
-                {committedText && (
-                  <div className="bg-surface-container-low border border-outline-variant/30 rounded-lg p-3 mb-3 text-sm">
-                    <span className="font-semibold text-on-surface-variant text-xs uppercase">
-                      Your Answer
-                    </span>
-                    <p className="mt-1 text-on-surface-variant">{committedText}</p>
-                  </div>
-                )}
-
-                {llmLoading && <LLMFeedbackSkeleton />}
-                {llmResult && <LLMGrading result={llmResult} />}
-                {llmError && (
-                  <p className="text-xs text-warning mb-2">{llmError?.userMessage ?? "AI grading unavailable."}</p>
-                )}
-
-                <div className="bg-tertiary-container border border-on-tertiary-container/30 rounded-lg p-3 text-sm text-on-tertiary-container">
-                  <div className="font-semibold text-xs uppercase mb-2">A Strong Answer Covers</div>
-                  <ul className="space-y-1">
-                    {lever.exercise.acceptanceCriteria.map((c, i) => (
-                      <li key={i} className="flex gap-2">
-                        <span className="shrink-0">{i + 1}.</span>
-                        <span>{c}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+        <ExerciseCard
+          key={leverId}
+          atomId={leverId}
+          atomType="lever"
+          questionType={lever.exercise.type}
+          headerClass={styles.chip}
+          prompt={lever.exercise.prompt}
+          revealLabel="Reveal Rubric"
+          payload={(userAnswer) => ({
+            userAnswer,
+            modelAnswer: buildModelAnswer(lever.exercise.acceptanceCriteria),
+            questionText: lever.exercise.prompt,
+            questionType: lever.exercise.type,
+            companyContext: "",
+          })}
+          onAttempted={(score) => markExerciseAttempted(leverId, score)}
+        >
+          <SolutionPanel title="A Strong Answer Covers" items={lever.exercise.acceptanceCriteria} />
+        </ExerciseCard>
 
         {lever.quantExercise && (
-          <LeverQuantExercise exercise={lever.quantExercise} resetKey={leverId} />
+          <LeverQuantExercise
+            key={`${leverId}-math`}
+            exercise={lever.quantExercise}
+            leverId={leverId}
+          />
         )}
       </section>
 
@@ -308,6 +213,11 @@ export default function LeverCard() {
           className="w-full min-h-[80px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-on-surface-variant"
         />
       </section>
+
+      <PracticeOn
+        companyIds={lever.companyExamples.map((ex) => ex.companyId)}
+        links={lever.companyExamples.flatMap((ex) => ex.relatedQuestions ?? [])}
+      />
 
       {/* Navigation */}
       <div className="flex justify-between pt-4 border-t border-outline-variant/30">

@@ -1,14 +1,12 @@
 import { useNavigate } from "react-router-dom";
 import { BRIDGE_SCENARIOS } from "../../data/valueBridge";
 import { COMPANIES } from "../../data/companies";
-import { calculateBridge } from "../../utils/bridgeMath";
 import { formatMultiple } from "../../utils/format";
 import useBridgeProgress from "../../hooks/useBridgeProgress";
+import ItemStatus from "./ItemStatus";
 
-// Plan-case MOICs are static data. Compute once at module load, not per render.
 const SCENARIO_TILES = BRIDGE_SCENARIOS.map((scenario) => ({
   ...scenario,
-  planMoic: calculateBridge(scenario.entry, scenario.exit, scenario.assumptions.holdPeriod).moic,
   company: COMPANIES.find((c) => c.id === scenario.companyId),
 }));
 
@@ -22,19 +20,18 @@ export default function BridgeList() {
     <div>
       <h2 className="text-xl font-bold text-on-surface mb-1">Value Creation Bridge</h2>
       <p className="text-sm text-on-surface-variant mb-2">
-        Seven PE investment scenarios. Adjust the levers, see how MOIC changes in real time.
+        Seven PE investment scenarios. Predict the MOIC, then move the levers and see what drives it.
       </p>
       {(studied > 0 || passed > 0) && (
         <p className="text-xs text-on-surface-variant mb-6">
-          {studied}/{BRIDGE_SCENARIOS.length} studied · {passed}/{BRIDGE_SCENARIOS.length} exercises passed
+          {studied}/{BRIDGE_SCENARIOS.length} opened · {passed}/{BRIDGE_SCENARIOS.length} exercises passed
         </p>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
         {SCENARIO_TILES.map((scenario) => {
-          const { company, planMoic } = scenario;
+          const { company } = scenario;
           const progress = getScenario(scenario.id);
-          const hasStudied = !!progress.lastStudied;
           const hasPassed = progress.exerciseAttempted && progress.exerciseScore === 5;
 
           return (
@@ -47,18 +44,11 @@ export default function BridgeList() {
                 <h3 className="text-sm font-bold text-on-surface leading-tight">
                   {scenario.label}
                 </h3>
-                <div className="flex gap-1 shrink-0">
-                  {hasStudied && (
-                    <span className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container">
-                      Studied
-                    </span>
-                  )}
-                  {hasPassed && (
-                    <span className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container">
-                      Solved
-                    </span>
-                  )}
-                </div>
+                <ItemStatus
+                  opened={Boolean(progress.lastStudied)}
+                  attempted={Boolean(progress.prediction)}
+                  score={progress.prediction?.score}
+                />
               </div>
               <p className="text-xs text-on-surface-variant mb-3 leading-snug line-clamp-2">
                 {scenario.thesis}
@@ -67,10 +57,11 @@ export default function BridgeList() {
               <div className="flex items-center justify-between pt-3 border-t border-outline-variant/30">
                 <div className="text-[10px] text-on-surface-variant">
                   {company?.name ?? scenario.companyId}
+                  {hasPassed && ", target hit"}
                 </div>
                 <div className="flex items-baseline gap-1">
                   <span className="text-lg font-bold font-mono text-on-surface">
-                    {formatMultiple(planMoic)}
+                    {progress.prediction ? formatMultiple(progress.prediction.moic) : "?"}
                   </span>
                   <span className="text-[10px] text-on-surface-variant">MOIC</span>
                 </div>

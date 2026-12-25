@@ -1,31 +1,4 @@
-import { formatCurrency, formatPercent, formatMultiple } from "../../utils/format";
-
-const SLIDER_DEFS = [
-  {
-    key: "revenueCAGR",
-    label: "Revenue CAGR",
-    unit: "%",
-    format: (v) => formatPercent(v),
-  },
-  {
-    key: "marginExpansion",
-    label: "Margin Expansion",
-    unit: "bps",
-    format: (v) => `${v >= 0 ? "+" : ""}${Math.round(v)} bps`,
-  },
-  {
-    key: "multipleExpansion",
-    label: "Multiple Expansion",
-    unit: "x",
-    format: (v) => formatMultiple(v, { decimals: 2, signed: true }),
-  },
-  {
-    key: "debtPaydown",
-    label: "Debt Paydown",
-    unit: "$M",
-    format: (v) => formatCurrency(v),
-  },
-];
+import { ASSUMPTIONS } from "./bridgeAssumptions";
 
 export default function BridgeSliders({ assumptions, ranges, onChange, onReset, canReset }) {
   return (
@@ -44,13 +17,13 @@ export default function BridgeSliders({ assumptions, ranges, onChange, onReset, 
         )}
       </div>
       <div className="space-y-4">
-        {SLIDER_DEFS.map((def) => {
+        {ASSUMPTIONS.map((def) => {
           const range = ranges[def.key];
           const value = assumptions[def.key];
           return (
             <div key={def.key}>
               <div className="flex items-baseline justify-between mb-1">
-                <label className="text-xs text-on-surface">{def.label}</label>
+                <span className="text-sm text-on-surface">{def.label}</span>
                 <span className="text-sm font-mono font-semibold text-on-surface">
                   {def.format(value)}
                 </span>
@@ -62,10 +35,11 @@ export default function BridgeSliders({ assumptions, ranges, onChange, onReset, 
                 step={range.step}
                 value={value}
                 onChange={(e) => onChange(def.key, Number(e.target.value))}
-                className="w-full accent-primary cursor-pointer"
+                className="w-full h-6 accent-primary cursor-pointer"
                 aria-label={def.label}
+                aria-valuetext={def.format(value)}
               />
-              <div className="flex justify-between text-[10px] text-on-surface-variant">
+              <div className="flex justify-between text-xs text-on-surface-variant">
                 <span>{def.format(range.min)}</span>
                 <span>{def.format(range.max)}</span>
               </div>

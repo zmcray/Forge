@@ -7,7 +7,7 @@ export default function InitiativeCard({ initiative }) {
 
   return (
     <div className="bg-surface-container-low border border-outline-variant/40 rounded-lg p-4">
-      <div className="flex items-start justify-between gap-2 mb-2">
+      <div className="flex flex-col items-start gap-2 mb-2 sm:flex-row sm:justify-between">
         <h5 className="text-sm font-bold text-on-surface leading-tight">
           {initiative.name}
         </h5>
@@ -17,7 +17,7 @@ export default function InitiativeCard({ initiative }) {
               e.stopPropagation();
               navigate(`/learn/levers/${initiative.leverId}`);
             }}
-            className="text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container hover:opacity-80 transition-opacity shrink-0"
+            className="text-[10px] uppercase tracking-widest px-1.5 py-1 rounded bg-secondary-container text-on-surface hover:opacity-80 transition-opacity text-left sm:shrink-0"
           >
             {lever.title} &rarr;
           </button>
@@ -28,22 +28,22 @@ export default function InitiativeCard({ initiative }) {
         {initiative.description}
       </p>
 
-      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs mb-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs mb-3">
         <div>
           <span className="text-on-surface-variant">Owner:</span>{" "}
-          <span className="text-on-surface-variant">{initiative.owner}</span>
+          <span className="text-on-surface">{initiative.owner}</span>
         </div>
         <div>
           <span className="text-on-surface-variant">Timeline:</span>{" "}
-          <span className="text-on-surface-variant">{initiative.timeline}</span>
+          <span className="text-on-surface">{initiative.timeline}</span>
         </div>
         <div>
           <span className="text-on-surface-variant">Start:</span>{" "}
-          <span className="text-on-surface-variant">{initiative.startCondition}</span>
+          <span className="text-on-surface">{initiative.startCondition}</span>
         </div>
         <div>
           <span className="text-on-surface-variant">Resources:</span>{" "}
-          <span className="text-on-surface-variant">{initiative.resources}</span>
+          <span className="text-on-surface">{initiative.resources}</span>
         </div>
       </div>
 

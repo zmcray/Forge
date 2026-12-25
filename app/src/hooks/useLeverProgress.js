@@ -12,8 +12,12 @@ const store = createProgressStore({ storageKey: "forge-levers", containerKey: "l
 
 // Module-stable mutators: safe in effect deps, shared across all instances.
 const markStudied = (leverId) => store.patchRecord(leverId, { lastStudied: new Date().toISOString() });
+// `score` is null until the answer is graded; it never erases an earlier grade.
 const markExerciseAttempted = (leverId, score = null) =>
-  store.patchRecord(leverId, { exerciseAttempted: true, exerciseScore: score });
+  store.patchRecord(leverId, (existing) => ({
+    exerciseAttempted: true,
+    exerciseScore: score ?? existing.exerciseScore ?? null,
+  }));
 const setLeverNotes = (leverId, text) =>
   store.patchRecord(leverId, { notes: text, lastUpdated: new Date().toISOString() });
 
