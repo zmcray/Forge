@@ -10,7 +10,7 @@
 // Pure functions only. No React, no browser APIs, importable from Vercel
 // serverless functions via plain relative imports.
 
-import { COMPANIES } from "../data/companies";
+import { COMPANIES } from "../data/companies.js";
 
 export const MAX_TURNS = 10;
 
