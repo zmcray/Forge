@@ -47,7 +47,7 @@ export default function ProgressDashboard() {
         <div className="space-y-3">
           {byType.map(t => (
             <div key={t.key} className="flex items-center gap-3">
-              <span className="text-lg w-6 text-center">{t.icon}</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[20px] w-6 text-center">{t.icon}</span>
               <span className="text-sm font-medium text-on-surface-variant w-40">{t.label}</span>
               <div className="flex-1 bg-surface-container-high rounded-full h-4 overflow-hidden">
                 {t.avg !== null && (
@@ -73,7 +73,7 @@ export default function ProgressDashboard() {
             <div className="space-y-2">
               {byType.filter(t => t.avg !== null && t.avg < 3).map(t => (
                 <div key={t.key} className="bg-error-container border border-error/30 rounded-lg p-3 text-sm">
-                  <span className="font-semibold text-error">{t.icon} {t.label}</span>
+                  <span className="font-semibold text-error"><span aria-hidden="true" className="material-symbols-outlined text-[18px] align-text-bottom">{t.icon}</span> {t.label}</span>
                   <span className="text-error ml-2">avg {t.avg.toFixed(1)}/5. Keep practicing this area.</span>
                 </div>
               ))}

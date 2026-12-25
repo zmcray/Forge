@@ -14,6 +14,7 @@ import useScoring from "../hooks/useScoring";
 import useTimer from "../hooks/useTimer";
 import useReviewQueue from "../hooks/useReviewQueue";
 import { evaluateAnswer } from "../utils/evaluateAnswer";
+import { openQuestionWith } from "./practiceNav";
 
 vi.mock("../utils/evaluateAnswer", () => ({ evaluateAnswer: vi.fn() }));
 
@@ -128,14 +129,18 @@ describe("work survives navigation", () => {
   it("restores typed text, numbers, question order and the timer", () => {
     vi.useFakeTimers();
     renderPractice();
-    const order = () => screen.getAllByText(/^Question \d$/).map((n) => n.closest("div.rounded-lg").querySelector("p").textContent);
+    const order = () => screen.getAllByRole("button", { name: /^Go to question/ }).map((button) => {
+      fireEvent.click(button);
+      return screen.getByText(/^Question \d$/).closest("div.rounded-lg").querySelector("p").textContent;
+    });
     const before = order();
-    fireEvent.change(screen.getAllByPlaceholderText(NUMBER)[0], { target: { value: "12.5" } });
-    fireEvent.change(screen.getAllByPlaceholderText(/Write your analysis/)[0], { target: { value: LONG } });
+    expect(before).toHaveLength(4);
+    fireEvent.change(openQuestionWith(NUMBER), { target: { value: "12.5" } });
+    fireEvent.change(openQuestionWith(/Write your analysis/), { target: { value: LONG } });
     act(() => vi.advanceTimersByTime(65_000));
     leaveAndReturn();
-    expect(screen.getAllByPlaceholderText(NUMBER)[0].value).toBe("12.5");
-    expect(screen.getAllByPlaceholderText(/Write your analysis/)[0].value).toBe(LONG);
+    expect(openQuestionWith(NUMBER).value).toBe("12.5");
+    expect(openQuestionWith(/Write your analysis/).value).toBe(LONG);
     expect(order()).toEqual(before);
     expect(screen.getByText("1:05")).toBeInTheDocument();
   });
@@ -144,7 +149,7 @@ describe("work survives navigation", () => {
     let resolve;
     evaluateAnswer.mockImplementation(() => new Promise((r) => (resolve = r)));
     renderPractice();
-    const box = screen.getAllByPlaceholderText(/Write your analysis/)[0];
+    const box = openQuestionWith(/Write your analysis/);
     fireEvent.change(box, { target: { value: LONG } });
     fireEvent.click(within(box.closest("div.rounded-lg")).getByRole("button", { name: "Reveal Answer" }));
     fireEvent.click(screen.getByText("leave"));
@@ -156,7 +161,7 @@ describe("work survives navigation", () => {
     const confirm = vi.fn(() => false);
     vi.stubGlobal("confirm", confirm);
     renderPractice();
-    fireEvent.change(screen.getAllByPlaceholderText(NUMBER)[0], { target: { value: "3" } });
+    fireEvent.change(openQuestionWith(NUMBER), { target: { value: "3" } });
     fireEvent.keyDown(document.body, { key: "Escape" });
     expect(confirm).toHaveBeenCalled();
     expect(screen.getByText("Summit Mechanical Services")).toBeInTheDocument();
@@ -166,8 +171,8 @@ describe("work survives navigation", () => {
     evaluateAnswer.mockRejectedValue(new Error("down"));
     vi.spyOn(console, "warn").mockImplementation(() => {});
     renderPractice("/practice/summit-hvac?scenario=summit-flat-growth");
-    fireEvent.change(screen.getAllByPlaceholderText(/Write your analysis/)[0], { target: { value: LONG } });
-    await act(async () => fireEvent.click(screen.getAllByRole("button", { name: "Reveal Answer" })[0]));
+    fireEvent.change(openQuestionWith(/Write your analysis/), { target: { value: LONG } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Reveal Answer" })));
     fireEvent.click(screen.getByRole("button", { name: "2" }));
     expect(stored().sessions[0].questions[0].atomId).toMatch(/^summit-flat-growth-q[12]$/);
   });
@@ -177,7 +182,7 @@ describe("retry after seeing the answer is practice, not a score", () => {
   it("does not add a second scored entry", () => {
     renderPractice();
     const answer = (value, score) => {
-      const input = screen.getAllByPlaceholderText(NUMBER)[0];
+      const input = openQuestionWith(NUMBER);
       const card = input.closest("div.rounded-lg");
       fireEvent.change(input, { target: { value } });
       fireEvent.click(within(card).getByRole("button", { name: "Reveal Answer" }));
@@ -289,13 +294,13 @@ describe("drafts and grading lifecycle", () => {
   it("keeps drafts when Escape is confirmed, and clears them on Finish", () => {
     vi.stubGlobal("confirm", vi.fn(() => true));
     renderPractice();
-    fireEvent.change(screen.getAllByPlaceholderText(NUMBER)[0], { target: { value: "3" } });
+    fireEvent.change(openQuestionWith(NUMBER), { target: { value: "3" } });
     fireEvent.keyDown(document.body, { key: "Escape" });
     fireEvent.click(screen.getByText("back-to-case"));
-    expect(screen.getAllByPlaceholderText(NUMBER)[0].value).toBe("3");
+    expect(openQuestionWith(NUMBER).value).toBe("3");
     fireEvent.click(screen.getByRole("button", { name: "Finish" }));
     fireEvent.click(screen.getByText("back-to-case"));
-    expect(screen.getAllByPlaceholderText(NUMBER)[0].value).toBe("");
+    expect(openQuestionWith(NUMBER).value).toBe("");
   });
 });
 
@@ -314,7 +319,7 @@ describe("an aborted grade request", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     evaluateAnswer.mockRejectedValue(new Error("aborted by unload"));
     renderPractice();
-    const box = screen.getAllByPlaceholderText(/Write your analysis/)[0];
+    const box = openQuestionWith(/Write your analysis/);
     fireEvent.change(box, { target: { value: LONG } });
     await act(async () =>
       fireEvent.click(within(box.closest("div.rounded-lg")).getByRole("button", { name: "Reveal Answer" })),

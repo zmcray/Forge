@@ -5,6 +5,7 @@
  * Shape in `forge-drafts`:
  * { version: 1, drafts: { [key]: {
  *     runId, updatedAt, order: string[] | null, elapsed: seconds,
+ *     current: string | null,   // id of the question in focus
  *     results: [],              // scored answers of this run, for the summary
  *     cards: { [questionId]: { phase, text, numeric, committedText, ... } }
  * } } }
@@ -26,6 +27,7 @@ const normalizeDraft = (draft) => ({
   updatedAt: Number(draft.updatedAt) || 0,
   order: Array.isArray(draft.order) ? draft.order : null,
   elapsed: Number.isFinite(draft.elapsed) ? draft.elapsed : 0,
+  current: typeof draft.current === "string" ? draft.current : null,
   results: Array.isArray(draft.results) ? draft.results.filter(isRecord) : NO_RESULTS,
   cards: stripNonRecords(draft.cards),
 });

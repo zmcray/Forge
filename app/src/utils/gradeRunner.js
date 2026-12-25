@@ -15,7 +15,9 @@ function publish(key, job) {
   listeners.forEach((listener) => listener());
 }
 
-const subscribe = (listener) => {
+export const gradeKeyFor = (draftKey, runId, questionId) => `${draftKey}/${runId}/${questionId}`;
+
+export const subscribe = (listener) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
@@ -59,6 +61,9 @@ export function ensureGrade(key, payload, onSuccess) {
 }
 
 export const cancelGrade = (key) => publish(key, null);
+
+/** "loading" | "success" | "error", or null when no such job is known. */
+export const gradeStatus = (key) => jobs.get(key)?.status ?? null;
 
 export function useGrade(key) {
   return useSyncExternalStore(subscribe, () => jobs.get(key) ?? null);

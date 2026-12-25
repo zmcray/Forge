@@ -8,6 +8,7 @@ import { ScoringProvider } from "../contexts/ScoringContext";
 import { OnboardingProvider } from "../contexts/OnboardingContext";
 import App from "../App";
 import { evaluateAnswer } from "../utils/evaluateAnswer";
+import { openQuestionWith } from "./practiceNav";
 
 vi.mock("../utils/evaluateAnswer", () => ({ evaluateAnswer: vi.fn() }));
 
@@ -51,13 +52,13 @@ afterEach(() => {
 describe("practice to review", () => {
   it("schedules a practised question and reviews it with feedback visible", async () => {
     const practice = renderAt("/practice/summit-hvac");
-    const box = screen.getAllByPlaceholderText(/Write your analysis/)[0];
+    const box = openQuestionWith(/Write your analysis/);
     const card = box.closest("div.rounded-lg");
     const prompt = card.querySelector("p").textContent;
     fireEvent.change(box, { target: { value: ANSWER } });
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Reveal Answer" })));
     fireEvent.click(screen.getByRole("button", { name: "Finish" }));
-    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back to dashboard" }));
     expect(JSON.parse(localStorage.getItem("forge-drafts")).drafts).toEqual({});
     practice.unmount();
 

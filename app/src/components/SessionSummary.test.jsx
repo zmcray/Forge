@@ -48,4 +48,40 @@ describe("SessionSummary", () => {
     );
     expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true);
   });
+
+  it("hides the time when under a minute", () => {
+    const { rerender } = render(
+      <SessionSummary company={company} questions={questions} elapsedMinutes={0} onClose={vi.fn()} />
+    );
+    expect(screen.queryByText("Minutes")).not.toBeInTheDocument();
+    rerender(<SessionSummary company={company} questions={questions} elapsedMinutes={12} onClose={vi.fn()} />);
+    expect(screen.getByText("Minutes")).toBeInTheDocument();
+  });
+
+  it("renders extra actions and hands them the debrief", () => {
+    const onClick = vi.fn();
+    render(
+      <SessionSummary
+        company={company}
+        questions={questions}
+        elapsedMinutes={12}
+        onClose={vi.fn()}
+        actions={[{ id: "memo", label: "Write the IC memo", onClick }]}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Write the IC memo" }));
+    expect(onClick).toHaveBeenCalledWith({ company, entries: [], questions });
+  });
+
+  it("copies the summary", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    render(
+      <SessionSummary company={company} questions={questions} elapsedMinutes={12} onClose={vi.fn()} />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Copy Summary" }));
+    expect(await screen.findByText("Copied!")).toBeInTheDocument();
+    expect(writeText.mock.calls[0][0]).toContain("Summit Mechanical Services");
+    vi.unstubAllGlobals();
+  });
 });

@@ -1,24 +1,31 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { QUESTION_TYPES } from "../data/questionTypes";
 import { buildGradeRef } from "../utils/buildCompanyContext";
-import { BAND_LABELS, formatValue, getScoreChipClass } from "../utils/format";
+import { getScoreChipClass } from "../utils/format";
 import { BAND_SCORES, getExpected, gradeNumeric } from "../utils/expectedAnswer";
-import { LLMGrading, LLMFeedbackSkeleton } from "./LLMFeedback";
+import { questionKey } from "../utils/questionIds";
 import CommitInput from "./CommitInput";
 import { MAX_ANSWER_LENGTH } from "../utils/answerLimits";
-import DeltaDisplay from "./DeltaDisplay";
-import KeywordFeedback from "./KeywordFeedback";
+import CommitPanel from "./practice/CommitPanel";
+import RevealPanel from "./practice/RevealPanel";
+import SelfScore from "./practice/SelfScore";
+import TypeLabel from "./practice/TypeLabel";
 import useKeyboardShortcuts from "../hooks/useKeyboardShortcuts";
 import useCardAttempt from "../hooks/useCardAttempt";
 
-export default function QuestionCard({ question, index, onScore, companyContext, company, draftKey }) {
+/** `takeFocus` moves focus to the card on mount, for screens that swap cards. */
+export default function QuestionCard({ question, index, onScore, companyContext, company, draftKey, takeFocus = false }) {
   const cardRef = useRef(null);
   const typeInfo = QUESTION_TYPES[question.type];
   const isQuantitative = typeInfo.inputMode === "quantitative";
+  const atom = {
+    atomId: question.id ?? null,
+    atomType: question.id ? "company-question" : null,
+  };
 
   const attempt = useCardAttempt({
     draftKey,
-    questionId: question.id ?? `${question.type}-${index}`,
+    questionId: questionKey(question, index),
     payload: isQuantitative
       ? null
       : (userAnswer) => ({
@@ -32,11 +39,10 @@ export default function QuestionCard({ question, index, onScore, companyContext,
     // Auto-score using the LLM's score
     onGraded: (data, committed) =>
       onScore(question.type, data.score, {
+        ...atom,
         delta: null,
         unit: null,
         aiScore: data.score,
-        atomId: question.id ?? null,
-        atomType: question.id ? "company-question" : null,
         feedback: {
           strengths: data.strengths ?? [],
           gaps: data.gaps ?? [],
@@ -46,263 +52,101 @@ export default function QuestionCard({ question, index, onScore, companyContext,
         retry: committed.retry,
       }),
   });
-  const {
-    phase, selfScore, committedText, committedNumeric, llmResult, llmLoading, llmError,
-  } = attempt;
-  const textAnswer = attempt.text;
-  const numericAnswer = attempt.numeric;
-  const setTextAnswer = (text) => attempt.update({ text });
-  const setNumericAnswer = (numeric) => attempt.update({ numeric });
-  const handleReveal = attempt.commit;
-  const handleRetry = attempt.restart;
+  const { phase, selfScore, committedText, committedNumeric, llmError } = attempt;
 
-  const hasValidInput = isQuantitative
-    ? numericAnswer !== null && !isNaN(numericAnswer)
-    : textAnswer.trim().length >= CommitInput.MIN_QUALITATIVE_CHARS &&
-      textAnswer.length <= MAX_ANSWER_LENGTH;
+  const expected = isQuantitative ? getExpected(question) : null;
+  const grade =
+    expected && committedNumeric !== null ? gradeNumeric(committedNumeric, expected) : null;
 
   const handleSelfScore = (n) => {
     attempt.update({ phase: "scored", selfScore: n, needsSelfScore: false });
     onScore(question.type, n, {
+      ...atom,
       delta: grade?.delta ?? null,
       unit: grade ? expected.unit : null,
       band: grade?.band ?? null,
-      atomId: question.id ?? null,
-      atomType: question.id ? "company-question" : null,
       feedback: null,
       answer: [committedNumeric, committedText].filter((part) => part !== null && part !== "").join("\n"),
       retry: attempt.retried,
     });
   };
 
-  const expected = isQuantitative ? getExpected(question) : null;
-  const grade =
-    expected && committedNumeric !== null ? gradeNumeric(committedNumeric, expected) : null;
-  const suggestedScore = grade ? BAND_SCORES[grade.band] : null;
-
   // Keyboard shortcuts, scoped to this card: Enter reveals a committable answer
   // (also from the numeric input); 1-5 self-scores when the self-score UI is
   // showing (quantitative always, qualitative only on LLM failure).
-  const canReveal = (phase === "commit" || phase === "hint") && hasValidInput;
-  const canSelfScore =
-    phase === "reveal" && (isQuantitative || (!isQuantitative && llmError));
+  const hasValidInput = isQuantitative
+    ? attempt.numeric !== null && !isNaN(attempt.numeric)
+    : attempt.text.trim().length >= CommitInput.MIN_QUALITATIVE_CHARS &&
+      attempt.text.length <= MAX_ANSWER_LENGTH;
+  const isCommitting = phase === "commit" || phase === "hint";
+  const canReveal = isCommitting && hasValidInput;
+  const canSelfScore = phase === "reveal" && Boolean(isQuantitative || llmError);
   useKeyboardShortcuts({
     scopeRef: cardRef,
     enabled: canReveal || canSelfScore,
-    onReveal: canReveal ? handleReveal : null,
+    onReveal: canReveal ? attempt.commit : null,
     onScore: canSelfScore ? handleSelfScore : null,
   });
 
-  // Shared answer comparison grid
-  const answerComparison = (
-    <div
-      className={`grid ${isQuantitative ? "grid-cols-1" : "grid-cols-2"} gap-3 mb-4`}
-    >
-      <div className="bg-surface-container-low border border-outline-variant/30 rounded-lg p-3 text-sm">
-        <span className="font-semibold text-on-surface-variant text-xs uppercase">
-          Your Answer
-        </span>
-        {isQuantitative && committedNumeric !== null && (
-          <p className="mt-1 font-mono font-semibold text-on-surface">
-            {expected ? formatValue(committedNumeric, expected.unit) : committedNumeric}
-          </p>
-        )}
-        {committedText && <p className="mt-1 text-on-surface-variant">{committedText}</p>}
-      </div>
-      <div className="bg-secondary-container rounded-lg p-3 text-sm">
-        <span className="font-semibold text-on-secondary-container text-xs uppercase tracking-wide">
-          Model Answer
-        </span>
-        <p className="mt-1 text-on-surface">{question.answer}</p>
-      </div>
-    </div>
-  );
+  useEffect(() => {
+    if (takeFocus) cardRef.current.focus({ preventScroll: true });
+  }, [takeFocus]);
 
   return (
-    <div ref={cardRef} className="bg-surface-container border border-outline-variant/30 rounded-lg overflow-hidden mb-4">
-      <div className="bg-surface-container-low px-4 py-3 flex items-center justify-between border-b border-outline-variant/30">
-        <div className="flex items-center gap-2">
-          <span className="text-lg">{typeInfo.icon}</span>
-          <span
-            className={`text-xs font-semibold px-2 py-0.5 rounded-full ${typeInfo.color}`}
-          >
-            {typeInfo.label}
-          </span>
-          <span className="text-sm font-medium text-on-surface-variant">
-            Question {index + 1}
-          </span>
+    <div
+      ref={cardRef}
+      tabIndex={-1}
+      role="group"
+      aria-label={`Question ${index + 1}, ${typeInfo.label}`}
+      className="bg-surface-container-lowest border border-outline-variant/50 rounded-lg overflow-hidden mb-4 focus:outline-none"
+    >
+      <div className="px-4 py-3 flex items-center justify-between gap-3 border-b border-outline-variant/30">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <TypeLabel type={question.type} />
+          <span className="text-xs text-on-surface-variant">Question {index + 1}</span>
         </div>
         {selfScore !== null && (
           <div
-            className={`text-sm font-semibold px-2 py-0.5 rounded ${getScoreChipClass(selfScore, { warnAt: 2 })}`}
+            className={`text-sm font-semibold px-2 py-0.5 rounded whitespace-nowrap ${getScoreChipClass(selfScore, { warnAt: 2 })}`}
           >
-            {selfScore}/5{!isQuantitative && " AI"}
+            {selfScore}/5{!isQuantitative && attempt.llmResult && " AI"}
           </div>
         )}
       </div>
       <div className="p-4">
         <p className="text-on-surface font-medium mb-3">{question.q}</p>
 
-        {/* COMMIT phase */}
-        {phase === "commit" && (
-          <div>
-            <CommitInput
-              mode={typeInfo.inputMode}
-              disabled={false}
-              value={textAnswer}
-              onChange={setTextAnswer}
-              numericValue={numericAnswer}
-              onNumericChange={setNumericAnswer}
-              expected={expected}
-            />
-            <div className="flex gap-2 mt-3">
-              <button
-                onClick={() => attempt.update({ phase: "hint" })}
-                className="px-3 py-1.5 text-sm bg-warning-container text-on-warning-container border border-on-warning-container/20 rounded-lg hover:bg-warning-container/70 transition-colors"
-              >
-                Show Hint
-              </button>
-              <button
-                onClick={handleReveal}
-                disabled={!hasValidInput}
-                className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${hasValidInput ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container text-on-surface-variant cursor-not-allowed"}`}
-              >
-                Reveal Answer
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* HINT phase */}
-        {phase === "hint" && (
-          <div>
-            <div className="bg-warning-container border border-on-warning-container/20 rounded-lg p-3 mb-3 text-sm text-on-warning-container">
-              <span className="font-semibold">Hint:</span> {question.hint}
-            </div>
-            <CommitInput
-              mode={typeInfo.inputMode}
-              disabled={false}
-              value={textAnswer}
-              onChange={setTextAnswer}
-              numericValue={numericAnswer}
-              onNumericChange={setNumericAnswer}
-              expected={expected}
-            />
-            <div className="flex gap-2 mt-3">
-              <button
-                onClick={handleReveal}
-                disabled={!hasValidInput}
-                className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${hasValidInput ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container text-on-surface-variant cursor-not-allowed"}`}
-              >
-                Reveal Answer
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* REVEAL phase */}
-        {phase === "reveal" && (
-          <div>
-            {isQuantitative && (
-              <DeltaDisplay
-                committedNumeric={committedNumeric}
-                modelExtracted={expected}
+        {isCommitting ? (
+          <CommitPanel
+            attempt={attempt}
+            question={question}
+            inputMode={typeInfo.inputMode}
+            expected={expected}
+            canReveal={hasValidInput}
+          />
+        ) : (
+          <RevealPanel
+            attempt={attempt}
+            question={question}
+            expected={expected}
+            isQuantitative={isQuantitative}
+          >
+            {canSelfScore && (
+              <SelfScore
+                band={grade?.band}
+                suggested={grade ? BAND_SCORES[grade.band] : null}
+                onScore={handleSelfScore}
               />
             )}
-
-            {answerComparison}
-
-            {/* LLM grading (qualitative): show inline on reveal */}
-            {!isQuantitative && llmLoading && <LLMFeedbackSkeleton />}
-            {!isQuantitative && llmResult && (
-              <LLMGrading result={llmResult} />
+            {phase === "scored" && (
+              <button
+                onClick={attempt.restart}
+                className="min-h-10 px-4 text-sm font-medium text-on-surface-variant border border-outline-variant rounded-lg hover:bg-surface-container-low transition-colors"
+              >
+                Try Again
+              </button>
             )}
-
-            {/* Keyword fallback if LLM failed or unavailable */}
-            {!isQuantitative && !llmLoading && !llmResult && question.keywords && committedText && (
-              <>
-                {llmError && (
-                  <p className="text-xs text-warning mb-2">
-                    {llmError?.userMessage ?? "AI grading unavailable."} Showing keyword match instead.
-                  </p>
-                )}
-                <KeywordFeedback
-                  text={committedText}
-                  keywords={question.keywords}
-                />
-              </>
-            )}
-
-            {/* Self-score: quantitative always, qualitative only if LLM failed */}
-            {(isQuantitative || (!isQuantitative && llmError)) && (
-              <div>
-                <p className="text-sm font-medium text-on-surface-variant mb-2">
-                  How close was your analysis? Rate yourself:
-                  {suggestedScore && (
-                    <span className="ml-1 font-normal">
-                      {`${BAND_LABELS[grade.band]} suggests ${suggestedScore}.`}
-                    </span>
-                  )}
-                </p>
-                <div className="flex gap-2">
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <button
-                      key={n}
-                      onClick={() => handleSelfScore(n)}
-                      className={`w-10 h-10 rounded-lg border-2 hover:border-primary hover:bg-primary/10 font-semibold transition-all ${n === suggestedScore ? "border-primary bg-primary/10 text-on-surface" : "border-outline-variant text-on-surface-variant"}`}
-                    >
-                      {n}
-                    </button>
-                  ))}
-                </div>
-                <p className="text-xs text-on-surface-variant mt-1">
-                  1 = completely off &nbsp; 3 = right direction &nbsp; 5 = nailed
-                  it
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* SCORED phase */}
-        {phase === "scored" && (
-          <div>
-            {isQuantitative && (
-              <DeltaDisplay
-                committedNumeric={committedNumeric}
-                modelExtracted={expected}
-              />
-            )}
-
-            {answerComparison}
-
-            {/* LLM grading persists in scored phase */}
-            {!isQuantitative && llmResult && (
-              <LLMGrading result={llmResult} />
-            )}
-
-            {/* Keyword fallback if LLM failed or unavailable */}
-            {!isQuantitative && !llmResult && question.keywords && committedText && (
-              <>
-                {llmError && (
-                  <p className="text-xs text-warning mb-2">
-                    {llmError?.userMessage ?? "AI grading unavailable."} Showing keyword match instead.
-                  </p>
-                )}
-                <KeywordFeedback
-                  text={committedText}
-                  keywords={question.keywords}
-                />
-              </>
-            )}
-
-            <button
-              onClick={handleRetry}
-              className="px-3 py-1.5 text-sm font-medium text-on-secondary-container bg-secondary-container border border-outline-variant/30 rounded-lg hover:opacity-90 transition-colors"
-            >
-              Try Again
-            </button>
-          </div>
+          </RevealPanel>
         )}
       </div>
     </div>

@@ -10,7 +10,7 @@ export default function WeakSpotCard({ weakSpots, quantitativeAccuracy }) {
         const info = QUESTION_TYPES[w.type];
         return (
           <div key={w.type} className="flex items-center gap-2 text-sm mb-1.5">
-            <span>{info?.icon}</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">{info?.icon}</span>
             <span className="text-on-surface-variant">{info?.label}</span>
             <span className="text-warning font-mono text-xs">avg {w.avg.toFixed(1)}/5</span>
           </div>

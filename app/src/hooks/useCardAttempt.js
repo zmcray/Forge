@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getDraft, readStoredCard, saveCard } from "../utils/draftStore";
-import { cancelGrade, ensureGrade, recordOnce, startGrade, useGrade } from "../utils/gradeRunner";
+import {
+  cancelGrade, ensureGrade, gradeKeyFor, recordOnce, startGrade, useGrade,
+} from "../utils/gradeRunner";
 
 const EMPTY = {
   phase: "commit", // commit, hint, reveal, scored
@@ -30,7 +32,7 @@ export default function useCardAttempt({ draftKey, questionId, payload, onGraded
     const saved = draft?.cards[questionId];
     return {
       runId: draft?.runId,
-      gradeKey: draft ? `${draftKey}/${draft.runId}/${questionId}` : `card-${++unsavedCards}`,
+      gradeKey: draft ? gradeKeyFor(draftKey, draft.runId, questionId) : `card-${++unsavedCards}`,
       initial: saved && PHASES.includes(saved.phase) ? { ...EMPTY, ...saved } : EMPTY,
     };
   });

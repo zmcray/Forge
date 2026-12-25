@@ -135,9 +135,11 @@ describe("re-entering a case", () => {
     evaluateAnswer.mockImplementation(() => new Promise(() => {}));
     seedDrafts({ "summit-hvac": draftWith({ [summit.questions[0].id]: card }, when()) });
     expect(openCase().runId).toBe("r1");
-    expect(screen.getAllByPlaceholderText(NUMBER).length).toBeGreaterThan(0);
+    expect(screen.getByRole("region", { name: "Analysis questions" })).toBeInTheDocument();
   });
 });
+
+const storedConsult = () => JSON.parse(localStorage.getItem("forge-consult"));
 
 const stage = () =>
   render(
@@ -165,10 +167,11 @@ describe("answers over the grading limit", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     evaluateAnswer.mockRejectedValue(new Error("too long"));
     seedDrafts({ "consult:summit-hvac": draftWith({ decompose: { phase: "revealed", text: HUGE } }) });
+    draftStore.subscribe(() => {})(); // forget the last test's snapshot
     await act(async () => stage());
     fireEvent.click(screen.getByRole("button", { name: "Edit answer" }));
     expect(screen.getByRole("textbox").value).toBe(HUGE);
-    expect(storedDrafts()["consult:summit-hvac"].cards.decompose.phase).toBe("commit");
+    expect(storedConsult().companies["summit-hvac"].committed).toBe(false);
   });
 });
 
@@ -206,7 +209,7 @@ describe("the same case graded in two tabs", () => {
     render(<QuestionCard draftKey="summit-hvac" question={RISK} index={0} onScore={onScore} />);
     fireEvent.change(screen.getByRole("textbox"), { target: { value: LONG } });
     fireEvent.click(screen.getByRole("button", { name: "Reveal Answer" }));
-    scoreElsewhere("summit-hvac", RISK.id, { phase: "scored", selfScore: 2 });
+    scoreElsewhere("summit-hvac", RISK.id, { phase: "scored", selfScore: 2, result: { ...GRADE, score: 2 } });
     await land();
     expect(onScore).not.toHaveBeenCalled();
     expect(screen.getByText("2/5 AI")).toBeInTheDocument();
@@ -233,9 +236,9 @@ describe("the same case graded in two tabs", () => {
     stage();
     fireEvent.change(screen.getByRole("textbox"), { target: { value: LONG } });
     fireEvent.click(screen.getByRole("button", { name: /commit decomposition/i }));
-    const drafts = storedDrafts();
-    drafts["consult:summit-hvac"].cards.decompose.result = GRADE;
-    seedDrafts(drafts);
+    const saved = storedConsult();
+    saved.companies["summit-hvac"].result = GRADE;
+    localStorage.setItem("forge-consult", JSON.stringify(saved));
     await land();
     expect(localStorage.getItem("forge-data")).toBeNull();
   });
