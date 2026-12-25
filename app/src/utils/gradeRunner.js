@@ -1,0 +1,54 @@
+/**
+ * LLM grading that outlives the component that asked for it. A component starts
+ * a job and may unmount; `onSuccess` still runs when the grade arrives, so the
+ * score is recorded wherever the user has navigated to.
+ */
+import { useSyncExternalStore } from "react";
+import { evaluateAnswer } from "./evaluateAnswer";
+
+const jobs = new Map();
+const listeners = new Set();
+
+function publish(key, job) {
+  if (job) jobs.set(key, job);
+  else jobs.delete(key);
+  listeners.forEach((listener) => listener());
+}
+
+const subscribe = (listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+/** Start grading, superseding any earlier job under the same key. */
+export function startGrade(key, payload, onSuccess) {
+  const token = {};
+  const signature = JSON.stringify(payload);
+  const settle = (job) => {
+    if (jobs.get(key)?.token !== token) return;
+    publish(key, { token, signature, ...job });
+  };
+  publish(key, { token, signature, status: "loading", result: null });
+  evaluateAnswer(payload).then(
+    (result) => {
+      if (jobs.get(key)?.token !== token) return; // cancelled or superseded
+      onSuccess(result);
+      settle({ status: "success", result });
+    },
+    (err) => {
+      console.warn("[Forge] LLM evaluation failed:", err);
+      settle({ status: "error", result: null, error: err });
+    },
+  );
+}
+
+/** Start only if this exact request is not already known: used to resume after a reload. */
+export function ensureGrade(key, payload, onSuccess) {
+  if (jobs.get(key)?.signature !== JSON.stringify(payload)) startGrade(key, payload, onSuccess);
+}
+
+export const cancelGrade = (key) => publish(key, null);
+
+export function useGrade(key) {
+  return useSyncExternalStore(subscribe, () => jobs.get(key) ?? null);
+}

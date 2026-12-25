@@ -77,14 +77,14 @@ describe("useReviewQueue", () => {
 
   it("orders weak atoms ahead of stronger, more overdue ones", async () => {
     seedForgeData([
-      question({ atomId: "strong", score: 5, timestamp: daysAgo(10) }),
-      question({ atomId: "weak", score: 2, timestamp: daysAgo(8) }),
+      question({ atomId: "summit-hvac-q2", score: 5, timestamp: daysAgo(10) }),
+      question({ atomId: "summit-hvac-q3", score: 2, timestamp: daysAgo(8) }),
     ]);
     const { result } = renderHook(() => useReviewQueue(), { wrapper });
     await act(async () => {});
 
-    // strong: 9 days overdue, weight 1 -> 9. weak: 7 days overdue, weight 2 -> 14.
-    expect(result.current.dueAtoms.map((a) => a.atomId)).toEqual(["weak", "strong"]);
+    // q2 (strong): 9 days overdue, weight 1 -> 9. q3 (weak): 7 days overdue, weight 2 -> 14.
+    expect(result.current.dueAtoms.map((a) => a.atomId)).toEqual(["summit-hvac-q3", "summit-hvac-q2"]);
   });
 
   it("ignores legacy entries without atomId and reports zero due when empty", async () => {

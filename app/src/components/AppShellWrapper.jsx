@@ -3,6 +3,7 @@ import { Routes, Route, useNavigate } from "react-router-dom";
 import AppShell from "./AppShell";
 import ProgressDashboard from "./ProgressDashboard";
 import RouteLoader from "./RouteLoader";
+import NotFound from "./NotFound";
 import HomeScreen from "../screens/HomeScreen";
 import PracticeRoute from "../screens/PracticeRoute";
 
@@ -94,6 +95,7 @@ export default function AppShellWrapper({
           <Route path="consult" element={<ConsultScreen />} />
           <Route path="consult/:companyId" element={<ConsultSession />} />
           <Route path="review" element={<ReviewScreen />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
     </AppShell>

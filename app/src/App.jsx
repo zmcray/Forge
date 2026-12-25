@@ -7,6 +7,10 @@ import AppShellWrapper from "./components/AppShellWrapper";
 // content and is invisible until invoked.
 const SearchModal = lazy(() => import("./components/SearchModal"));
 import useTheme from "./hooks/useTheme";
+import SaveWarning from "./components/SaveWarning";
+import {
+  GENERATED_STORAGE_KEY, addGeneratedCompany, loadGeneratedCompanies,
+} from "./utils/generatedCompanies";
 
 export default function App() {
   const navigate = useNavigate();
@@ -14,8 +18,17 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   // Mounts the lazy SearchModal chunk on first open; stays mounted after.
   const [searchMounted, setSearchMounted] = useState(false);
-  // Lives here (not HomeScreen) so generated companies survive navigation.
-  const [generatedCompanies, setGeneratedCompanies] = useState([]);
+  // Lives here (not HomeScreen) so generated companies survive navigation;
+  // persisted so they survive a reload and deep links work.
+  const [generatedCompanies, setGeneratedCompanies] = useState(loadGeneratedCompanies);
+
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === GENERATED_STORAGE_KEY) setGeneratedCompanies(loadGeneratedCompanies());
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   // Cmd+K global shortcut
   useEffect(() => {
@@ -34,7 +47,7 @@ export default function App() {
     (v) => {
       const routes = {
         home: "/",
-        practice: "/practice",
+        practice: "/",
         progress: "/progress",
         learn: "/learn",
         quickfire: "/quickfire",
@@ -57,14 +70,12 @@ export default function App() {
   }, [navigate]);
 
   const handleGeneratedCompany = useCallback((company) => {
-    setGeneratedCompanies((prev) => [
-      company,
-      ...prev.filter((c) => c.id !== company.id),
-    ]);
+    setGeneratedCompanies(addGeneratedCompany(company));
   }, []);
 
   return (
     <>
+      <SaveWarning />
       {searchMounted && (
         <Suspense fallback={null}>
           <SearchModal

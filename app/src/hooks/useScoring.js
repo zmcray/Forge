@@ -1,7 +1,8 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { isRecord } from "../utils/normalizeRecordMap";
 import { average, numericAccuracy, attemptedCompanyIds } from "../utils/scoreMath";
-import { loadJSON, saveJSON } from "../utils/storage";
+import { hasSaveFailed, loadJSON, saveJSON } from "../utils/storage";
+import { liveStreak, updateStreak } from "../utils/streak";
 
 const STORAGE_KEY = "forge-data";
 const V1_BACKUP_KEY = "forge-data-v1-backup";
@@ -25,7 +26,10 @@ const SCHEMA_VERSION = 2;
  *       atomType: string | null,      // "company-question" | "concept" | "lever" | "bridge" | "playbook" | null
  *       feedback: { strengths, gaps, suggestion } | null,  // full LLM feedback when qualitative
  *       timestamp: string | null,     // ISO8601 of when scored
- *     }]
+ *       answer: string | null,        // the committed answer text (absent on older entries)
+ *     }],
+ *     retries?: [{ ...question, retry: true }]  // re-attempts after seeing the answer: practice only,
+ *                                               // never counted in scores, accuracy or SRS
  *   }],
  *   streak: { current: number, lastDate: string | null }
  * }
@@ -129,6 +133,26 @@ function saveData(data) {
 
 export default function useScoring() {
   const [data, setData] = useState(loadData);
+  const latest = useRef(data);
+
+  // Every write starts from what is in storage now, so another tab's scores
+  // survive. After a failed write storage is behind, so memory wins.
+  const write = useCallback((mutate) => {
+    const next = mutate(hasSaveFailed() ? latest.current : loadData());
+    latest.current = next;
+    saveData(next);
+    setData(next);
+  }, []);
+
+  useEffect(() => {
+    const onStorage = (event) => {
+      if (event.key !== null && event.key !== STORAGE_KEY) return;
+      latest.current = loadData();
+      setData(latest.current);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   /**
    * Persist a question score entry.
@@ -144,9 +168,11 @@ export default function useScoring() {
    * @param {string|null} [entry.atomType]         "company-question" | "concept" | "lever" | "bridge" | "playbook"
    * @param {{strengths: string[], gaps: string[], suggestion: string}|null} [entry.feedback]   full LLM feedback (qualitative only)
    * @param {string} [entry.timestamp]             ISO8601; defaults to now
+   * @param {string|null} [entry.answer]           committed answer text
+   * @param {boolean} [entry.retry]                re-attempt after seeing the answer; stored under `retries`
    */
   const addScore = useCallback((entry) => {
-    setData(prev => {
+    write(prev => {
       const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
       const question = {
         type: entry.questionType,
@@ -158,46 +184,37 @@ export default function useScoring() {
         atomType: entry.atomType ?? null,
         feedback: entry.feedback ?? null,
         timestamp: entry.timestamp ?? new Date().toISOString(),
+        answer: entry.answer ?? null,
+        ...(entry.retry ? { retry: true } : {}),
       };
+      const append = (session) =>
+        entry.retry
+          ? { ...session, retries: [...(Array.isArray(session.retries) ? session.retries : []), question] }
+          : { ...session, questions: [...session.questions, question] };
+      const isTarget = (s) => s.date === today && s.companyId === entry.companyId;
 
-      let session = prev.sessions.find(
-        s => s.date === today && s.companyId === entry.companyId
-      );
-      if (!session) {
-        session = { date: today, companyId: entry.companyId, duration: 0, questions: [question] };
-        const next = {
-          ...prev,
-          sessions: [...prev.sessions, session],
-          streak: updateStreak(prev.streak, today),
-        };
-        saveData(next);
-        return next;
-      }
-
-      const sessions = prev.sessions.map(s =>
-        s.date === today && s.companyId === entry.companyId
-          ? { ...s, questions: [...s.questions, question] }
-          : s
-      );
-      const next = { ...prev, sessions, streak: updateStreak(prev.streak, today) };
-      saveData(next);
-      return next;
+      const sessions = prev.sessions.some(isTarget)
+        ? prev.sessions.map(s => (isTarget(s) ? append(s) : s))
+        : [...prev.sessions, append({ date: today, companyId: entry.companyId, duration: 0, questions: [] })];
+      return { ...prev, sessions, streak: updateStreak(prev.streak, today) };
     });
-  }, []);
+  }, [write]);
 
   const updateSessionDuration = useCallback((companyId, duration) => {
-    setData(prev => {
+    write(prev => {
       const today = new Date().toLocaleDateString("en-CA");
       const sessions = prev.sessions.map(s =>
         s.date === today && s.companyId === companyId
           ? { ...s, duration }
           : s
       );
-      const next = { ...prev, sessions };
-      saveData(next);
-      return next;
+      return { ...prev, sessions };
     });
-  }, []);
+  }, [write]);
+
+  // The stored streak is only true if the user practised today or yesterday.
+  const today = new Date().toLocaleDateString("en-CA");
+  const streak = useMemo(() => liveStreak(data.streak, today), [data.streak, today]);
 
   // All derived reads are memoized per sessions snapshot so consumers get
   // referentially stable results and can hang further useMemo work off them.
@@ -258,23 +275,9 @@ export default function useScoring() {
     getWeakSpots,
     getQuantitativeAccuracy,
     getAttemptedCompanyIds,
-    streak: data.streak,
+    streak,
     sessions: data.sessions,
   };
-}
-
-function updateStreak(streak, today) {
-  if (streak.lastDate === today) return streak;
-
-  const d = new Date(today + "T00:00:00");
-  d.setDate(d.getDate() - 1);
-  const yesterdayStr = d.toLocaleDateString("en-CA");
-
-  if (streak.lastDate === yesterdayStr) {
-    return { current: streak.current + 1, lastDate: today };
-  }
-
-  return { current: 1, lastDate: today };
 }
 
 // Exported for testing

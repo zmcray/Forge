@@ -27,6 +27,7 @@ const load = () => {
 };
 
 export const srsStore = createStore({
+  key: SRS_STORAGE_KEY,
   load,
   save: (data) => saveJSON(SRS_STORAGE_KEY, data),
 });

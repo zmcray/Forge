@@ -28,15 +28,15 @@ export default function QuickFireScreen() {
     if (phase === "screen") {
       setTimer(QUICK_FIRE_SECONDS);
       setIsExpired(false);
+      // Read the clock: background tabs throttle intervals.
+      const deadline = Date.now() + QUICK_FIRE_SECONDS * 1000;
       intervalRef.current = setInterval(() => {
-        setTimer(prev => {
-          if (prev <= 1) {
-            setIsExpired(true);
-            clearInterval(intervalRef.current);
-            return 0;
-          }
-          return prev - 1;
-        });
+        const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        setTimer(left);
+        if (left === 0) {
+          setIsExpired(true);
+          clearInterval(intervalRef.current);
+        }
       }, 1000);
     }
     return () => clearInterval(intervalRef.current);

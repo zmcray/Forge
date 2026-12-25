@@ -1,70 +1,64 @@
-import { useState } from "react";
+import { useRef } from "react";
 import { QUESTION_TYPES } from "../data/questionTypes";
-import { BAND_LABELS, formatValue, getScoreChipClass, STATUS_CHIP_COLORS } from "../utils/format";
+import { BAND_LABELS, formatValue, getScoreChipClass } from "../utils/format";
 import { BAND_SCORES, getExpected, gradeNumeric } from "../utils/expectedAnswer";
 import { LLMGrading, LLMFeedbackSkeleton } from "./LLMFeedback";
 import CommitInput from "./CommitInput";
 import DeltaDisplay from "./DeltaDisplay";
+import KeywordFeedback from "./KeywordFeedback";
 import useKeyboardShortcuts from "../hooks/useKeyboardShortcuts";
-import useLLMEvaluation from "../hooks/useLLMEvaluation";
+import useCardAttempt from "../hooks/useCardAttempt";
 
-export default function QuestionCard({ question, index, onScore, companyContext }) {
-  const [phase, setPhase] = useState("commit"); // commit, hint, reveal, scored
-  const [selfScore, setSelfScore] = useState(null);
-  const [textAnswer, setTextAnswer] = useState("");
-  const [numericAnswer, setNumericAnswer] = useState(null);
-  const [committedText, setCommittedText] = useState("");
-  const [committedNumeric, setCommittedNumeric] = useState(null);
-
-  // LLM evaluation state (qualitative only, orthogonal to phase)
-  const { llmResult, llmLoading, llmError, evaluate, reset: resetLLM } =
-    useLLMEvaluation();
-
+export default function QuestionCard({ question, index, onScore, companyContext, draftKey }) {
+  const cardRef = useRef(null);
   const typeInfo = QUESTION_TYPES[question.type];
   const isQuantitative = typeInfo.inputMode === "quantitative";
+
+  const attempt = useCardAttempt({
+    draftKey,
+    questionId: question.id ?? `${question.type}-${index}`,
+    payload: isQuantitative
+      ? null
+      : (userAnswer) => ({
+          userAnswer,
+          modelAnswer: question.answer,
+          questionText: question.q,
+          questionType: question.type,
+          companyContext: companyContext || "",
+        }),
+    // Auto-score using the LLM's score
+    onGraded: (data, committed) =>
+      onScore(question.type, data.score, {
+        delta: null,
+        unit: null,
+        aiScore: data.score,
+        atomId: question.id ?? null,
+        atomType: question.id ? "company-question" : null,
+        feedback: {
+          strengths: data.strengths ?? [],
+          gaps: data.gaps ?? [],
+          suggestion: data.suggestion ?? "",
+        },
+        answer: committed.committedText,
+        retry: committed.retry,
+      }),
+  });
+  const {
+    phase, selfScore, committedText, committedNumeric, llmResult, llmLoading, llmError,
+  } = attempt;
+  const textAnswer = attempt.text;
+  const numericAnswer = attempt.numeric;
+  const setTextAnswer = (text) => attempt.update({ text });
+  const setNumericAnswer = (numeric) => attempt.update({ numeric });
+  const handleReveal = attempt.commit;
+  const handleRetry = attempt.restart;
 
   const hasValidInput = isQuantitative
     ? numericAnswer !== null && !isNaN(numericAnswer)
     : textAnswer.trim().length >= CommitInput.MIN_QUALITATIVE_CHARS;
 
-  const handleReveal = () => {
-    setCommittedText(textAnswer);
-    setCommittedNumeric(numericAnswer);
-    setPhase("reveal");
-
-    // Fire LLM evaluation for qualitative questions
-    if (!isQuantitative) {
-      evaluate({
-        userAnswer: textAnswer,
-        modelAnswer: question.answer,
-        questionText: question.q,
-        questionType: question.type,
-        companyContext: companyContext || "",
-      }).then((outcome) => {
-        if (outcome.status !== "success") return;
-        const data = outcome.data;
-        // Auto-score using the LLM's score
-        setSelfScore(data.score);
-        setPhase("scored");
-        onScore(question.type, data.score, {
-          delta: null,
-          unit: null,
-          aiScore: data.score,
-          atomId: question.id ?? null,
-          atomType: question.id ? "company-question" : null,
-          feedback: {
-            strengths: data.strengths ?? [],
-            gaps: data.gaps ?? [],
-            suggestion: data.suggestion ?? "",
-          },
-        });
-      });
-    }
-  };
-
   const handleSelfScore = (n) => {
-    setSelfScore(n);
-    setPhase("scored");
+    attempt.update({ phase: "scored", selfScore: n, needsSelfScore: false });
     onScore(question.type, n, {
       delta: grade?.delta ?? null,
       unit: grade ? expected.unit : null,
@@ -72,17 +66,9 @@ export default function QuestionCard({ question, index, onScore, companyContext 
       atomId: question.id ?? null,
       atomType: question.id ? "company-question" : null,
       feedback: null,
+      answer: [committedNumeric, committedText].filter((part) => part !== null && part !== "").join("\n"),
+      retry: attempt.retried,
     });
-  };
-
-  const handleRetry = () => {
-    setPhase("commit");
-    setSelfScore(null);
-    setTextAnswer("");
-    setNumericAnswer(null);
-    setCommittedText("");
-    setCommittedNumeric(null);
-    resetLLM();
   };
 
   const expected = isQuantitative ? getExpected(question) : null;
@@ -90,13 +76,14 @@ export default function QuestionCard({ question, index, onScore, companyContext 
     expected && committedNumeric !== null ? gradeNumeric(committedNumeric, expected) : null;
   const suggestedScore = grade ? BAND_SCORES[grade.band] : null;
 
-  // Keyboard shortcuts: Enter reveals a committable answer; 1-5 self-scores
-  // when the self-score UI is showing (quantitative always, qualitative only
-  // on LLM failure). The hook ignores keys while typing in inputs/textareas.
+  // Keyboard shortcuts, scoped to this card: Enter reveals a committable answer
+  // (also from the numeric input); 1-5 self-scores when the self-score UI is
+  // showing (quantitative always, qualitative only on LLM failure).
   const canReveal = (phase === "commit" || phase === "hint") && hasValidInput;
   const canSelfScore =
     phase === "reveal" && (isQuantitative || (!isQuantitative && llmError));
   useKeyboardShortcuts({
+    scopeRef: cardRef,
     enabled: canReveal || canSelfScore,
     onReveal: canReveal ? handleReveal : null,
     onScore: canSelfScore ? handleSelfScore : null,
@@ -128,7 +115,7 @@ export default function QuestionCard({ question, index, onScore, companyContext 
   );
 
   return (
-    <div className="bg-surface-container border border-outline-variant/30 rounded-lg overflow-hidden mb-4">
+    <div ref={cardRef} className="bg-surface-container border border-outline-variant/30 rounded-lg overflow-hidden mb-4">
       <div className="bg-surface-container-low px-4 py-3 flex items-center justify-between border-b border-outline-variant/30">
         <div className="flex items-center gap-2">
           <span className="text-lg">{typeInfo.icon}</span>
@@ -166,7 +153,7 @@ export default function QuestionCard({ question, index, onScore, companyContext 
             />
             <div className="flex gap-2 mt-3">
               <button
-                onClick={() => setPhase("hint")}
+                onClick={() => attempt.update({ phase: "hint" })}
                 className="px-3 py-1.5 text-sm bg-warning-container text-on-warning-container border border-on-warning-container/20 rounded-lg hover:bg-warning-container/70 transition-colors"
               >
                 Show Hint
@@ -317,27 +304,3 @@ export default function QuestionCard({ question, index, onScore, companyContext 
     </div>
   );
 }
-
-function KeywordFeedback({ text, keywords }) {
-  const lower = text.toLowerCase();
-  const found = keywords.filter((k) => lower.includes(k.toLowerCase()));
-
-  return (
-    <div className="bg-secondary-container/50 border border-outline-variant/30 rounded-lg p-3 mb-3 text-sm">
-      <p className="font-semibold text-on-secondary-container mb-1">
-        Key Factors: {found.length}/{keywords.length} identified
-      </p>
-      <div className="flex flex-wrap gap-1.5 mt-1">
-        {keywords.map((k) => (
-          <span
-            key={k}
-            className={`text-xs px-2 py-0.5 rounded-full ${found.includes(k) ? STATUS_CHIP_COLORS.success : STATUS_CHIP_COLORS.error}`}
-          >
-            {found.includes(k) ? "\u2713" : "\u2717"} {k}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { isRecord, stripNonRecords } from "../utils/normalizeRecordMap";
-import { loadJSON, saveJSON } from "../utils/storage";
+import { hasSaveFailed, loadJSON, saveJSON } from "../utils/storage";
 
 /**
  * Module-level shared store over a localStorage key.
@@ -12,8 +12,12 @@ import { loadJSON, saveJSON } from "../utils/storage";
  *
  * Load is lazy (first snapshot read) and invalidated when the last subscriber
  * unmounts, so tests that reset localStorage between renders get a fresh read.
+ *
+ * Every write re-reads storage first, and `storage` events refresh subscribers,
+ * so a second tab cannot overwrite this one's records with a stale copy. `key`
+ * narrows the event filter; without it any forge-* change triggers a reload.
  */
-export function createStore({ load, save }) {
+export function createStore({ load, save, key }) {
   let state;
   let loaded = false;
   const listeners = new Set();
@@ -26,21 +30,37 @@ export function createStore({ load, save }) {
     return state;
   };
 
+  const notify = () => listeners.forEach((listener) => listener());
+
+  const onStorage = (event) => {
+    const relevant =
+      event.key === null || (key ? event.key === key : event.key.startsWith("forge-"));
+    if (!relevant) return;
+    loaded = false;
+    notify();
+  };
+
   const setState = (updater) => {
-    const prev = getSnapshot();
+    // After a failed write storage is behind memory, so memory wins.
+    const prev = loaded && hasSaveFailed() ? state : load();
     const next = typeof updater === "function" ? updater(prev) : updater;
     if (next === prev) return; // bail-out: no save, no notify
     state = next;
+    loaded = true;
     save(next);
-    listeners.forEach((listener) => listener());
+    notify();
   };
 
   const subscribe = (listener) => {
+    if (listeners.size === 0) window.addEventListener("storage", onStorage);
     listeners.add(listener);
     return () => {
       listeners.delete(listener);
       // Reload from storage on next mount once nobody is watching.
-      if (listeners.size === 0) loaded = false;
+      if (listeners.size === 0) {
+        loaded = false;
+        window.removeEventListener("storage", onStorage);
+      }
     };
   };
 
@@ -73,7 +93,7 @@ export function createProgressStore({ storageKey, containerKey }) {
 
   const save = (data) => saveJSON(storageKey, data);
 
-  const store = createStore({ load, save });
+  const store = createStore({ load, save, key: storageKey });
 
   const getRecords = (snapshot) =>
     isRecord(snapshot?.[containerKey]) ? snapshot[containerKey] : {};
