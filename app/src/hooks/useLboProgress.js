@@ -7,10 +7,10 @@ import { STAGES } from "../utils/lboLines";
 
 /**
  * One paper LBO per company in `forge-lbo`:
- *   { runId, started, retry, stage, committed, inputs, verdict, score, recorded }
+ *   { runId, started, retry, stage, committed, inputs, verdict, score, firstScore, recorded }
  * `committed` counts stages handed in, `stage` is the one on screen (STAGES.length
- * is the debrief), `inputs` holds the typed text by line id, and `recorded` marks
- * that this run's score is already in the log.
+ * is the debrief), `inputs` holds the typed text by line id, `firstScore` outlives
+ * restarts, and `recorded` marks that this run's score is already in the log.
  */
 const store = createProgressStore({ storageKey: "forge-lbo", containerKey: "companies" });
 
@@ -19,6 +19,8 @@ const MAX_INPUT_LENGTH = 24;
 
 const newRunId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const clampStage = (value, max) => (Number.isInteger(value) ? Math.min(Math.max(value, 0), max) : 0);
+
+const scoreOrNull = (n) => (Number.isInteger(n) && n >= 1 && n <= 5 ? n : null);
 
 function normalize(raw) {
   const inputs = Object.fromEntries(
@@ -32,6 +34,7 @@ function normalize(raw) {
   const committed = started
     ? Math.min(clampStage(raw.committed, DEBRIEF), firstGap === -1 ? DEBRIEF : firstGap)
     : 0;
+  const score = scoreOrNull(raw.score);
   const verdict = isRecord(raw.verdict) ? raw.verdict : {};
   return {
     runId: started ? raw.runId : null,
@@ -44,7 +47,8 @@ function normalize(raw) {
       decision: ["yes", "no"].includes(verdict.decision) ? verdict.decision : null,
       driver: typeof verdict.driver === "string" ? verdict.driver : null,
     },
-    score: Number.isInteger(raw.score) && raw.score >= 1 && raw.score <= 5 ? raw.score : null,
+    score,
+    firstScore: scoreOrNull(raw.firstScore) ?? score,
     recorded: raw.recorded === true,
   };
 }
@@ -55,11 +59,12 @@ const change = (companyId, patch) => store.patchRecord(companyId, (raw) => patch
 /** Leave the prompt page. Does nothing if another tab already started. */
 export const startLbo = (companyId) =>
   change(companyId, (record) =>
-    record.started ? null : { ...EMPTY, runId: newRunId(), started: true, retry: record.retry },
+    record.started ? null : { ...EMPTY, runId: newRunId(), started: true, retry: record.retry, firstScore: record.firstScore },
   );
 
 /** Clear the attempt. The answers have been seen, so the next run is a retry. */
-export const restartLbo = (companyId) => change(companyId, () => ({ ...EMPTY, retry: true }));
+export const restartLbo = (companyId) =>
+  change(companyId, ({ firstScore }) => ({ ...EMPTY, firstScore, retry: true }));
 
 /** Ignored once the line's stage is handed in, whichever tab did it. */
 export const setLboInput = (companyId, stage, lineId, text) =>
@@ -79,7 +84,9 @@ export const commitLboStage = (companyId, stage, score = null) =>
   change(companyId, (record) => {
     if (record.committed !== stage) return null;
     const committed = stage + 1;
-    return committed === DEBRIEF ? { committed, stage: DEBRIEF, score } : { committed };
+    return committed === DEBRIEF
+      ? { committed, stage: DEBRIEF, score, firstScore: record.firstScore ?? score }
+      : { committed };
   });
 
 export const goToLboStage = (companyId, stage) => change(companyId, () => ({ stage }));

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { editMemo } from "../../hooks/useMemoProgress";
 import { MEMO_SECTIONS, RECOMMENDATIONS, memoProblems } from "../../utils/memoFormat";
-import MemoPrice from "./MemoPrice";
+import MemoPrice, { PRICE_FIELDS } from "./MemoPrice";
 import MemoSectionField from "./MemoSectionField";
 import RubricDetails from "./RubricDetails";
 import { CARD, PHASE_HEADING, PRIMARY } from "./styles";
@@ -34,11 +34,13 @@ function RecommendationField({ value, onChange, invalid }) {
 }
 
 /** The one-pager. Every change is saved to the memo store. */
-export default function MemoEditor({ company, record, ask, onSubmit, headingRef }) {
+export default function MemoEditor({ company, record, ask, rejected, onSubmit, headingRef }) {
   const { memo, retry, firstScore } = record;
   const formRef = useRef(null);
   const [showProblems, setShowProblems] = useState(false);
-  const problems = memoProblems(memo, ask.ev);
+  const [unreadableKeys, setUnreadableKeys] = useState({});
+  const unreadable = PRICE_FIELDS.find(({ key }) => unreadableKeys[key]);
+  const problems = memoProblems(memo, ask.ev, unreadable?.label);
   const messageFor = (field) => problems.find((p) => p.field === field)?.message ?? null;
   const edit = (change) => editMemo(company.id, change);
 
@@ -59,6 +61,11 @@ export default function MemoEditor({ company, record, ask, onSubmit, headingRef 
           One page, saved on this device as you type.
           {retry && ` This is a retry${firstScore === null ? "" : `, so your first score of ${firstScore}/5 stands`}.`}
         </p>
+        {rejected && (
+          <p role="alert" className="mt-3 rounded-lg bg-error-container text-on-error-container p-3 text-sm">
+            The grader could not accept this memo, so it is not scored yet. Check the price and each section, then submit again.
+          </p>
+        )}
         <RubricDetails />
       </div>
       <RecommendationField
@@ -66,7 +73,14 @@ export default function MemoEditor({ company, record, ask, onSubmit, headingRef 
         onChange={(recommendation) => edit({ recommendation })}
         invalid={showProblems && !memo.recommendation}
       />
-      <MemoPrice memo={memo} onEdit={edit} problem={messageFor("numbers")} showProblems={showProblems} />
+      <MemoPrice
+        memo={memo}
+        onEdit={edit}
+        problem={messageFor("numbers")}
+        showProblems={showProblems}
+        unreadable={unreadable?.key}
+        onUnreadable={(key, isUnreadable) => setUnreadableKeys((keys) => ({ ...keys, [key]: isUnreadable }))}
+      />
       {MEMO_SECTIONS.map((section) => (
         <MemoSectionField
           key={section.key}

@@ -3,7 +3,7 @@ import { useScoringDispatch } from "../../contexts/ScoringContext";
 import { dealAtomId } from "../../data/dealExercises";
 import { hasScored } from "../../hooks/useConsultProgress";
 import useMemoProgress, {
-  finishMemo, reopenMemo, startSelfScore, submitMemo,
+  finishMemo, isAwaitingGrade, reopenMemo, startSelfScore, submitMemo,
 } from "../../hooks/useMemoProgress";
 import { loadData } from "../../hooks/useScoring";
 import { cancelGrade, ensureGrade, recordOnce, startGrade, useGrade } from "../../utils/gradeRunner";
@@ -39,18 +39,26 @@ export default function useMemoRun(companyId) {
       });
     });
 
+  const options = { grade: gradeMemo, isPending: () => isAwaitingGrade(companyId, runId) };
   const onGraded = (grade) => finish({ score: grade.overall, grade });
 
   // A reload loses the request but not the submitted memo: send it again.
   useEffect(() => {
-    if (phase === "grading") ensureGrade(gradeKey, payload, onGraded, gradeMemo);
+    if (phase === "grading") ensureGrade(gradeKey, payload, onGraded, options);
   });
+
+  // The server refused the memo itself. Sending it again cannot help, editing can.
+  const rejected = job?.status === "error" && job.error?.status === 400;
+  useEffect(() => {
+    if (rejected && phase === "grading") reopenMemo(companyId);
+  }, [rejected, phase, companyId]);
 
   return {
     record,
-    gradeError: phase === "grading" && job?.status === "error" ? (job.error ?? true) : null,
+    rejected: rejected && phase === "write",
+    gradeError: phase === "grading" && !rejected && job?.status === "error" ? (job.error ?? true) : null,
     submit: () => submitMemo(companyId),
-    retryGrading: () => startGrade(gradeKey, payload, onGraded, gradeMemo),
+    retryGrading: () => startGrade(gradeKey, payload, onGraded, options),
     scoreYourself: () => {
       cancelGrade(gradeKey);
       startSelfScore(companyId);

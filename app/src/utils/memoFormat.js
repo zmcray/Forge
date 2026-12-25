@@ -58,6 +58,11 @@ export const MEMO_SECTIONS = [
 export const MIN_SECTION_WORDS = 8;
 export const MAX_SECTION_CHARS = 1500;
 
+/** Largest believable price for this market, in $M and turns. Above it the entry is in $K. */
+export const PRICE_LIMITS = { ebitda: 100, multiple: 100, ev: 1000 };
+export const isPriceAmount = (key, value) =>
+  Number.isFinite(value) && value > 0 && value <= PRICE_LIMITS[key];
+
 export const countWords = (text) => text.trim().split(/\s+/).filter(Boolean).length;
 
 const amount = (value) => (Number.isFinite(value) ? value : null);
@@ -111,6 +116,10 @@ function priceProblem(memo, askingPrice) {
   if (given.length < 3) return "Enter the EBITDA, the multiple and the enterprise value.";
   if (given.some((part) => part <= 0))
     return "EBITDA, multiple and enterprise value must be above zero.";
+  if (!isPriceAmount("multiple", memo.multiple))
+    return `Enter the multiple in turns of EBITDA, such as 5.5. The most this form takes is ${PRICE_LIMITS.multiple}x.`;
+  if (!isPriceAmount("ebitda", memo.ebitda) || !isPriceAmount("ev", memo.ev))
+    return "Enter EBITDA and enterprise value in $M, not $K. $5,500K is 5.5.";
   const { product, ties } = tieOut(memo);
   if (!ties) {
     return `The price does not tie: ${formatValue(memo.multiple, "x")} times ${formatValue(memo.ebitda, "$M")} is ${formatValue(roundMoney(product), "$M")}, not ${formatValue(memo.ev, "$M")}.`;
@@ -137,14 +146,23 @@ function sectionProblem({ title, maxWords }, text) {
   return null;
 }
 
-/** What stops the memo from being submitted: `[{ field, message }]`, in reading order. */
-export function memoProblems(memo, askingPrice) {
+/**
+ * What stops the memo from being submitted: `[{ field, message }]`, in reading
+ * order. `unreadable` labels a price field holding text that is not a number: the
+ * memo has it as blank, which a pass would otherwise allow.
+ */
+export function memoProblems(memo, askingPrice, unreadable) {
   const found = [
     {
       field: "recommendation",
       message: memo.recommendation ? null : "Choose a recommendation.",
     },
-    { field: "numbers", message: priceProblem(memo, askingPrice) },
+    {
+      field: "numbers",
+      message: unreadable
+        ? `${unreadable}: enter one number, not text or a range.`
+        : priceProblem(memo, askingPrice),
+    },
     ...MEMO_SECTIONS.map((section) => ({
       field: section.key,
       message: sectionProblem(section, memo.sections[section.key]),

@@ -5,6 +5,7 @@ import { isRecord } from "../utils/normalizeRecordMap";
 /**
  * One set of rulings per company in `forge-addbacks`, saved on every change.
  * `run` counts restarts, so a stale tab cannot commit rulings to a newer run.
+ * `firstScore` outlives restarts: it is the score that counts.
  */
 const store = createProgressStore({ storageKey: "forge-addbacks", containerKey: "companies" });
 
@@ -19,14 +20,17 @@ function normalizeEntry(raw) {
   };
 }
 
+const scoreOrNull = (n) => (Number.isInteger(n) && n >= 1 && n <= 5 ? n : null);
+
 function normalize(raw) {
   const rulings = isRecord(raw.rulings) ? Object.entries(raw.rulings) : [];
-  const scored = Number.isInteger(raw.score) && raw.score >= 1 && raw.score <= 5;
+  const score = scoreOrNull(raw.score);
   return {
     rulings: Object.fromEntries(
       rulings.filter(([, entry]) => isRecord(entry)).map(([id, entry]) => [id, normalizeEntry(entry)]),
     ),
-    score: scored ? raw.score : null,
+    score,
+    firstScore: scoreOrNull(raw.firstScore) ?? score,
     run: Number.isInteger(raw.run) ? raw.run : 0,
     retry: raw.retry === true,
   };
@@ -52,18 +56,17 @@ export function commitRun(companyId, run, score) {
     const current = normalize(existing);
     if (current.score !== null || current.run !== run) return {};
     closed = true;
-    return { score };
+    return { score, firstScore: current.firstScore ?? score };
   });
   return closed;
 }
 
 /** Start over. The answers have been seen, so the next run is a retry. */
 export function restartAddBacks(companyId) {
-  store.patchRecord(companyId, (existing) => ({
-    ...normalize({}),
-    run: normalize(existing).run + 1,
-    retry: true,
-  }));
+  store.patchRecord(companyId, (existing) => {
+    const { run, firstScore } = normalize(existing);
+    return { ...normalize({}), run: run + 1, firstScore, retry: true };
+  });
 }
 
 export function addBackStatus(record) {

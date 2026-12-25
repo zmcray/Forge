@@ -1,28 +1,14 @@
-import { useState } from "react";
 import { createPortal } from "react-dom";
 import { restartMemo, reviseMemo } from "../../hooks/useMemoProgress";
 import { isDenseMemo, memoToMarkdown } from "../../utils/memoFormat";
+import ConfirmRestart from "../practice/ConfirmRestart";
 import Icon from "../practice/Icon";
 import useCopyText from "../practice/useCopyText";
 import MemoPage from "./MemoPage";
-import { PRIMARY, QUIET, SECONDARY } from "./styles";
+import { PRIMARY, SECONDARY } from "./styles";
 import "./memoPrint.css";
 
 const COPY_LABELS = { copied: "Copied", failed: "Copy failed" };
-
-function StartOver({ onConfirm }) {
-  const [asking, setAsking] = useState(false);
-  if (!asking) {
-    return <button onClick={() => setAsking(true)} className={QUIET}>Start over</button>;
-  }
-  return (
-    <span className="flex flex-wrap items-center gap-2 text-sm text-on-surface-variant">
-      Clear this memo? Your scores are kept.
-      <button autoFocus onClick={onConfirm} className={SECONDARY}>Yes, clear it</button>
-      <button onClick={() => setAsking(false)} className={QUIET}>Keep it</button>
-    </span>
-  );
-}
 
 /** What to do with a finished memo. Also mounts the print page, hidden on screen. */
 export default function MemoActions({ company, record }) {
@@ -40,7 +26,13 @@ export default function MemoActions({ company, record }) {
       <button onClick={() => window.print()} className={SECONDARY}>
         <Icon name="print" /> Print
       </button>
-      <StartOver onConfirm={() => restartMemo(company.id)} />
+      <ConfirmRestart
+        label="Start over"
+        question="Clear this memo? Your scores are kept."
+        yes="Yes, clear it"
+        no="Keep it"
+        onConfirm={() => restartMemo(company.id)}
+      />
       {createPortal(
         <div id="memo-print" data-dense={isDenseMemo(memo)}>
           <MemoPage company={company} memo={memo} submittedAt={submittedAt} />

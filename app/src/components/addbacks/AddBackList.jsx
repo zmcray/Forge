@@ -4,7 +4,7 @@ import { buildAddBackCase } from "../../data/addBackCases";
 import { dealExercise } from "../../data/dealExercises";
 import useAddBackProgress, { addBackStatus } from "../../hooks/useAddBackProgress";
 import { bridgeSchedule, formatMoney } from "../../utils/addBackMath";
-import { getScoreChipClass } from "../../utils/format";
+import ExerciseScore from "../practice/ExerciseScore";
 
 const CASES = COMPANIES.map((company) => ({ company, schedule: buildAddBackCase(company) }));
 const { path, title } = dealExercise("add-back");
@@ -12,11 +12,16 @@ const CHIP = "text-xs font-semibold px-2 py-0.5 rounded whitespace-nowrap";
 
 function Status({ record, bridge }) {
   const status = addBackStatus(record);
-  if (status === "finished") {
-    return <span className={`${CHIP} ${getScoreChipClass(record.score, { warnAt: 2 })}`}>{record.score}/5</span>;
-  }
-  const label = status === "started" ? `${bridge.ruled} of ${bridge.amounts.length} ruled` : "Not started";
-  return <span className={`${CHIP} bg-surface-container-high text-on-surface-variant`}>{label}</span>;
+  const label = status === "started" ? `${bridge.ruled} of ${bridge.amounts.length} ruled`
+    : record.firstScore === null ? "Not started" : "Rulings cleared";
+  return (
+    <span className="flex flex-wrap justify-end items-center gap-1.5">
+      {status !== "finished" && (
+        <span className={`${CHIP} bg-surface-container-high text-on-surface-variant`}>{label}</span>
+      )}
+      <ExerciseScore first={record.firstScore} latest={record.score} retry={record.retry} warnAt={2} />
+    </span>
+  );
 }
 
 /** `unknown` is set when the address named a company that has no schedule. */

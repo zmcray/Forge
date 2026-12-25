@@ -141,6 +141,9 @@ export function maxEntryMultiple({ a, entry, exit }) {
   return price / a.ebitda;
 }
 
+/** That multiple to one decimal, rounded down so that paying it still clears the hurdle. */
+export const statedMaxMultiple = (model) => Math.floor(maxEntryMultiple(model) * 10 + 1e-9) / 10;
+
 /** The weakest year of (EBITDA - capex - taxes) / interest, or null once there is no interest. */
 export function lowestCoverage({ years }) {
   const covered = years

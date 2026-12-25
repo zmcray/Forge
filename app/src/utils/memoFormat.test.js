@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  MAX_SECTION_CHARS, MEMO_SECTIONS, countWords, isDenseMemo, memoProblems, memoToMarkdown, memoToPlainText,
+  MAX_SECTION_CHARS, MEMO_SECTIONS, PRICE_LIMITS, countWords, isDenseMemo, memoProblems, memoToMarkdown, memoToPlainText,
   normalizeMemo, tieOut,
 } from "./memoFormat";
+import { COMPANIES } from "../data/companies";
+import { askingPrice } from "../data/memoCases";
 
 const words = (n) => Array(n).fill("word").join(" ");
 const good = (change = {}) =>
@@ -59,6 +61,26 @@ describe("memoProblems", () => {
     expect(messages(good(pass))).toEqual([]);
     expect(messages(good({ ...pass, ev: 12 }))).toHaveLength(1);
     expect(messages(good({ ...pass, recommendation: "lower" }))).toHaveLength(1);
+  });
+
+  it("catches a price typed in $K, or a runaway multiple", () => {
+    expect(messages(good({ multiple: 6, ebitda: 5500, ev: 33000 }))).toEqual([
+      "Enter EBITDA and enterprise value in $M, not $K. $5,500K is 5.5.",
+    ]);
+    expect(messages(good({ multiple: 5500, ebitda: 6, ev: 33000 }))[0]).toMatch(/multiple in turns/);
+    const { ebitda, multiple, ev } = PRICE_LIMITS;
+    for (const c of COMPANIES) {
+      const ask = askingPrice(c);
+      expect([ask.ebitda < ebitda / 2, ask.multiple < multiple / 2, ask.ev < ev / 2]).toEqual([true, true, true]);
+      expect(ask.ebitda * 1000).toBeGreaterThan(ebitda);
+    }
+  });
+
+  it("blocks a pass whose price field cannot be read", () => {
+    const pass = good({ recommendation: "pass", ebitda: null, multiple: null, ev: null });
+    expect(memoProblems(pass, 19.5, "Multiple")).toEqual([
+      { field: "numbers", message: "Multiple: enter one number, not text or a range." },
+    ]);
   });
 
   it("rejects zero and negative prices", () => {

@@ -57,23 +57,60 @@ describe("hand rounding", () => {
   });
 });
 
-describe("common mistakes are caught on every case", () => {
-  it.each(cases)("%s", (_, m) => {
+describe("one rounded line among precise ones", () => {
+  it.each(cases)("%s passes at one or two decimals", (_, m) => {
     const key = keyValues(m);
     STAGES.forEach(({ lines }, stage) => {
-      const right = workByHand(m, 2);
-      for (const line of lines) {
-        for (const [calc, message] of line.slips ?? []) {
-          const wrong = calc(key, m);
-          const same = Math.abs(wrong - key[line.id]) < (line.unit === "%" ? 1.5 : line.unit === "x" ? 0.12 : Math.max(0.1, key[line.id] * 0.016));
-          if (same) continue; // the slip makes no real difference in this case
-          const graded = gradeStage(stage, m, { ...right, [line.id]: wrong.toFixed(2) });
-          const result = graded.find((l) => l.id === line.id);
-          expect([line.id, message, result.status]).toEqual([line.id, message, "missed"]);
-          expect(result.slip).toBeTruthy();
+      for (const others of [1, 2, 6]) {
+        const rest = Object.fromEntries(lines.map((l) => [l.id, key[l.id].toFixed(others)]));
+        for (const line of lines) {
+          for (const decimals of [1, 2]) {
+            const typed = key[line.id].toFixed(decimals);
+            const s = statuses(gradeStage(stage, m, { ...rest, [line.id]: typed }));
+            expect([line.id, typed, s[line.id]]).toEqual([line.id, typed, "right"]);
+          }
         }
       }
     });
+  });
+});
+
+describe("common mistakes are caught on every case", () => {
+  // Typed to two decimals. A slip that prints as the right figure is right; anything else is a miss.
+  it.each(cases)("%s", (_, m) => {
+    const key = keyValues(m);
+    const right = workByHand(m, 2);
+    STAGES.forEach(({ lines }, stage) => {
+      for (const line of lines) {
+        for (const [calc, message] of line.slips ?? []) {
+          const typed = calc(key, m).toFixed(2);
+          const result = gradeStage(stage, m, { ...right, [line.id]: typed }).find((l) => l.id === line.id);
+          const same = typed === key[line.id].toFixed(2);
+          expect([line.id, message, result.status]).toEqual([line.id, message, same ? "right" : "missed"]);
+          // Two slips can print alike on a small company; either hint is fair.
+          const alike = line.slips.filter(([other]) => other(key, m).toFixed(2) === typed).map(([, hint]) => hint);
+          if (same) expect(result.slip).toBeNull();
+          else expect(alike).toContain(result.slip);
+        }
+      }
+    });
+  });
+
+  it("catches a slip that sits inside the pass band", () => {
+    const right = workByHand(model, 2);
+    const graded = gradeStage(0, model, { ...right, uses: "34.16" }).find((l) => l.id === "uses");
+    expect(graded).toMatchObject({ status: "missed", slip: "This leaves out the minimum cash funded at close." });
+    expect(statuses(gradeStage(0, model, { ...right, uses: "34.6" })).uses).toBe("right");
+  });
+
+  it("carries a wrong exit equity into MOIC instead of charging it twice", () => {
+    for (const [, m] of cases) {
+      const key = keyValues(m);
+      const wrong = key.exitEv.toFixed(2);
+      const moic = (Number(wrong) / m.entry.equity).toFixed(2);
+      const s = statuses(gradeStage(3, m, { ...workByHand(m, 2), exitEquity: wrong, moic }));
+      expect(s.moic).not.toBe("missed");
+    }
   });
 
   it("always sees price less debt as the wrong equity check", () => {

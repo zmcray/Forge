@@ -4,7 +4,7 @@ import { LBO_CASES } from "../data/lboCases";
 import { QUICK_SCREENS } from "../data/quickScreen";
 import {
   DRIVERS, buildCaseModel, buildModel, irrPercent, irrSensitivity, lboInputs,
-  lowestCoverage, maxEntryMultiple, roundToTotal, sweep,
+  lowestCoverage, maxEntryMultiple, roundToTotal, statedMaxMultiple, sweep,
 } from "./lboMath";
 
 // Round numbers, worked by hand: $100M revenue, $20M EBITDA, no fees.
@@ -142,6 +142,15 @@ describe("debrief figures", () => {
     const m = buildCaseModel(company);
     const top = maxEntryMultiple(m);
     expect(buildModel({ ...m.a, entryMultiple: top }).exit.irr).toBeCloseTo(m.a.hurdle, 6);
+  });
+
+  it.each(cases)("%s: the stated maximum clears the hurdle, and a tenth more does not", (_, company) => {
+    const m = buildCaseModel(company);
+    const irrAt = (entryMultiple) => buildModel({ ...m.a, entryMultiple }).exit.irr;
+    // Debt is set from EBITDA, so it stays the same.
+    expect(irrAt(statedMaxMultiple(m))).toBeGreaterThanOrEqual(m.a.hurdle);
+    expect(irrAt(statedMaxMultiple(m) + 0.1)).toBeLessThan(m.a.hurdle);
+    if (m.clearsHurdle) expect(statedMaxMultiple(m)).toBeGreaterThanOrEqual(m.a.entryMultiple);
   });
 
   it("centres the sensitivity on the case and moves the right way", () => {

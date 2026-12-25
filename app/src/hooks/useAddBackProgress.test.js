@@ -23,7 +23,7 @@ describe("useAddBackProgress", () => {
   });
 
   it("starts empty", () => {
-    expect(read()).toEqual({ rulings: {}, score: null, run: 0, retry: false });
+    expect(read()).toEqual({ rulings: {}, score: null, firstScore: null, run: 0, retry: false });
     expect(addBackStatus(read())).toBe("new");
   });
 
@@ -53,15 +53,16 @@ describe("useAddBackProgress", () => {
   it("restart clears the work, marks a retry, and blocks a commit from the old run", () => {
     commitRun(ID, 0, 4);
     restartAddBacks(ID);
-    expect(read()).toEqual({ rulings: {}, score: null, run: 1, retry: true });
+    expect(read()).toEqual({ rulings: {}, score: null, firstScore: 4, run: 1, retry: true });
     expect(commitRun(ID, 0, 5)).toBe(false);
     expect(commitRun(ID, 1, 5)).toBe(true);
+    expect(read()).toMatchObject({ score: 5, firstScore: 4 });
   });
 
   it("collapses corrupt records to safe values", () => {
     seed({ rulings: { a: null, b: { ruling: "maybe", amount: "9", reason: 4 } }, score: 11, run: "x" });
     expect(read()).toEqual({
-      rulings: { b: { ruling: null, amount: null, reason: "" } }, score: null, run: 0, retry: false,
+      rulings: { b: { ruling: null, amount: null, reason: "" } }, score: null, firstScore: null, run: 0, retry: false,
     });
     seed({ rulings: "junk" });
     expect(read().rulings).toEqual({});

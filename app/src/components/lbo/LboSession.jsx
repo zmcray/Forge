@@ -4,6 +4,7 @@ import { LBO_CASES } from "../../data/lboCases";
 import { dealAtomId } from "../../data/dealExercises";
 import { useScoringDispatch, useScoringState } from "../../contexts/ScoringContext";
 import { hasScored } from "../../hooks/useConsultProgress";
+import { focusContent } from "../../hooks/useFocusOnChange";
 import useLboProgress, { DEBRIEF, goToLboStage, recordLbo, startLbo } from "../../hooks/useLboProgress";
 import { buildCaseModel } from "../../utils/lboMath";
 import { STAGES } from "../../utils/lboLines";
@@ -19,6 +20,8 @@ import StageWork from "./StageWork";
 import { CARD, PRIMARY } from "./styles";
 
 const TYPE = "paper-lbo";
+// The second press of a double click lands on whatever the new view puts there.
+const DOUBLE_CLICK_MS = 500;
 
 /** Log the finished run. Safe to run on every load: recordLbo lets one through. */
 function useRecordRun(company, record, run, model) {
@@ -52,11 +55,17 @@ export default function LboSession({ company }) {
   // Each new view starts at its heading, for the keyboard and the screen reader.
   const view = `${started}/${stage}/${stage < committed}`;
   const lastView = useRef(view);
+  const viewChangedAt = useRef(-Infinity);
   useEffect(() => {
     if (lastView.current === view) return;
     lastView.current = view;
-    heading.current?.focus();
-  }, [view]);
+    viewChangedAt.current = performance.now();
+    if (!started) document.documentElement.scrollTop = 0; // cleared from the foot of the debrief
+    focusContent(heading.current);
+  }, [view, started]);
+  const openBrief = () => {
+    if (performance.now() - viewChangedAt.current > DOUBLE_CLICK_MS) setBriefOpen(true);
+  };
 
   const { setup, lesson } = LBO_CASES[company.id];
   const brief = { inputs: model.a, setup };
@@ -104,7 +113,7 @@ export default function LboSession({ company }) {
           </div>
           <div className="lg:hidden sticky bottom-0 z-20 -mx-4 md:-mx-8 mt-4 px-4 py-2 bg-surface border-t border-outline-variant/50 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
             <button
-              onClick={() => setBriefOpen(true)}
+              onClick={openBrief}
               className="w-full min-h-11 inline-flex items-center justify-center gap-1.5 text-sm font-semibold rounded-lg bg-surface-container-high text-on-surface"
             >
               <Icon name="description" /> Deal brief

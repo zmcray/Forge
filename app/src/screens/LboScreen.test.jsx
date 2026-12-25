@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { Routes, Route } from "react-router-dom";
 import { renderWithProviders } from "../test/renderWithProviders";
@@ -157,6 +157,40 @@ describe("paper LBO", () => {
     finish();
     await waitFor(() => expect(log()[0].retries).toHaveLength(1));
     expect(log()[0].questions).toHaveLength(1);
+  });
+
+  it("lists the first score through a redo, with the latest beside it", async () => {
+    const first = { started: true, runId: "a", committed: 4, stage: 4, score: 2, recorded: true, verdict: {},
+      inputs: Object.fromEntries(Object.entries(KEY).map(([id, value]) => [id, value.toFixed(2)])) };
+    localStorage.setItem("forge-lbo", JSON.stringify({ companies: { "summit-hvac": first } }));
+    const card = () => screen.getByRole("link", { name: /summit mechanical/i });
+    render();
+    click("Start this deal again");
+    click("Keep them");
+    expect(screen.getByRole("button", { name: "Start this deal again" })).toHaveFocus();
+    click("Start this deal again");
+    click("Yes, start again");
+    reload("/lbo");
+    expect(card()).toHaveTextContent("Figures cleared2/5");
+    reload();
+    finish();
+    await waitFor(() => expect(stored().recorded).toBe(true));
+    reload("/lbo");
+    expect(within(card()).getByText("2/5")).toBeInTheDocument();
+    expect(within(card()).getByText("Latest 5/5")).toBeInTheDocument();
+  });
+
+  it("does not open the deal brief on the second press of a double click", () => {
+    const now = vi.spyOn(performance, "now").mockReturnValue(1000);
+    render();
+    click("Start the model");
+    now.mockReturnValue(1200);
+    click(/Deal brief/);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    now.mockReturnValue(1600);
+    click(/Deal brief/);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    now.mockRestore();
   });
 
   it.each([

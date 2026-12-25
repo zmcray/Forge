@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useScoringState } from "../../contexts/ScoringContext";
+import { focusContent } from "../../hooks/useFocusOnChange";
 import { askingPrice } from "../../data/memoCases";
 import { formatValue } from "../../utils/format";
 import { caseAnswers } from "../../utils/memoAnswers";
@@ -26,7 +27,7 @@ export default function MemoSession({ company }) {
   useEffect(() => {
     if (shownPhase.current === phase) return;
     shownPhase.current = phase;
-    headingRef.current?.focus();
+    focusContent(headingRef.current);
   }, [phase]);
 
   return (
@@ -43,7 +44,7 @@ export default function MemoSession({ company }) {
       </header>
       {phase === "write" && (
         <div className="lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-6 items-start">
-          <MemoEditor company={company} record={record} ask={ask} onSubmit={run.submit} headingRef={headingRef} />
+          <MemoEditor company={company} record={record} ask={ask} rejected={run.rejected} onSubmit={run.submit} headingRef={headingRef} />
           <MemoSources company={company} answers={answers} />
         </div>
       )}

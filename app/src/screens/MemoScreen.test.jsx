@@ -117,6 +117,21 @@ describe("writing", () => {
   });
 });
 
+describe("a pass", () => {
+  it("does not submit with a multiple it cannot read", () => {
+    seed({ memo: { ...memo, recommendation: "pass", ebitda: null, multiple: null, ev: null } });
+    open();
+    fireEvent.change(screen.getByLabelText("Multiple (x)"), { target: { value: "5-6x" } });
+    submit();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Multiple: enter one number");
+    expect(screen.getByLabelText("Multiple (x)")).toHaveFocus();
+    fireEvent.change(screen.getByLabelText("Multiple (x)"), { target: { value: "" } });
+    submit();
+    expect(stored().phase).toBe("grading");
+  });
+});
+
 describe("grading", () => {
   it("sends only the memo and the id, then records one score", async () => {
     seed({ memo });
@@ -182,6 +197,9 @@ describe("grading", () => {
     fetchMock.mockImplementation(() => reply(grade(5)));
     submit();
     await screen.findByRole("heading", { name: /scored 5/ });
+    fireEvent.click(screen.getByRole("button", { name: "Start over" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keep it" }));
+    expect(screen.getByRole("button", { name: "Start over" })).toHaveFocus();
     expect(screen.getByText(/Up from 4\/5 the first time/)).toBeTruthy();
     expect(scores()).toHaveLength(1);
     expect(retries()).toHaveLength(1);
@@ -203,6 +221,21 @@ describe("when grading fails", () => {
     expect(document.body.textContent).not.toContain(reference());
     fetchMock.mockImplementation(() => reply(grade(4)));
     fireEvent.click(screen.getByRole("button", { name: "Try grading again" }));
+    await screen.findByRole("heading", { name: /scored 4/ });
+    expect(scores()).toHaveLength(1);
+  });
+
+  it("sends a refused memo back to the editor, with no retry offered", async () => {
+    fetchMock.mockImplementation(() => reply({ error: "Invalid ev" }, 400));
+    open();
+    submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("could not accept this memo");
+    expect(screen.getByRole("heading", { name: "Your memo" })).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Try grading again" })).toBeNull();
+    expect(screen.getByLabelText("Thesis").value).toBe(TEXT);
+    expect(stored().retry).toBeFalsy();
+    fetchMock.mockImplementation(() => reply(grade(4)));
+    submit();
     await screen.findByRole("heading", { name: /scored 4/ });
     expect(scores()).toHaveLength(1);
   });

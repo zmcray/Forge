@@ -489,10 +489,9 @@ const cache = new Map();
 export function memoCase(companyId) {
   if (!cache.has(companyId)) {
     const company = COMPANIES.find((c) => c.id === companyId);
-    cache.set(
-      companyId,
-      company && Object.hasOwn(NOTES, companyId) ? buildCase(company) : null,
-    );
+    // Not cached: unknown ids come from requests and would pile up.
+    if (!company || !Object.hasOwn(NOTES, companyId)) return null;
+    cache.set(companyId, buildCase(company));
   }
   return cache.get(companyId);
 }

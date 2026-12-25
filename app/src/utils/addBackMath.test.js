@@ -35,6 +35,15 @@ describe("amountFor", () => {
   });
 });
 
+describe("net error", () => {
+  it("leaves out what sits inside an accepted range, like the two totals", () => {
+    const inRange = grade({ comp: resize(1.6) });
+    expect(inRange).toMatchObject({ over: 0, under: 0, net: 0 });
+    // $0.1M high inside the range and $0.4M cut: the total is $0.3M low, the mistakes $0.4M.
+    expect(grade({ comp: resize(1.6), perks: reject })).toMatchObject({ over: 0, under: 0.4, net: -0.4 });
+  });
+});
+
 describe("amountError", () => {
   it("keeps a resize between nothing and the seller's claim", () => {
     expect(amountError(comp, 1.5, 4)).toBeNull();

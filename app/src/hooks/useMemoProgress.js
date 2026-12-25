@@ -61,6 +61,12 @@ function stored(companyId) {
   return normalize(saved.companies?.[companyId]);
 }
 
+/** Whether this submission still waits for its grade, whichever tab is asking. */
+export function isAwaitingGrade(companyId, runId) {
+  const record = stored(companyId);
+  return record.runId === runId && record.phase === "grading";
+}
+
 /** Change the memo being written. A no-op once it has been submitted. */
 export function editMemo(companyId, change) {
   const { phase, memo } = current(companyId);

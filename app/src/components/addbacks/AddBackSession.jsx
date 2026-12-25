@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { dealAtomId, dealExercise } from "../../data/dealExercises";
 import { useScoringDispatch, useScoringState } from "../../contexts/ScoringContext";
+import useFocusOnChange from "../../hooks/useFocusOnChange";
 import useAddBackProgress, { commitRun, saveRuling } from "../../hooks/useAddBackProgress";
 import { hasScored } from "../../hooks/useConsultProgress";
 import { answerText, bridgeSchedule, buildFeedback, formatMoney, gradeSchedule } from "../../utils/addBackMath";
@@ -14,7 +15,7 @@ import AddBackResults from "./AddBackResults";
 import AdjustmentCard from "./AdjustmentCard";
 import BridgePanel from "./BridgePanel";
 
-const { type, path } = dealExercise("add-back");
+const { type, path, title } = dealExercise("add-back");
 
 function Workspace({ company, schedule, rulings, onSubmit }) {
   const { items, multiple } = schedule;
@@ -93,6 +94,7 @@ export default function AddBackSession({ company, schedule }) {
   const { sessions } = useScoringState();
   const [justSubmitted, setJustSubmitted] = useState(false);
   const atomId = dealAtomId(type, company.id);
+  const topRef = useFocusOnChange(record.run); // a new run starts at the top
 
   const submit = () =>
     recordOnce(atomId, () => {
@@ -115,7 +117,7 @@ export default function AddBackSession({ company, schedule }) {
     });
 
   return (
-    <div className="max-w-7xl">
+    <div ref={topRef} tabIndex={-1} role="group" aria-label={`${company.name}: ${title}`} className="max-w-7xl scroll-mt-24 focus:outline-none">
       <Link to={path} className="inline-flex items-center min-h-10 text-sm text-on-surface-variant hover:text-on-surface underline underline-offset-4">
         All companies
       </Link>

@@ -6,26 +6,25 @@ import {
   MAX_SECTION_CHARS,
   MEMO_SECTIONS,
   RECOMMENDATIONS,
+  isPriceAmount,
   normalizeMemo,
 } from "../src/utils/memoFormat.js";
 
-const MAX_AMOUNT = 10000; // $M or turns
+const MAX_ID_LENGTH = 100;
 
 export const config = { maxDuration: 30 };
 
-const isAmount = (value) =>
-  value === null || (Number.isFinite(value) && value > 0 && value <= MAX_AMOUNT);
-
 /** The name of the first bad field, or null. */
 function invalidField({ companyId, memo }) {
-  if (typeof companyId !== "string" || !memoCase(companyId)) return "companyId";
+  if (typeof companyId !== "string" || companyId.length > MAX_ID_LENGTH) return "companyId";
+  if (!memoCase(companyId)) return "companyId";
   if (!memo || typeof memo !== "object" || Array.isArray(memo)) return "memo";
   if (typeof memo.recommendation !== "string") return "recommendation";
   if (!Object.hasOwn(RECOMMENDATIONS, memo.recommendation)) return "recommendation";
   for (const key of ["ebitda", "multiple", "ev"]) {
-    if (!isAmount(memo[key])) return key;
     // Only a pass may leave the price out.
-    if (memo[key] === null && memo.recommendation !== "pass") return key;
+    if (memo[key] === null && memo.recommendation === "pass") continue;
+    if (!isPriceAmount(key, memo[key])) return key;
   }
   for (const { key } of MEMO_SECTIONS) {
     const text = memo.sections?.[key];

@@ -137,6 +137,7 @@ forge/
       evaluate.js                 # Vercel serverless: Claude-powered qualitative eval
       chat.js                     # Vercel serverless: LLM chat with SSE streaming
       generate.js                 # Vercel serverless: LLM company profile generation
+      memo.js                     # Vercel serverless: rubric grading for the IC memo
     src/
       contexts/
         ScoringContext.jsx        # State/dispatch split context for scoring data
@@ -151,6 +152,10 @@ forge/
         playbooks.js              # Operational playbook content
         scenarios.js              # 5 scenario overlays (what-if variations)
         comparisons.js            # Cross-company comparison data
+        dealExercises.js          # The three deal exercises: type, path, title
+        lboCases.js               # Paper LBO assumptions per company
+        addBackCases.js           # Add-back schedules, evidence and rulings per company
+        memoCases.js              # Reference IC memo and price range per company
       components/
         AppShell.jsx              # Sidebar nav + glassmorphism header (collapsible, mobile)
         FinancialTable.jsx        # Income statement, balance sheet, cash flow, key metrics
@@ -172,6 +177,7 @@ forge/
                                   #   ConceptCard/List, LeverCard/List, Bridge* (calculator,
                                   #   waterfall, sliders, exercise), PlaybookDetail/List,
                                   #   ChatDrawer/ChatMessage, ComparisonList/View, NotesBlock, ...
+        lbo/, addbacks/, memo/    # One folder per deal exercise: list, session, results
         onboarding/               # IntroSequence, SmartHomeRecommendations, SoftGate
       hooks/
         useScoring.js             # localStorage persistence, sessions, streak, weak spots
@@ -184,6 +190,7 @@ forge/
         usePlaybookProgress.js    # Playbook progress tracking
         useChatContext.js         # Builds chat system-prompt context
         useChatMode.js            # Chat mode state (socratic vs direct)
+        useLboProgress.js         # Paper LBO runs (also useAddBackProgress, useMemoProgress)
         useOnboarding.js          # Onboarding flow state
         useTheme.js               # Dark mode toggle
         useNotes.js               # Per-lesson notes
@@ -193,6 +200,9 @@ forge/
         evaluateAnswer.js         # Client-side handler for /api/evaluate
         buildCompanyContext.js    # Company summary string for LLM context
         bridgeMath.js             # Value bridge calculations
+        lboMath.js                # Paper LBO model (lboLines: the lines, lboGrading: marking and score)
+        addBackMath.js            # Add-back bridge, dollar errors and score
+        memoFormat.js             # Memo sections, limits and checks, shared by the form and /api/memo
         resolveDataPath.js        # Dot-notation path resolution
       test/
         renderWithProviders.jsx   # Test helper with ScoringProvider + MemoryRouter
@@ -226,7 +236,18 @@ Users must enter an answer before revealing the model answer:
 - Model: claude-haiku-4-5 with structured JSON output
 - Returns: score (1-5), strengths[], gaps[], suggestion
 - Client: `utils/evaluateAnswer.js` handles fetch, `LLMFeedback.jsx` renders results
-- Auth: all three API handlers (evaluate, chat, generate) gate on `if (process.env.FORGE_AUTH_TOKEN)`; the `x-forge-token` header check is enforced only when the env var is set, in any environment (including production). When unset, endpoints are open. Client sends `VITE_FORGE_AUTH_TOKEN`, which is embedded in the public bundle: obfuscation, not auth.
+- Auth: all four API handlers (evaluate, chat, generate, memo) gate on `if (process.env.FORGE_AUTH_TOKEN)`; the `x-forge-token` header check is enforced only when the env var is set, in any environment (including production). When unset, endpoints are open. Client sends `VITE_FORGE_AUTH_TOKEN`, which is embedded in the public bundle: obfuscation, not auth.
+
+### Deal Exercises
+- Paper LBO (`/lbo`), add-back rulings (`/add-backs`), IC memo (`/memo`), each on all nine companies. One scored atom per run, `${type}-${companyId}`; a redo is a retry and the first score stands.
+- State: one record per company in `localStorage` under `forge-lbo`, `forge-addbacks` and `forge-memo`.
+- LBO and add-backs are graded in the browser. An LBO figure nearer to a known slip than to the key is a miss, even inside the pass band.
+
+### LLM Memo Grading
+- Endpoint: `app/api/memo.js` (POST). Model: claude-haiku-4-5, temperature 0, structured output. Request: `{ companyId, memo }`; rubric, facts and reference stay server-side (`api/_lib/memoGrading.js`).
+- Returns: `dimensions` (five, each quote, reason, fix, score), `summary`, `overall` (1-5).
+- One tab at a time grades a run (`isPending` in `utils/gradeRunner.js`). A 400 reopens the editor; other failures offer a retry or a self-score.
+- Same `FORGE_AUTH_TOKEN` gate as evaluate/chat/generate.
 
 ### LLM Chat (Learn + Practice)
 - Endpoint: `app/api/chat.js` (POST). Model: claude-haiku-4-5, max 1024 tokens.
@@ -261,7 +282,7 @@ Users must enter an answer before revealing the model answer:
 - Go/no-go decision with reasoning, results summary at end
 
 ### Navigation
-- React Router: /, /practice/:companyId, /progress, /learn, /quickfire
+- React Router: /, /practice/:companyId, /progress, /learn, /quickfire, /lbo, /add-backs, /memo (the last three also take /:companyId)
 - AppShell: collapsible sidebar (w-64 or w-16 icons-only), mobile hamburger
 - Cmd+K / Ctrl+K search modal
 

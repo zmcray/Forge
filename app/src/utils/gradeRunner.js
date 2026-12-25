@@ -22,8 +22,17 @@ export const subscribe = (listener) => {
   return () => listeners.delete(listener);
 };
 
-/** Start grading, superseding any earlier job under the same key. `grade` sends the payload. */
-export function startGrade(key, payload, onSuccess, grade = evaluateAnswer) {
+/** Run `work` while holding a cross-tab lock. Runs at once where locks are missing. */
+const withLock = (name, work) =>
+  navigator.locks?.request ? navigator.locks.request(name, work) : work();
+
+/**
+ * Start grading, superseding any earlier job under the same key. `grade` sends
+ * the payload. With `isPending`, one tab at a time grades this key: the others
+ * wait, then ask `isPending()` whether the run still needs a grade. A closed tab
+ * lets go of the lock, so a waiting one takes over.
+ */
+export function startGrade(key, payload, onSuccess, { grade = evaluateAnswer, isPending } = {}) {
   const token = {};
   const signature = JSON.stringify(payload);
   const settle = (job) => {
@@ -31,7 +40,7 @@ export function startGrade(key, payload, onSuccess, grade = evaluateAnswer) {
     publish(key, { token, signature, ...job });
   };
   publish(key, { token, signature, status: "loading", result: null });
-  grade(payload).then(
+  const send = () => grade(payload).then(
     (result) => {
       if (jobs.get(key)?.token !== token) return; // cancelled or superseded
       const succeed = () => settle({ status: "success", result });
@@ -44,20 +53,19 @@ export function startGrade(key, payload, onSuccess, grade = evaluateAnswer) {
       settle({ status: "error", result: null, error: err });
     },
   );
+  if (!isPending) return void send();
+  withLock(`forge-grade-call:${key}`, () => {
+    if (jobs.get(key)?.token !== token) return; // cancelled or superseded while waiting
+    return isPending() ? send() : settle({ status: "success", result: null });
+  });
 }
 
-/**
- * Run a check-then-record step for one run while holding a cross-tab lock, so
- * two tabs cannot both pass the check. Runs at once where locks are missing.
- */
-export function recordOnce(key, record) {
-  if (!navigator.locks?.request) return record();
-  return navigator.locks.request(`forge-grade:${key}`, record);
-}
+/** Run a check-then-record step for one run under a lock, so two tabs cannot both pass the check. */
+export const recordOnce = (key, record) => withLock(`forge-grade:${key}`, record);
 
 /** Start only if this exact request is not already known: used to resume after a reload. */
-export function ensureGrade(key, payload, onSuccess, grade) {
-  if (jobs.get(key)?.signature !== JSON.stringify(payload)) startGrade(key, payload, onSuccess, grade);
+export function ensureGrade(key, payload, onSuccess, options) {
+  if (jobs.get(key)?.signature !== JSON.stringify(payload)) startGrade(key, payload, onSuccess, options);
 }
 
 export const cancelGrade = (key) => publish(key, null);

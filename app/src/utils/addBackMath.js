@@ -102,6 +102,7 @@ export function gradeSchedule(schedule, rulings) {
     multiple,
     over,
     under,
+    net: toK(over - under),
     blanket,
     errorShare,
     score: scoreFor(errorShare),

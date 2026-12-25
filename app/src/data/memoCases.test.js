@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { COMPANIES } from "./companies";
 import { askingPrice, lboPrice, memoCase, memoNumbers, pricePosition, rangeText } from "./memoCases";
 import { QUICK_SCREENS, screenPrice } from "./quickScreen";
@@ -97,6 +97,14 @@ describe("memo references", () => {
       expect(allText(id)).toContain(fact);
       expect(JSON.stringify(byId(id))).toContain(fact);
     }
+  });
+
+  it("does not remember unknown ids", () => {
+    const set = vi.spyOn(Map.prototype, "set");
+    memoCase("made-up-id");
+    const keys = set.mock.calls.map(([key]) => key);
+    set.mockRestore();
+    expect(keys).not.toContain("made-up-id");
   });
 
   it("knows nothing about other ids", () => {

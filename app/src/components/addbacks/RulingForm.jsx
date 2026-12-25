@@ -14,7 +14,7 @@ const OFF_SCHEDULE = [
 ];
 
 const FIELD =
-  "w-full min-h-11 border border-outline-variant rounded-lg px-3 text-sm bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/80 focus:ring-2 focus:ring-primary focus:border-transparent";
+  "w-full min-h-11 border border-outline-variant rounded-lg px-3 text-sm bg-surface-container-lowest text-on-surface focus:ring-2 focus:ring-primary focus:border-transparent";
 
 function AmountField({ item, amount, reported, onChange }) {
   const id = useId();

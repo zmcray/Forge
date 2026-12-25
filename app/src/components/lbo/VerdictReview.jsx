@@ -1,4 +1,4 @@
-import { lowestCoverage, maxEntryMultiple } from "../../utils/lboMath";
+import { lowestCoverage, statedMaxMultiple } from "../../utils/lboMath";
 import { formatLine, money } from "../../utils/lboLines";
 import { DRIVER_LABELS } from "../../utils/lboGrading";
 import { StatusChip } from "./LineResult";
@@ -8,7 +8,7 @@ const MIN_COVERAGE = 1.25;
 
 function priceSentence(model) {
   const { a, exit, clearsHurdle } = model;
-  const top = maxEntryMultiple(model);
+  const top = statedMaxMultiple(model);
   const irr = formatLine(exit.irr, "%");
   if (clearsHurdle) {
     return `Do the deal. IRR is ${irr} against a ${a.hurdle}% hurdle, and you could pay up to ${top.toFixed(1)}x with the same debt before it fell to ${a.hurdle}%.`;

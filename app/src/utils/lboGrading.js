@@ -3,8 +3,9 @@
  *
  * A line counts when it matches the key, or when it matches what the learner's
  * own earlier figures in the same stage imply (an error is charged once, where
- * it was made). Each stage opens on the correct figures, so nothing carries
- * from one stage into the next.
+ * it was made). An answer nearer a known slip than a right figure is a miss,
+ * however small the gap. Each stage opens on the correct figures, so nothing
+ * carries from one stage into the next.
  *
  * Score: one point a line, three for the go or no-go call, two for the biggest
  * driver. 90% is a 5, 75% a 4, 55% a 3, 35% a 2, less is a 1. A wrong
@@ -40,18 +41,25 @@ export function lineBands(value, unit) {
   };
 }
 
-const bandOf = (answer, value, unit) =>
-  gradeNumeric(answer, { value, unit, bands: lineBands(value, unit) }).band;
-const passes = (answer, value, unit) => ["exact", "close"].includes(bandOf(answer, value, unit));
+const passes = (answer, value, unit) =>
+  ["exact", "close"].includes(gradeNumeric(answer, { value, unit, bands: lineBands(value, unit) }).band);
 
-/** The line most like this wrong turn, if the answer is close to one and it is not close to the right figure. */
-function findSlip(line, answer, given, model) {
-  const right = line.calc(given, model);
-  const match = (line.slips ?? []).find(([calc]) => {
-    const wrong = calc(given, model);
-    return !passes(wrong, right, line.unit) && passes(answer, wrong, line.unit);
-  });
-  return match?.[1] ?? null;
+/** How far rounding alone can move a figure typed to this many decimals. One decimal is always allowed. */
+const roundingRoom = (text) => 0.5 * 10 ** -Math.max(1, text.match(/\.(\d+)/)?.[1].length ?? 0) + 1e-9;
+
+/**
+ * The wrong turn this answer matches better than it matches a right figure, or
+ * null. Some slips land inside the pass band, so this is asked before the band.
+ * An answer that is a right figure, rounded, is never a slip.
+ */
+function findSlip(line, { answer, room, rights, bases, model }) {
+  const toRight = Math.min(...rights.map((right) => Math.abs(answer - right)));
+  if (toRight <= room) return null;
+  const nearest = (line.slips ?? [])
+    .flatMap(([calc, message]) => bases.map((v) => ({ message, wrong: calc(v, model) })))
+    .filter(({ wrong }) => passes(answer, wrong, line.unit) && Math.abs(answer - wrong) < toRight)
+    .sort((a, b) => Math.abs(answer - a.wrong) - Math.abs(answer - b.wrong))[0];
+  return nearest?.message ?? null;
 }
 
 /**
@@ -63,7 +71,8 @@ export function gradeStage(stageIndex, model, inputs) {
   const own = { ...key }; // earlier stages stay at the key
   let earlierMiss = false;
   return STAGES[stageIndex].lines.map((line) => {
-    const answer = parseNumericInput(String(inputs[line.id] ?? ""));
+    const text = String(inputs[line.id] ?? "");
+    const answer = parseNumericInput(text);
     const implied = line.calc(own, model);
     const graded = {
       id: line.id, label: line.label, unit: line.unit, answer, stage: stageIndex,
@@ -73,9 +82,11 @@ export function gradeStage(stageIndex, model, inputs) {
       earlierMiss = true;
       return { ...graded, status: "missed" };
     }
-    const matchesKey = passes(answer, key[line.id], line.unit);
-    const matchesOwn = passes(answer, implied, line.unit);
-    const slip = matchesKey || matchesOwn ? null : findSlip(line, answer, own, model);
+    const slip = findSlip(line, {
+      answer, room: roundingRoom(text), rights: [key[line.id], implied], bases: [own, key], model,
+    });
+    const matchesKey = !slip && passes(answer, key[line.id], line.unit);
+    const matchesOwn = !slip && passes(answer, implied, line.unit);
     own[line.id] = answer;
     if (matchesKey) return { ...graded, status: "right" };
     if (matchesOwn) {

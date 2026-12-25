@@ -131,6 +131,8 @@ describe("api/memo", () => {
     ["no body", null],
     ["unknown company", { ...body, companyId: "nope" }],
     ["inherited key as company", { ...body, companyId: "constructor" }],
+    ["a very long company id", { ...body, companyId: "x".repeat(101) }],
+    ["a price in $K", { ...body, memo: { ...memo, ebitda: 5500, multiple: 6, ev: 33000 } }],
     ["no memo", { companyId: "coastal-foods" }],
     ["bad recommendation", { ...body, memo: { ...memo, recommendation: "toString" } }],
     ["array recommendation", { ...body, memo: { ...memo, recommendation: ["lower"] } }],

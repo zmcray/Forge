@@ -5,6 +5,7 @@ import { dealExercise } from "../../data/dealExercises";
 import useAddBackProgress, { addBackStatus, restartAddBacks } from "../../hooks/useAddBackProgress";
 import { formatMoney, gradeSchedule } from "../../utils/addBackMath";
 import { formatMultiple, formatValue, getScoreChipClass } from "../../utils/format";
+import ConfirmRestart from "../practice/ConfirmRestart";
 import DealBridgeNote from "../practice/DealBridgeNote";
 import Icon from "../practice/Icon";
 import ResultItem from "./ResultItem";
@@ -12,13 +13,13 @@ import ResultItem from "./ResultItem";
 const { path } = dealExercise("add-back");
 const price = (ebitda, multiple) => formatValue(ebitda * multiple, "$M");
 
-function headline({ yours, supported, over, under, multiple }) {
+/** Net of the graded errors, so a ruling inside its accepted range counts as right here too. */
+function headline({ over, under, net, multiple }) {
   if (over === 0 && under === 0) return "You would pay for the earnings the evidence supports.";
-  const gap = Math.round((yours - supported) * 1000) / 1000;
-  if (gap === 0) return "Your total is right, but only because your mistakes cancel out.";
-  return gap > 0
-    ? `You would overpay by ${price(gap, multiple)}.`
-    : `You would bid ${price(-gap, multiple)} too low and could lose the deal.`;
+  if (net === 0) return "Your total holds up, but only because your mistakes cancel out.";
+  return net > 0
+    ? `You would overpay by ${price(net, multiple)}.`
+    : `You would bid ${price(-net, multiple)} too low and could lose the deal.`;
 }
 
 function Comparison({ grade }) {
@@ -74,13 +75,13 @@ function NextSteps({ companyId }) {
           Next: {next.name}
         </Link>
       )}
-      <button
-        onClick={() => restartAddBacks(companyId)}
-        className="min-h-11 px-4 text-sm font-semibold rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container-low"
-      >
-        Clear and try again
-      </button>
-      <p className="text-xs text-on-surface-variant">A second try is practice. Your first score stays.</p>
+      <ConfirmRestart
+        label="Clear and try again"
+        question="Clear these rulings? A second try is practice, so your first score stays."
+        yes="Yes, clear them"
+        no="Keep them"
+        onConfirm={() => restartAddBacks(companyId)}
+      />
     </div>
   );
 }
@@ -89,7 +90,8 @@ function NextSteps({ companyId }) {
 export default function AddBackResults({ company, schedule, record, focusOnMount }) {
   const heading = useRef(null);
   const grade = gradeSchedule(schedule, record.rulings);
-  const { rows, multiple, over, under, blanket } = grade;
+  const { rows, multiple, over, under, net, yours, supported, blanket } = grade;
+  const withinRange = Math.abs(yours - supported - net) > 0.0005;
   const correct = rows.filter((row) => row.verdict === "right").length;
 
   useEffect(() => {
@@ -110,7 +112,10 @@ export default function AddBackResults({ company, schedule, record, focusOnMount
           </span>
         </div>
         <Comparison grade={grade} />
-        <p className="text-xs text-on-surface-variant mt-2">Adjusted EBITDA, priced at {formatMultiple(multiple)}.</p>
+        <p className="text-xs text-on-surface-variant mt-2">
+          Adjusted EBITDA, priced at {formatMultiple(multiple)}.
+          {withinRange && " Part of the gap is inside an accepted range, so it is not counted as a mistake."}
+        </p>
         <div className="grid gap-3 sm:grid-cols-2 mt-4">
           <ErrorTotal
             icon="trending_up"

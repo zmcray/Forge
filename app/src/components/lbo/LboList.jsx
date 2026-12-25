@@ -1,13 +1,16 @@
 import { Link } from "react-router-dom";
 import { COMPANIES } from "../../data/companies";
 import { dealExercise } from "../../data/dealExercises";
-import { getScoreChipClass } from "../../utils/format";
 import { multiple, money } from "../../utils/lboLines";
 import { lboInputs } from "../../utils/lboMath";
 import useLboProgress, { lboStatus } from "../../hooks/useLboProgress";
-import { CHIP } from "./styles";
+import ExerciseScore from "../practice/ExerciseScore";
 
 const STATUS = { new: "Not started", started: "In progress", finished: "Finished" };
+const statusText = (record) => {
+  const status = lboStatus(record);
+  return status === "new" && record.firstScore !== null ? "Figures cleared" : STATUS[status];
+};
 
 export default function LboList() {
   const { title, description, minutes } = dealExercise("paper-lbo");
@@ -32,10 +35,8 @@ export default function LboList() {
                   {money(a.ebitda)} EBITDA at {multiple(a.entryMultiple)}, {multiple(a.leverage)} debt
                 </p>
                 <p className="mt-auto pt-3 flex items-center gap-2 text-sm font-semibold text-on-surface">
-                  {STATUS[lboStatus(record)]}
-                  {record.score !== null && (
-                    <span className={`${CHIP} ${getScoreChipClass(record.score)}`}>{record.score}/5</span>
-                  )}
+                  {statusText(record)}
+                  <ExerciseScore first={record.firstScore} latest={record.score} retry={record.retry} />
                 </p>
               </Link>
             </li>

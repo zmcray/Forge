@@ -3,7 +3,8 @@ import { COMPANIES } from "../../data/companies";
 import { dealExercise } from "../../data/dealExercises";
 import { askingPrice } from "../../data/memoCases";
 import useMemoProgress, { memoStatus } from "../../hooks/useMemoProgress";
-import { formatCurrency, formatValue, getScoreChipClass } from "../../utils/format";
+import ExerciseScore from "../practice/ExerciseScore";
+import { formatCurrency, formatValue } from "../../utils/format";
 
 const STATUS = {
   new: ["Not started", "Write the memo"],
@@ -14,7 +15,8 @@ const STATUS = {
 };
 
 function MemoCard({ company, record }) {
-  const [label, action] = STATUS[memoStatus(record)];
+  const status = memoStatus(record);
+  const [label, action] = STATUS[status];
   const ask = askingPrice(company);
   return (
     <Link
@@ -29,11 +31,7 @@ function MemoCard({ company, record }) {
       <span className="mt-auto flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="flex items-center gap-2 text-on-surface-variant">
           {label}
-          {record.firstScore !== null && (
-            <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${getScoreChipClass(record.firstScore)}`}>
-              {record.firstScore}/5
-            </span>
-          )}
+          <ExerciseScore first={record.firstScore} latest={record.score} retry={record.retry && status === "finished"} />
         </span>
         <span className="font-semibold text-primary">{action}</span>
       </span>

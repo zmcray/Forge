@@ -141,11 +141,63 @@ describe("AddBackScreen exercise", () => {
     expect(scores()[0].feedback.gaps).toHaveLength(2);
   });
 
+  it("never reports an overpayment the item totals do not show", async () => {
+    // High but inside its accepted range on one item, a little low on another.
+    const inRange = schedule.items.find((item) => item.range && !item.offSchedule);
+    const perks = schedule.items.find((item) => item.id === "owner-perks");
+    const type = (title, amount) => {
+      fireEvent.click(screen.getByRole("button", { name: title }));
+      fireEvent.click(screen.getByRole("radio", { name: /^Resize/ }));
+      fireEvent.change(screen.getByLabelText(/^Amount/), { target: { value: String(amount) } });
+    };
+    open();
+    ruleAll();
+    type(inRange.title, Math.max(...inRange.range));
+    type(perks.title, perks.supported - 0.005);
+    expect(Math.max(...inRange.range) - inRange.supported).toBeGreaterThan(0.005);
+    fireEvent.click(submitButton());
+    expect(await screen.findByRole("heading", { name: /^You would bid .* too low/ })).toBeInTheDocument();
+    expect(screen.getByText(/would not overpay on any item/)).toBeInTheDocument();
+    expect(screen.getByText(/inside an accepted range, so it is not counted/)).toBeInTheDocument();
+  });
+
+  it("asks before clearing, and keeps focus on the page either way", async () => {
+    open();
+    ruleAll({ "one-time": "accept" });
+    fireEvent.click(submitButton());
+    fireEvent.click(await screen.findByRole("button", { name: "Clear and try again" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keep them" }));
+    expect(screen.getByRole("button", { name: "Clear and try again" })).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Clear and try again" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, clear them" }));
+    expect(screen.getByRole("group", { name: /Add-back rulings/ })).toHaveFocus();
+  });
+
+  it("lists the first score, with the latest beside it", async () => {
+    open();
+    ruleAll({ "one-time": "accept" });
+    fireEvent.click(submitButton());
+    await waitFor(() => expect(scores()).toHaveLength(1));
+    const first = scores()[0].score;
+    expect(first).toBeLessThan(5);
+    fireEvent.click(screen.getByRole("button", { name: "Clear and try again" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, clear them" }));
+    ruleAll();
+    fireEvent.click(submitButton());
+    await waitFor(() => expect(scores("retries")).toHaveLength(1));
+    cleanup();
+    open("/add-backs");
+    const card = screen.getByRole("link", { name: /Vitality/ });
+    expect(within(card).getByText(`${first}/5`)).toBeInTheDocument();
+    expect(within(card).getByText("Latest 5/5")).toBeInTheDocument();
+  });
+
   it("files a second try under retries", async () => {
     open();
     ruleAll();
     fireEvent.click(submitButton());
     fireEvent.click(await screen.findByRole("button", { name: "Clear and try again" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, clear them" }));
     expect(screen.getByRole("status")).toHaveTextContent("0 of 6 ruled");
     ruleAll({ "one-time": "accept" });
     fireEvent.click(submitButton());
