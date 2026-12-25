@@ -1,12 +1,14 @@
-import { dealExercise } from "../data/dealExercises";
+import { useParams } from "react-router-dom";
+import { COMPANIES } from "../data/companies";
+import { buildAddBackCase } from "../data/addBackCases";
+import AddBackList from "../components/addbacks/AddBackList";
+import AddBackSession from "../components/addbacks/AddBackSession";
 
-/** Placeholder until the exercise lands. */
+/** `/add-backs` lists the companies; `/add-backs/:companyId` runs the exercise on one. */
 export default function AddBackScreen() {
-  const { title, description } = dealExercise("add-back");
-  return (
-    <div className="max-w-5xl">
-      <h2 className="text-3xl font-extrabold font-headline text-on-surface tracking-tight">{title}</h2>
-      <p className="text-sm text-on-surface-variant mt-1">{description}</p>
-    </div>
-  );
+  const { companyId } = useParams();
+  const company = COMPANIES.find((c) => c.id === companyId);
+  const schedule = buildAddBackCase(company);
+  if (!schedule) return <AddBackList unknown={Boolean(companyId)} />;
+  return <AddBackSession key={companyId} company={company} schedule={schedule} />;
 }
