@@ -22,6 +22,9 @@ const SHAPES = {
   "forge-bridge": (v) => isRecord(v.scenarios),
   "forge-compare": (v) => isRecord(v.comparisons),
   "forge-consult": (v) => isRecord(v.companies),
+  "forge-lbo": (v) => isRecord(v.companies),
+  "forge-addbacks": (v) => isRecord(v.companies),
+  "forge-memo": (v) => isRecord(v.companies),
   "forge-notes": () => true,
   // Visits may be missing (the loader fills them in) but not malformed.
   "forge-learn-progress": (v) =>

@@ -19,12 +19,16 @@ const QuickFireScreen = lazy(() => import("./QuickFireScreen"));
 // (~1.6K lines of content data), keeping it out of the eager bundle.
 const ConsultScreen = lazy(() => import("../screens/ConsultScreen"));
 const ConsultSession = lazy(() => import("../screens/ConsultSession"));
+// The deal exercises carry their own content and models.
+const LboScreen = lazy(() => import("../screens/LboScreen"));
+const AddBackScreen = lazy(() => import("../screens/AddBackScreen"));
+const MemoScreen = lazy(() => import("../screens/MemoScreen"));
 // ReviewScreen resolves atoms against the full learn data surface, so it
 // stays lazy like the Learn tree.
 const ReviewScreen = lazy(() => import("./ReviewScreen"));
 
 function viewFromPath(pathname) {
-  if (pathname.startsWith("/practice")) return "practice";
+  if (/^\/(practice|lbo|add-backs|memo)(\/|$)/.test(pathname)) return "practice";
   if (pathname.startsWith("/progress")) return "progress";
   if (pathname.startsWith("/learn")) return "learn";
   if (pathname.startsWith("/quickfire")) return "quickfire";
@@ -101,6 +105,12 @@ export default function AppShellWrapper({
             <Route path="learn/playbooks" element={<LearnModule />} />
             <Route path="learn/playbooks/:playbookId" element={<LearnModule />} />
             <Route path="quickfire" element={<QuickFireScreen />} />
+            <Route path="lbo" element={<LboScreen />} />
+            <Route path="lbo/:companyId" element={<LboScreen />} />
+            <Route path="add-backs" element={<AddBackScreen />} />
+            <Route path="add-backs/:companyId" element={<AddBackScreen />} />
+            <Route path="memo" element={<MemoScreen />} />
+            <Route path="memo/:companyId" element={<MemoScreen />} />
             <Route path="consult" element={<ConsultScreen />} />
             <Route path="consult/:companyId" element={<ConsultSession />} />
             <Route path="review" element={<ReviewScreen />} />

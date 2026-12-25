@@ -2,6 +2,7 @@
  * Search over cases, lessons, learn items and finance terms. Every item carries
  * the route it opens. Imports the full learn content, so keep callers lazy.
  */
+import { DEAL_EXERCISES } from "../data/dealExercises";
 import { COMPANIES } from "../data/companies";
 import { LEARN_CONTENT } from "../data/learnContent";
 import { CONCEPT_CARDS } from "../data/conceptCards";
@@ -49,6 +50,9 @@ function buildStaticItems() {
         body: text(sub.title, section.title, ...(sub.skillTags || []), ...blocks),
       });
     }
+  }
+  for (const { title, description, path, icon } of DEAL_EXERCISES) {
+    items.push({ type: "exercise", title, subtitle: description, route: path, icon, body: text(title, description) });
   }
   const learnItems = [
     [CONCEPT_CARDS, "concept", "Concept card", "concepts", "lightbulb"],

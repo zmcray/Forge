@@ -4,6 +4,7 @@
  * in the entry bundle, so the review pill can use it; learn atoms are resolved
  * by resolveAtom.js, which is kept behind a lazy boundary.
  */
+import { DEAL_EXERCISES, dealAtomId, dealExercise } from "../data/dealExercises";
 import { COMPANIES } from "../data/companies";
 import { SCENARIOS } from "../data/scenarios";
 import { mergeScenario } from "./scenarios";
@@ -15,7 +16,8 @@ const CONSULT_STAGES = {
   "opportunity-ranking": { prefix: "stage2-rank-", title: "AI opportunity ranking" },
 };
 
-export const isCaseAtomType = (type) => type === "company-question" || type in CONSULT_STAGES;
+export const isCaseAtomType = (type) =>
+  type === "company-question" || type in CONSULT_STAGES || DEAL_EXERCISES.some((e) => e.type === type);
 
 function* practiceCompanies() {
   yield* COMPANIES;
@@ -33,6 +35,17 @@ export function resolveCaseAtom(atomId, atomType) {
       if (question) return { kind: atomType, title: question.q, company, question };
     }
     return null;
+  }
+
+  const exercise = dealExercise(atomType);
+  if (exercise) {
+    const target = COMPANIES.find((c) => dealAtomId(atomType, c.id) === atomId);
+    return target ? {
+      kind: atomType,
+      title: `${target.name}: ${exercise.title}`,
+      link: `${exercise.path}/${target.id}`,
+      linkLabel: "Open the exercise",
+    } : null;
   }
 
   const stage = CONSULT_STAGES[atomType];
