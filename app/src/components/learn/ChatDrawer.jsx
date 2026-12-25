@@ -1,13 +1,11 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { Fragment, useState, useRef, useEffect } from "react";
 import ChatMessage from "./ChatMessage";
 import ChatDrawerHeader from "./ChatDrawerHeader";
 import ChatComposer from "./ChatComposer";
 import useChatContext from "../../hooks/useChatContext";
 import useChatMode, { CHAT_MODES, MODE_LABEL } from "../../hooks/useChatMode";
 import { useDialog } from "../../hooks/useDialog";
-import { forgeFetch } from "../../utils/api";
-
-const MAX_TURNS = 10;
+import useChatStream, { MAX_TURNS } from "../../hooks/useChatStream";
 
 // Escape hatch: a fixed user-visible message keeps the server contract
 // unchanged (no new param, no validation surface) while reliably flipping
@@ -43,13 +41,9 @@ export default function ChatDrawer({
   onClose,
 }) {
   const [input, setInput] = useState("");
-  const [isStreaming, setIsStreaming] = useState(false);
-  const [streamingText, setStreamingText] = useState("");
-  const [error, setError] = useState(null);
   const surface = contextType === "practice" ? "practice" : "learn";
   const { mode, setMode } = useChatMode(surface);
   const { dialogRef, dialogProps } = useDialog({ onClose });
-  const abortRef = useRef(null);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const pendingModeRef = useRef(null);
@@ -75,6 +69,15 @@ export default function ChatDrawer({
   // Derive noteId from subsection's notes block
   const noteId = subsection?.blocks?.find(b => b.type === "notes")?.id || null;
 
+  const { sendMessage, retry, canRetry, isStreaming, streamingText, error } = useChatStream({
+    messages,
+    setMessages,
+    surface,
+    mode,
+    chatParams,
+    pendingModeRef,
+    onSend: () => setInput(""),
+  });
   // Auto-scroll to bottom on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -85,125 +88,6 @@ export default function ChatDrawer({
     inputRef.current?.focus();
   }, []);
 
-  // Abort streaming on unmount
-  useEffect(() => {
-    return () => {
-      if (abortRef.current) abortRef.current.abort();
-    };
-  }, []);
-
-  const sendMessage = useCallback(async (text) => {
-    if (!text.trim() || isStreaming) return;
-    setError(null);
-
-    const userMsg = { role: "user", content: text.trim() };
-    let updated = [...messages, userMsg];
-
-    // Trim the oldest user/assistant pair if we're over budget. Counting and
-    // slicing must operate on role-bearing messages only — divider rows are
-    // UI-only and counting them inflates the budget. When we trim, dividers
-    // anchored to the dropped prefix go with them, since the context they
-    // referenced is no longer in the conversation.
-    const roleMessages = updated.filter(m => m.kind !== "mode-change");
-    if (roleMessages.length > MAX_TURNS * 2) {
-      updated = roleMessages.slice(2);
-    }
-
-    setMessages(updated);
-    setInput("");
-    setIsStreaming(true);
-    setStreamingText("");
-
-    const ac = new AbortController();
-    abortRef.current = ac;
-
-    // Mode-change dividers are UI-only; strip them (and the per-message mode
-    // stamp) from the API payload so the LLM sees a clean role/content
-    // history. The server assembles the system prompt from `mode` +
-    // `chatParams` (MCR-390); mode was captured above and reflects the state
-    // when send was clicked (D8 — in-flight uses old mode; flips during
-    // stream apply on next turn).
-    const apiMessages = updated
-      .filter(m => m.kind !== "mode-change")
-      .map(m => ({ role: m.role, content: m.content }));
-
-    try {
-      const res = await forgeFetch(
-        "/api/chat",
-        {
-          messages: apiMessages,
-          mode: `${surface}-${mode}`,
-          params: chatParams,
-        },
-        { stream: true, signal: ac.signal, fallbackError: "Chat unavailable" }
-      );
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let fullText = "";
-      let buffer = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-
-        const events = buffer.split("\n\n");
-        buffer = events.pop();
-        for (const event of events) {
-          const dataLine = event.split("\n").find(l => l.startsWith("data: "));
-          if (!dataLine) continue;
-          let payload;
-          try { payload = JSON.parse(dataLine.slice(6)); } catch { continue; }
-          if (payload.type === "delta") {
-            fullText += payload.text;
-            setStreamingText(fullText);
-          } else if (payload.type === "error") {
-            setError(payload.message);
-          }
-        }
-      }
-
-      if (fullText) {
-        // If the user toggled mode while we were streaming, the divider was
-        // deferred so the visible transcript stays chronologically honest:
-        // the in-flight assistant reply was generated under the OLD prompt,
-        // so it must render BEFORE the divider that announces the new mode.
-        // The reply is stamped with the mode it was GENERATED under (the one
-        // captured at send), which drives the per-message mode pill.
-        const pending = pendingModeRef.current;
-        pendingModeRef.current = null;
-        setMessages(prev => {
-          const next = [...prev, { role: "assistant", content: fullText, mode }];
-          if (pending) {
-            next.push({
-              role: "assistant",
-              kind: "mode-change",
-              content: `Switched to ${MODE_LABEL[pending]} mode.`,
-            });
-          }
-          return next;
-        });
-      } else if (pendingModeRef.current) {
-        // Stream produced nothing (error or empty). Still flush the divider
-        // so the user sees their toggle took effect.
-        const pending = pendingModeRef.current;
-        pendingModeRef.current = null;
-        setMessages(prev => [
-          ...prev,
-          { role: "assistant", kind: "mode-change", content: `Switched to ${MODE_LABEL[pending]} mode.` },
-        ]);
-      }
-    } catch (err) {
-      if (err.name !== "AbortError") {
-        setError(err.message || "Something went wrong. Try rephrasing your question.");
-      }
-    } finally {
-      setIsStreaming(false);
-      setStreamingText("");
-      abortRef.current = null;
-    }
-  }, [messages, setMessages, isStreaming, chatParams, mode, surface]);
 
   const handleSuggestedClick = (question) => {
     sendMessage(question);
@@ -286,14 +170,18 @@ export default function ChatDrawer({
         )}
 
         {messages.map((msg, i) => (
-          <ChatMessage
-            key={i}
-            message={msg}
-            isStreaming={false}
-            noteId={noteId}
-            getNoteText={getNoteText}
-            setNoteText={setNoteText}
-          />
+          <Fragment key={i}>
+            <ChatMessage
+              message={msg}
+              isStreaming={false}
+              noteId={noteId}
+              getNoteText={getNoteText}
+              setNoteText={setNoteText}
+            />
+            {msg.truncated && (
+              <p className="text-xs text-on-surface-variant mb-3">The reply was cut short.</p>
+            )}
+          </Fragment>
         ))}
 
         {isStreaming && streamingText && (
@@ -307,9 +195,19 @@ export default function ChatDrawer({
         )}
 
         {error && (
-          <div className="text-xs text-error bg-error-container rounded-lg px-3 py-2 mb-3">
+          <div role="alert" className="text-xs text-error bg-error-container rounded-lg px-3 py-2 mb-3">
             {error}
           </div>
+        )}
+
+        {canRetry && (
+          <button
+            type="button"
+            onClick={retry}
+            className="text-xs px-2.5 py-1 mb-3 rounded-full bg-secondary-container text-on-secondary-container hover:opacity-80 transition-opacity"
+          >
+            Retry
+          </button>
         )}
 
         {roleMessageCount > (MAX_TURNS - 1) * 2 && (

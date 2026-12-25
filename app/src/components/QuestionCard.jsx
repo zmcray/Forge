@@ -219,7 +219,7 @@ export default function QuestionCard({ question, index, onScore, companyContext,
               <>
                 {llmError && (
                   <p className="text-xs text-warning mb-2">
-                    AI grading unavailable. Showing keyword match instead.
+                    {llmError?.userMessage ?? "AI grading unavailable."} Showing keyword match instead.
                   </p>
                 )}
                 <KeywordFeedback
@@ -282,7 +282,7 @@ export default function QuestionCard({ question, index, onScore, companyContext,
               <>
                 {llmError && (
                   <p className="text-xs text-warning mb-2">
-                    AI grading unavailable. Showing keyword match instead.
+                    {llmError?.userMessage ?? "AI grading unavailable."} Showing keyword match instead.
                   </p>
                 )}
                 <KeywordFeedback

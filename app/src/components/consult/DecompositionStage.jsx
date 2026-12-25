@@ -36,7 +36,7 @@ export default function DecompositionStage({ company, operations, onComplete }) 
   const job = useGrade(gradeKey);
   const llmResult = job?.result ?? card.result;
   const llmLoading = job?.status === "loading";
-  const llmError = job?.status === "error";
+  const llmError = job?.status === "error" && (job.error ?? true);
 
   const update = (patch) => {
     const next = { ...card, ...patch };
@@ -148,8 +148,9 @@ export default function DecompositionStage({ company, operations, onComplete }) 
             {llmResult && <LLMGrading result={llmResult} />}
             {llmError && !llmLoading && (
               <p className="text-xs text-warning mb-2">
-                AI grading unavailable. Compare your decomposition against the
-                map above, then continue. Your answer is saved on this device.
+                {llmError?.userMessage ?? "AI grading unavailable."} Compare your
+                decomposition against the map above, then continue. Your answer is
+                saved on this device.
               </p>
             )}
             <button

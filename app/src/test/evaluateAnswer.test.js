@@ -56,6 +56,26 @@ describe("evaluateAnswer", () => {
     expect(err.message).toBe("Evaluation failed");
   });
 
+  it("waits 28s before giving up", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({}) });
+    await evaluateAnswer({ userAnswer: "a", modelAnswer: "b", questionText: "c", questionType: "risk" });
+    expect(timeout).toHaveBeenCalledWith(28000);
+  });
+
+  it("rejects an over-long answer with a clear message, without calling the API", async () => {
+    global.fetch = vi.fn();
+    const err = await evaluateAnswer({
+      userAnswer: "a".repeat(5001),
+      modelAnswer: "b",
+      questionText: "c",
+      questionType: "risk",
+    }).catch((e) => e);
+    expect(err.status).toBe(400);
+    expect(err.userMessage).toContain("5,000 characters");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("includes auth header", async () => {
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,

@@ -1,18 +1,6 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
 import { rateLimitResponse } from "./_lib/rateLimit.js";
-
-// Case-insensitive env lookup (Vercel dashboard may have non-standard casing)
-function getEnv(name) {
-  if (process.env[name]) return process.env[name];
-  const lower = name.toLowerCase();
-  const key = Object.keys(process.env).find((k) => k.toLowerCase() === lower);
-  return key ? process.env[key] : undefined;
-}
-
-function getClient() {
-  return new Anthropic({ apiKey: getEnv("ANTHROPIC_API_KEY") });
-}
+import { getClient, readJsonObject, unauthorizedResponse } from "./_lib/anthropic.js";
 
 const VALID_TYPES = ["risk", "diagnostic", "thesis"];
 const MAX_FIELD_LENGTH = 5000;
@@ -83,22 +71,12 @@ export async function POST(request) {
   const limited = rateLimitResponse(request);
   if (limited) return limited;
 
-  // Skip token gate in dev (no FORGE_AUTH_TOKEN configured). Note this is
-  // obfuscation, not auth: the matching VITE_FORGE_AUTH_TOKEN ships in the
-  // public client bundle.
-  // Use exact match here -- gate is opt-in and client/server must agree on casing
-  if (process.env.FORGE_AUTH_TOKEN) {
-    const token = request.headers.get("x-forge-token");
-    if (token !== process.env.FORGE_AUTH_TOKEN) {
-      return Response.json({ error: "Unauthorized" }, { status: 401 });
-    }
-  }
+  const unauthorized = unauthorizedResponse(request);
+  if (unauthorized) return unauthorized;
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "Invalid JSON" }, { status: 400 });
+  const body = await readJsonObject(request);
+  if (!body) {
+    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
   const { userAnswer, modelAnswer, questionText, questionType, companyContext } = body;
@@ -137,12 +115,11 @@ export async function POST(request) {
   try {
     const response = await getClient().messages.parse({
       model: "claude-haiku-4-5",
-      max_tokens: 512,
+      max_tokens: 1024,
       system: [
         {
           type: "text",
           text: "You are evaluating a PE deal analysis trainee's answer. Compare the user's answer against the model answer. Be constructive but honest. Score 1-5 where 3 means 'right direction with notable gaps' and 5 means 'comprehensive, could present this in a deal memo.'",
-          cache_control: { type: "ephemeral" },
         },
       ],
       messages: [

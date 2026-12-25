@@ -98,7 +98,7 @@ export default function useCardAttempt({ draftKey, questionId, payload, onGraded
     selfScore: graded ? graded.score : state.selfScore,
     llmResult: graded ?? state.result,
     llmLoading: job?.status === "loading" && state.phase === "reveal",
-    llmError: errored,
+    llmError: errored && (job.error ?? true),
     retried: state.retry,
     update,
     commit,

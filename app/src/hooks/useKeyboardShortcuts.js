@@ -48,7 +48,7 @@ export default function useKeyboardShortcuts(handlers) {
       if (tagName === "TEXTAREA" || tagName === "SELECT") return;
       if (tagName === "INPUT") {
         // The one input shortcut: Enter commits a numeric answer on its own card.
-        if (e.key === "Enter" && e.target.type === "number" && node && handlers.onReveal) {
+        if (e.key === "Enter" && "numericAnswer" in e.target.dataset && node && handlers.onReveal) {
           e.preventDefault();
           handlers.onReveal();
         }

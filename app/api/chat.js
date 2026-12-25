@@ -1,21 +1,11 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { getClient, readJsonObject, unauthorizedResponse } from "./_lib/anthropic.js";
 import { rateLimitResponse } from "./_lib/rateLimit.js";
 import { buildChatSystemPrompt, ChatValidationError } from "./_lib/chatPrompt.js";
 
-// Case-insensitive env lookup (Vercel dashboard may have non-standard casing)
-function getEnv(name) {
-  if (process.env[name]) return process.env[name];
-  const lower = name.toLowerCase();
-  const key = Object.keys(process.env).find(k => k.toLowerCase() === lower);
-  return key ? process.env[key] : undefined;
-}
-
-function getClient() {
-  return new Anthropic({ apiKey: getEnv("ANTHROPIC_API_KEY") });
-}
-
 const MAX_MESSAGES = 20;
-const MAX_MESSAGE_LENGTH = 2000;
+// Replies run up to 1024 tokens, well past the typed-input cap, and come back
+// as history on the next turn.
+const MAX_LENGTH_BY_ROLE = { user: 2000, assistant: 8000 };
 
 export const config = { maxDuration: 30 };
 
@@ -24,22 +14,12 @@ export async function POST(request) {
   const limited = rateLimitResponse(request);
   if (limited) return limited;
 
-  // Optional shared-token gate (same pattern as evaluate.js). Note this is
-  // obfuscation, not auth: the matching VITE_FORGE_AUTH_TOKEN ships in the
-  // public client bundle, so anyone can read it out of the deployed JS.
-  // Use exact match here -- gate is opt-in and client/server must agree on casing.
-  if (process.env.FORGE_AUTH_TOKEN) {
-    const token = request.headers.get("x-forge-token");
-    if (token !== process.env.FORGE_AUTH_TOKEN) {
-      return Response.json({ error: "Unauthorized" }, { status: 401 });
-    }
-  }
+  const unauthorized = unauthorizedResponse(request);
+  if (unauthorized) return unauthorized;
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "Invalid JSON" }, { status: 400 });
+  const body = await readJsonObject(request);
+  if (!body) {
+    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
   const { messages, mode, params } = body;
@@ -60,13 +40,13 @@ export async function POST(request) {
     return Response.json({ error: "Too many messages" }, { status: 400 });
   }
   for (const msg of messages) {
-    if (!msg.role || !msg.content || typeof msg.content !== "string") {
+    if (!msg?.role || !msg.content || typeof msg.content !== "string") {
       return Response.json({ error: "Invalid message format" }, { status: 400 });
     }
     if (msg.role !== "user" && msg.role !== "assistant") {
       return Response.json({ error: "Invalid message role" }, { status: 400 });
     }
-    if (msg.content.length > MAX_MESSAGE_LENGTH) {
+    if (msg.content.length > MAX_LENGTH_BY_ROLE[msg.role]) {
       return Response.json({ error: "Message too long" }, { status: 400 });
     }
   }
@@ -82,45 +62,67 @@ export async function POST(request) {
     return Response.json({ error: "Chat unavailable" }, { status: 500 });
   }
 
+  // No cache_control: the largest prompt is well under Haiku 4.5's 4096-token
+  // cacheable minimum, so a breakpoint would never produce a cache entry.
   const stream = getClient().messages.stream({
     model: "claude-haiku-4-5",
     max_tokens: 1024,
-    system: [{ type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } }],
+    system: [{ type: "text", text: systemPrompt }],
     messages: messages.map(m => ({ role: m.role, content: m.content })),
   });
 
-  const encoder = new TextEncoder();
-  const readable = new ReadableStream({
-    async start(controller) {
-      try {
-        for await (const event of stream) {
-          if (event.type === "content_block_delta" && event.delta?.text) {
-            controller.enqueue(
-              encoder.encode(`data: ${JSON.stringify({ type: "delta", text: event.delta.text })}\n\n`)
-            );
-          }
-        }
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`));
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          const message = err.status === 429
-            ? "Too many requests. Wait a moment and try again."
-            : "Chat unavailable";
-          controller.enqueue(
-            encoder.encode(`data: ${JSON.stringify({ type: "error", message })}\n\n`)
-          );
-        }
-      } finally {
-        controller.close();
-      }
-    },
-  });
-
-  return new Response(readable, {
+  return new Response(toSSE(stream, request.signal), {
     headers: {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
       "Connection": "keep-alive",
     },
+  });
+}
+
+// Relays the SDK stream as SSE. Ends with "done", or "truncated" when the reply
+// hit max_tokens or the upstream message never finished. A client disconnect
+// aborts the upstream call so it stops generating.
+function toSSE(stream, signal) {
+  const encoder = new TextEncoder();
+  let cancelled = false;
+  const cancel = () => {
+    cancelled = true;
+    stream.abort?.();
+  };
+  signal?.addEventListener("abort", cancel, { once: true });
+
+  return new ReadableStream({
+    async start(controller) {
+      const send = payload =>
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
+      let open = false;
+      let stopReason = null;
+      try {
+        for await (const event of stream) {
+          if (cancelled) return;
+          if (event.type === "message_start") open = true;
+          else if (event.type === "message_stop") open = false;
+          else if (event.type === "message_delta") stopReason = event.delta?.stop_reason;
+          else if (event.type === "content_block_delta" && event.delta?.text) {
+            send({ type: "delta", text: event.delta.text });
+          }
+        }
+        if (!cancelled) send({ type: open || stopReason === "max_tokens" ? "truncated" : "done" });
+      } catch (err) {
+        if (!cancelled && err.name !== "AbortError") {
+          console.error("Chat stream failed:", err);
+          send({
+            type: "error",
+            message: err.status === 429
+              ? "Too many requests. Wait a moment and try again."
+              : "Chat unavailable",
+          });
+        }
+      } finally {
+        if (!cancelled) controller.close();
+      }
+    },
+    cancel,
   });
 }

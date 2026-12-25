@@ -94,6 +94,20 @@ describe("api/evaluate", () => {
     );
   });
 
+  it("returns 400 for a null body", async () => {
+    const res = await POST(makeRequest(null));
+    expect(res.status).toBe(400);
+    expect(mockParse).not.toHaveBeenCalled();
+  });
+
+  it("allows 1024 output tokens and does not request caching", async () => {
+    mockParse.mockResolvedValueOnce({ parsed_output: validFeedback });
+    await POST(makeRequest(validBody));
+    const params = mockParse.mock.calls[0][0];
+    expect(params.max_tokens).toBe(1024);
+    expect(JSON.stringify(params)).not.toContain("cache_control");
+  });
+
   it("returns 400 for quantitative question types", async () => {
     const res = await POST(makeRequest({ ...validBody, questionType: "metric" }));
 

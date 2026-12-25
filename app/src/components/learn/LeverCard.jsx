@@ -269,7 +269,7 @@ export default function LeverCard() {
                 {llmLoading && <LLMFeedbackSkeleton />}
                 {llmResult && <LLMGrading result={llmResult} />}
                 {llmError && (
-                  <p className="text-xs text-warning mb-2">AI grading unavailable.</p>
+                  <p className="text-xs text-warning mb-2">{llmError?.userMessage ?? "AI grading unavailable."}</p>
                 )}
 
                 <div className="bg-tertiary-container border border-on-tertiary-container/30 rounded-lg p-3 text-sm text-on-tertiary-container">

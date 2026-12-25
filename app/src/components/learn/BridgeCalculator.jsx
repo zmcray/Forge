@@ -193,7 +193,7 @@ export default function BridgeCalculator() {
           <BigMetric label="MOIC" value={formatMultiple(bridge.moic, { decimals: 2 })} />
           <BigMetric
             label="IRR"
-            value={bridge.irr != null ? formatPercent(bridge.irr * 100) : "—"}
+            value={bridge.irr != null ? formatPercent(bridge.irr * 100) : "n/a"}
           />
           <BigMetric
             label="Equity Gain"

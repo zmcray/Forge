@@ -143,7 +143,7 @@ export default function LearnExercise({ exercise, isComplete, onComplete, onOpen
             {!isQuantitative && llmResult && <LLMGrading result={llmResult} />}
             {!isQuantitative && llmError && (
               <p className="text-xs text-warning mb-2">
-                AI grading unavailable.
+                {llmError?.userMessage ?? "AI grading unavailable."}
               </p>
             )}
 

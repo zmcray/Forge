@@ -33,6 +33,7 @@ function NumericInput({ disabled, numericValue, onNumericChange, expected }) {
           id={inputId}
           type="text"
           autoComplete="off"
+          data-numeric-answer
           className={`${INPUT_CLASS} px-3 py-2 font-mono`}
           placeholder="Enter your numeric answer..."
           value={shown}
