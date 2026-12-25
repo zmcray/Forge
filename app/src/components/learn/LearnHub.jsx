@@ -17,31 +17,16 @@ export default function LearnHub({ learnProgress, onStartLesson }) {
       ? Math.round((overallStats.completedSteps / overallStats.totalSteps) * 100)
       : 0;
 
-  // First text block as description for the continue card
-  const stepDescription = useMemo(() => {
-    const textBlock = (currentStep.blocks || []).find((b) => b.type === "text");
-    return (
-      textBlock?.content?.slice(0, 180) +
-        (textBlock?.content?.length > 180 ? "..." : "") || ""
-    );
-  }, [currentStep]);
-
   // Objective completion: proportional to exercise completion within the subsection
+  // (if 2/3 exercises are done, mark the first 2/3 of objectives)
   const objectiveStatuses = useMemo(() => {
-    if (!currentStep.objectives) return [];
-    const exercises = (currentStep.blocks || []).filter(
-      (b) => b.type === "exercise" || b.type === "calculationExercise",
-    );
-    const completedCount = exercises.filter((e) => learnProgress.isComplete(e.id)).length;
-    const totalExercises = exercises.length;
-    // Mark objectives proportionally: if 2/3 exercises done, mark first 2/3 of objectives
-    const objCount = currentStep.objectives.length;
+    const { objectives, exerciseIds } = currentStep;
+    const completedCount = exerciseIds.filter((id) => learnProgress.isComplete(id)).length;
     const doneObjectives =
-      totalExercises > 0 ? Math.floor((completedCount / totalExercises) * objCount) : 0;
-    return currentStep.objectives.map((obj, i) => ({
-      text: obj,
-      done: i < doneObjectives,
-    }));
+      exerciseIds.length > 0
+        ? Math.floor((completedCount / exerciseIds.length) * objectives.length)
+        : 0;
+    return objectives.map((text, i) => ({ text, done: i < doneObjectives }));
   }, [currentStep, learnProgress]);
 
   const handleContinue = () => {
@@ -94,7 +79,7 @@ export default function LearnHub({ learnProgress, onStartLesson }) {
           currentStep={currentStep}
           currentStepIdx={currentStepIdx}
           totalSteps={overallStats.totalSteps}
-          stepDescription={stepDescription}
+          stepDescription={currentStep.summary}
           objectiveStatuses={objectiveStatuses}
           pct={pct}
           overallStats={overallStats}

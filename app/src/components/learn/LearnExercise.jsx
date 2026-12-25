@@ -3,9 +3,8 @@ import CommitInput from "../CommitInput";
 import DeltaDisplay from "../DeltaDisplay";
 import { LLMGrading, LLMFeedbackSkeleton } from "../LLMFeedback";
 import useLLMEvaluation from "../../hooks/useLLMEvaluation";
+import { getExpected, gradeNumeric } from "../../utils/expectedAnswer";
 import {
-  extractNumericValue,
-  getDeltaBand,
   BAND_LABELS,
   BAND_CHIP_COLORS,
   getScoreChipClass,
@@ -58,12 +57,9 @@ export default function LearnExercise({ exercise, isComplete, onComplete, onOpen
     setExpanded(true);
   };
 
-  const modelExtracted = isQuantitative ? extractNumericValue(exercise.answer) : null;
-
+  const expected = isQuantitative ? getExpected(exercise) : null;
   const band =
-    isQuantitative && committedNumeric != null && modelExtracted
-      ? getDeltaBand(committedNumeric - modelExtracted.value, modelExtracted.unit)
-      : null;
+    expected && committedNumeric != null ? gradeNumeric(committedNumeric, expected).band : null;
 
   // Collapsed completed state
   if (!expanded && isComplete) {
@@ -118,6 +114,7 @@ export default function LearnExercise({ exercise, isComplete, onComplete, onOpen
               onChange={setTextAnswer}
               numericValue={numericAnswer}
               onNumericChange={setNumericAnswer}
+              expected={expected}
             />
             <div className="mt-3">
               <button
@@ -133,7 +130,7 @@ export default function LearnExercise({ exercise, isComplete, onComplete, onOpen
 
         {phase === "done" && (
           <div>
-            {isQuantitative && <DeltaDisplay committedNumeric={committedNumeric} modelExtracted={modelExtracted} />}
+            {isQuantitative && <DeltaDisplay committedNumeric={committedNumeric} modelExtracted={expected} />}
             {committedText && (
               <div className="bg-surface-container-low border border-outline-variant/30 rounded-lg p-3 mb-3 text-sm">
                 <span className="font-semibold text-outline-variant text-xs uppercase">Your Answer</span>

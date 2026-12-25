@@ -113,7 +113,9 @@ export default function BridgeCalculator() {
     const result = gradeExercise(
       scenario.entry,
       userAssumptions,
-      scenario.exerciseTarget.moic
+      scenario.exerciseTarget.moic,
+      undefined,
+      scenario.exerciseTarget.constraints
     );
     setLastResult(result);
     markExerciseAttempted(scenarioId, result.passed);

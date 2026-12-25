@@ -323,10 +323,9 @@ describe("Data Integrity", () => {
         const qe = lever.quantExercise;
         expect(qe, `Lever "${id}" missing quantExercise`).toBeDefined();
         expect(typeof qe.prompt === "string" && qe.prompt.length > 0).toBe(true);
-        expect(typeof qe.answer, `Lever "${id}" answer must be a number`).toBe("number");
-        expect(Number.isFinite(qe.answer)).toBe(true);
-        expect(qe.tolerance > 0, `Lever "${id}" tolerance must be positive`).toBe(true);
-        expect(["$M", "%", "x", "days"], `Lever "${id}" invalid unit`).toContain(qe.unit);
+        expect(Number.isFinite(qe.expected.value), `Lever "${id}" needs an expected value`).toBe(true);
+        expect(qe.expected.bands.exact > 0, `Lever "${id}" exact band must be positive`).toBe(true);
+        expect(["$M", "%", "x", "days"], `Lever "${id}" invalid unit`).toContain(qe.expected.unit);
         expect(typeof qe.solution === "string" && qe.solution.length > 0).toBe(true);
       }
     });
@@ -355,8 +354,8 @@ describe("Data Integrity", () => {
         ["pricing-optimization", summit.keyMetrics.adjustedEbitda + summit.revenue * 0.03],
         // NRR 115% -> 125%: one incremental year of 10% expansion on TrueNorth ARR (92% of revenue)
         ["cross-sell-upsell", truenorth.revenue * (truenorth.keyMetrics.recurringRevenuePct / 100) * 0.10],
-        // 4% GPO reduction on Coastal 2025 COGS added to adjusted EBITDA
-        ["procurement", coastal.keyMetrics.adjustedEbitda + coastal.incomeStatement.cogs[1] * 0.04],
+        // 1.5% GPO reduction on Coastal 2025 COGS, on adjusted EBITDA net of other income
+        ["procurement", coastal.keyMetrics.adjustedEbitda - coastal.incomeStatement.otherIncome[1] + coastal.incomeStatement.cogs[1] * 0.015],
         // Meridian to $250K revenue/employee at flat revenue; $55K fully loaded cost per role removed
         ["labor-optimization", (meridian.keyMetrics.employeeCount - meridian.revenue / 0.25) * 0.055],
         // ERP modernization cuts Precision 2025 COGS by 5% at flat revenue
@@ -372,8 +371,8 @@ describe("Data Integrity", () => {
       for (const [id, recomputed] of cases) {
         const qe = lever(id).quantExercise;
         expect(
-          Math.abs(qe.answer - recomputed) <= qe.tolerance,
-          `Lever "${id}": stored answer ${qe.answer} vs recomputed ${recomputed.toFixed(3)} exceeds tolerance ${qe.tolerance}`
+          Math.abs(qe.expected.value - recomputed) <= qe.expected.bands.exact,
+          `Lever "${id}": stored answer ${qe.expected.value} vs recomputed ${recomputed.toFixed(3)}`
         ).toBe(true);
       }
     });

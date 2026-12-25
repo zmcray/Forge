@@ -30,7 +30,7 @@ export const VALUE_LEVERS = [
     ],
     typicalImpact: {
       revenue: "5-15% realization improvement",
-      ebitdaMargin: "100-500 bps (Simon-Kucher 2025 benchmark)",
+      ebitdaMargin: "100-500 bps (rule of thumb)",
       timeline: "7-8 months average time to measurable P&L impact",
     },
     businessTypeFit: {
@@ -42,7 +42,7 @@ export const VALUE_LEVERS = [
     redFlags: [
       "Market is commoditized and pricing power doesn't exist",
       "Sales compensation tied to revenue volume, not margin realization -- reps will discount to close and perpetually undermine the strategy",
-      "Customer concentration above 30% (one customer can force price down)",
+      "Customer concentration above 20% (one customer can force price down)",
       "Price elasticity is high and small increases lose material volume",
       "No dynamic discount governance -- sales can override list price without review",
     ],
@@ -83,9 +83,12 @@ export const VALUE_LEVERS = [
     quantExercise: {
       prompt:
         "Summit runs $32.5M revenue with $5.5M adjusted EBITDA. You push a 300 bps (3%) price increase across the book at flat volume and zero incremental cost. What is the new adjusted EBITDA, in $M?",
-      answer: 6.48,
-      unit: "$M",
-      tolerance: 0.15,
+      expected: {
+        value: 6.48,
+        unit: "$M",
+        label: "Adjusted EBITDA",
+        bands: { exact: 0.15, close: 0.3, off: 0.6 },
+      },
       solution:
         "$32.5M x 3% = $0.98M of pure price. Price carries no incremental COGS, so it drops straight through: $5.5M + $0.98M = ~$6.5M adjusted EBITDA.",
     },
@@ -113,7 +116,7 @@ export const VALUE_LEVERS = [
       "Sales compensation not aligned to gross margin or NRR",
       "Sales cycle over 6 months with no pipeline visibility",
       "Founder is the only rainmaker; no VP Sales or playbook",
-      "Expense-to-Revenue ratio creeping above industry benchmark (14% cross-industry, up to 46% for cloud SaaS)",
+      "Expense-to-Revenue ratio creeping above its industry norm (rule of thumb: mid-teens cross-industry, 40%+ for growing SaaS)",
     ],
     typicalImpact: {
       revenue: "15-30% growth without proportional headcount increase",
@@ -326,9 +329,12 @@ export const VALUE_LEVERS = [
     quantExercise: {
       prompt:
         "TrueNorth's ARR is 92% of its $14.2M revenue. You move NRR from 115% to 125%. How much incremental ARR do those extra 10 points of expansion add in the first year, in $M?",
-      answer: 1.31,
-      unit: "$M",
-      tolerance: 0.1,
+      expected: {
+        value: 1.31,
+        unit: "$M",
+        label: "Incremental ARR",
+        bands: { exact: 0.1, close: 0.2, off: 0.4 },
+      },
       solution:
         "ARR = $14.2M x 92% = ~$13.1M. Ten incremental points of NRR = $13.1M x 10% = ~$1.3M of incremental ARR, at near-zero acquisition cost.",
     },
@@ -391,7 +397,7 @@ export const VALUE_LEVERS = [
           { label: "Recurring Revenue", path: "keyMetrics.recurringRevenuePct" },
         ],
         opportunity:
-          "Negotiate 3-5% COGS reduction via GPO aggregation = $1.2-1.95M additional EBITDA on $39.0M COGS. 6-month payback.",
+          "Negotiate a 1-2% COGS reduction via GPO aggregation = $0.4-0.8M additional EBITDA on $39.0M COGS, or 80-160 bps of margin. Product cost is largely pass-through in distribution, so 3-5% would be a fantasy number here.",
         relatedQuestions: [
           { companyId: "coastal-foods", questionId: "coastal-foods-q3" },
         ],
@@ -415,12 +421,15 @@ export const VALUE_LEVERS = [
     ],
     quantExercise: {
       prompt:
-        "Coastal's 2025 COGS is $39.0M and adjusted EBITDA is $3.9M. A GPO program cuts COGS 4% at flat revenue. What is the new adjusted EBITDA, in $M?",
-      answer: 5.46,
-      unit: "$M",
-      tolerance: 0.1,
+        "Coastal's 2025 COGS is $39.0M and its QoE-adjusted EBITDA is $3.0M (the CIM's $3.9M less $0.9M of other income). A GPO program cuts COGS 1.5% at flat revenue. What is the new adjusted EBITDA, in $M?",
+      expected: {
+        value: 3.59,
+        unit: "$M",
+        label: "Adjusted EBITDA",
+        bands: { exact: 0.05, close: 0.1, off: 0.2 },
+      },
       solution:
-        "4% x $39.0M = $1.56M of procurement savings. At flat revenue every dollar lands in EBITDA: $3.9M + $1.56M = $5.46M, a 40% EBITDA lift from one lever.",
+        "1.5% x $39.0M = $0.585M of procurement savings. At flat revenue every dollar lands in EBITDA: $3.0M + $0.585M = ~$3.59M, a 20% EBITDA lift from 1.5 points of cost.",
     },
     exercise: {
       type: "thesis",
@@ -442,7 +451,7 @@ export const VALUE_LEVERS = [
     oneLiner:
       "Maximize revenue per employee through shared services and productivity, not crude headcount cuts.",
     whenToDeploy: [
-      "SG&A above 14% of revenue (US median is at a five-year high)",
+      "SG&A above 14% of revenue (rule of thumb; varies widely by industry)",
       "Manual back-office processes (AP, HR, payroll, data entry)",
       "Low utilization in services (billable hours below 60%)",
       "Organizational redundancy across multi-location operations",
@@ -500,9 +509,12 @@ export const VALUE_LEVERS = [
     quantExercise: {
       prompt:
         "Meridian runs $29.5M revenue with 145 employees (~$203K per head). Shared services and automation lift revenue per employee to $250K at flat revenue, removing roles at $55K fully loaded each. Annual savings, in $M?",
-      answer: 1.49,
-      unit: "$M",
-      tolerance: 0.15,
+      expected: {
+        value: 1.49,
+        unit: "$M",
+        label: "Annual savings",
+        bands: { exact: 0.15, close: 0.3, off: 0.6 },
+      },
       solution:
         "$29.5M / $0.25M = 118 employees needed at the target. 145 - 118 = 27 roles removed x $55K fully loaded = ~$1.5M of annual savings.",
     },
@@ -563,7 +575,7 @@ export const VALUE_LEVERS = [
           { label: "Revenue Growth", path: "keyMetrics.revenueGrowth" },
         ],
         opportunity:
-          "Pick-path optimization + slotting on the existing automation stack = 8-12% cost-per-order reduction = $0.4-0.6M EBITDA. Cost is mostly configuration and process work, not new capex. Also unlocks the AI analytics lever downstream.",
+          "Pick-path optimization + slotting on the existing automation stack = 2-3% cost-per-order reduction on $20.1M of COGS = $0.4-0.6M EBITDA. Cost is mostly configuration and process work, not new capex. Also unlocks the AI analytics lever downstream.",
         relatedQuestions: [
           { companyId: "meridian-fulfillment", questionId: "meridian-fulfillment-q2" },
         ],
@@ -588,9 +600,12 @@ export const VALUE_LEVERS = [
     quantExercise: {
       prompt:
         "Precision's 2025 COGS is $7.3M. ERP modernization plus digital quality tracking cuts COGS 5% at flat revenue (scrap, rework, and job-tracking waste). Incremental EBITDA, in $M?",
-      answer: 0.37,
-      unit: "$M",
-      tolerance: 0.05,
+      expected: {
+        value: 0.37,
+        unit: "$M",
+        label: "Incremental EBITDA",
+        bands: { exact: 0.05, close: 0.1, off: 0.2 },
+      },
       solution:
         "5% x $7.3M = ~$0.37M. At flat revenue the efficiency gain flows straight to EBITDA, roughly a 9% lift on the $4.15M adjusted base.",
     },
@@ -666,7 +681,7 @@ export const VALUE_LEVERS = [
           { label: "Employee Count", path: "keyMetrics.employeeCount" },
         ],
         opportunity:
-          "10-15% throughput improvement = 10-15% revenue capacity unlock at current cost base = 300-500 bps margin expansion.",
+          "10-15% throughput improvement = 10-15% more revenue on the same machines. At the 43% gross margin that is $0.55-0.83M of extra EBITDA, or roughly 100-150 bps of margin expansion.",
         relatedQuestions: [
           { companyId: "precision-manufacturing", questionId: "precision-manufacturing-q1" },
         ],
@@ -675,9 +690,12 @@ export const VALUE_LEVERS = [
     quantExercise: {
       prompt:
         "Precision runs $12.8M revenue at 43% gross margin and is capacity constrained. Throughput work (setup reduction, bottleneck management) unlocks 12% more volume at the current cost base. Incremental gross profit, in $M?",
-      answer: 0.66,
-      unit: "$M",
-      tolerance: 0.08,
+      expected: {
+        value: 0.66,
+        unit: "$M",
+        label: "Incremental gross profit",
+        bands: { exact: 0.08, close: 0.16, off: 0.32 },
+      },
       solution:
         "$12.8M x 12% = ~$1.54M of incremental revenue x 43% gross margin = ~$0.66M. With fixed costs already covered, nearly all of it reaches EBITDA.",
     },
@@ -759,9 +777,12 @@ export const VALUE_LEVERS = [
     quantExercise: {
       prompt:
         "Coastal books $48.2M revenue and its DSO runs above benchmark. You cut DSO by 10 days through collections discipline and dunning automation. One-time cash release, in $M?",
-      answer: 1.32,
-      unit: "$M",
-      tolerance: 0.1,
+      expected: {
+        value: 1.32,
+        unit: "$M",
+        label: "Cash release",
+        bands: { exact: 0.1, close: 0.2, off: 0.4 },
+      },
       solution:
         "$48.2M / 365 = ~$132K of revenue per day. A 10-day DSO improvement releases 10 x $132K = ~$1.3M of cash from AR, self-funding growth without new capital.",
     },
@@ -785,7 +806,7 @@ export const VALUE_LEVERS = [
     title: "Management Team Upgrades (CEO Alpha)",
     category: "organizational",
     oneLiner:
-      "Top-quintile CEOs deliver 9-16% higher TSR. 60-70% of PE-backed portcos change CEO in the holding period -- usually within 24 months.",
+      "The right CEO moves every other lever faster. As a rule of thumb, more than half of PE-backed companies change CEO during the hold, often within 24 months.",
     whenToDeploy: [
       "Capability gaps: no CFO, weak sales leader, no operations discipline",
       "Founder-led ceiling reached; execution can't scale without professional management",
@@ -794,7 +815,7 @@ export const VALUE_LEVERS = [
       "Operator CFO needed -- someone who owns the value creation plan, not just reporting",
     ],
     typicalImpact: {
-      revenue: "Variable. Top-quintile CEO drives 9-16% TSR outperformance.",
+      revenue: "Variable. A stronger CEO speeds up every revenue lever.",
       ebitdaMargin: "Variable. Improves execution velocity across all other levers.",
       timeline: "2-4 months to hire; 3-6 months to show impact",
     },
@@ -1017,7 +1038,7 @@ export const VALUE_LEVERS = [
     title: "AI and Software: Deploy, Reshape, Invent",
     category: "technology",
     oneLiner:
-      "BCG 2026 framework: Deploy (horizontal tools), Reshape (functional transformation), Invent (new business models). Digital-first portcos earn 2x ROIC vs. laggards.",
+      "BCG 2026 framework: Deploy (horizontal tools), Reshape (functional transformation), Invent (new business models). Start with tools people will use, then redesign the workflow.",
     whenToDeploy: [
       "Core systems already modernized (data governance is a prerequisite)",
       "Software creates competitive advantage in the vertical",
@@ -1095,7 +1116,7 @@ export const VALUE_LEVERS = [
     title: "Buy-and-Build and M&A Integration",
     category: "strategic",
     oneLiner:
-      "Multiple arbitrage through add-on acquisitions. 40-74% of PE deal activity. Buy sub-scale targets cheap, integrate into higher-multiple platform.",
+      "Multiple arbitrage through add-on acquisitions, one of the most common plays in PE. Buy sub-scale targets cheap, integrate into higher-multiple platform.",
     whenToDeploy: [
       "Fragmented market with many sub-scale targets",
       "Platform company has scalable back-office and integration capability",
@@ -1134,7 +1155,7 @@ export const VALUE_LEVERS = [
           { label: "Revenue Growth", path: "keyMetrics.revenueGrowth" },
         ],
         opportunity:
-          "Add 10-15 solo practices over 3 years at 5-6x EBITDA, integrate into 8-9x platform valuation = multiple arbitrage spread of 3x on roughly $150-400K of EBITDA per add-on. Every 4-6 add-ons contribute $1.0-1.5M of combined EBITDA before synergies.",
+          "Add 10-15 solo practices over 3 years at 4-5x EBITDA into a platform worth 6-8x today and 10-12x once scaled (rules of thumb). That is 2-3 turns of arbitrage on day one and more if the platform re-rates, on roughly $150-400K of EBITDA per add-on. Every 4-6 add-ons contribute $1.0-1.5M of combined EBITDA before synergies.",
         relatedQuestions: [
           { companyId: "bright-dental", questionId: "bright-dental-q1" },
           { companyId: "bright-dental", questionId: "bright-dental-q3" },
@@ -1151,7 +1172,7 @@ export const VALUE_LEVERS = [
           { label: "Revenue Growth", path: "keyMetrics.revenueGrowth" },
         ],
         opportunity:
-          "Grow from 3 to 12 locations over 4 years. Multiple arbitrage + cost synergies (shared clinical back-office, procurement) = 2-3x MOIC acceleration.",
+          "Grow from 3 to 12 locations over 4 years, buying clinics at 4-6x into a platform worth 6-8x today and 10-12x at scale (rules of thumb). Shared clinical back-office and procurement add to it. Count the acquisition capital in the MOIC, not just the arbitrage.",
         relatedQuestions: [
           { companyId: "vitality-vet", questionId: "vitality-vet-q3" },
           { companyId: "vitality-vet", questionId: "vitality-vet-q6" },
@@ -1161,9 +1182,12 @@ export const VALUE_LEVERS = [
     quantExercise: {
       prompt:
         "Your platform trades at 9x EBITDA. You buy a $2M EBITDA add-on at 5.5x. Ignoring synergies and integration cost, how much instant multiple-arbitrage value is created, in $M?",
-      answer: 7.0,
-      unit: "$M",
-      tolerance: 0.3,
+      expected: {
+        value: 7,
+        unit: "$M",
+        label: "Arbitrage value",
+        bands: { exact: 0.3, close: 0.6, off: 1.2 },
+      },
       solution:
         "$2M x (9x - 5.5x) = $7M. The same $2M of EBITDA is worth $18M inside the platform vs the $11M you paid standalone. Integration cost and add-on debt eat into it from there.",
     },
@@ -1236,7 +1260,7 @@ export const VALUE_LEVERS = [
           { label: "Adjusted EBITDA Margin", path: "keyMetrics.adjustedEbitdaMargin" },
         ],
         opportunity:
-          "Build LEED/WELL certification capability = win 10-15% more government RFPs = $5-8M annual revenue uplift. Exit multiple impact: 0.5-1.0x expansion at sale.",
+          "Build LEED/WELL certification capability = win 10-15% more government work. Government is ~40% of $52.8M revenue ($21M), so that is $2-3M of annual revenue and about $0.2-0.3M of EBITDA at a 9.9% margin. Treat any exit multiple benefit as upside, not underwriting: the evidence is mixed.",
         relatedQuestions: [
           { companyId: "ironclad-construction", questionId: "ironclad-construction-q6" },
         ],

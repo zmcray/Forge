@@ -7,6 +7,7 @@ export const LEARN_CONTENT = [
       {
         id: "s1a",
         title: "1A. Gross Margin",
+        summary: "What the business keeps after direct costs, and what that says about pricing power.",
         objectives: [
           "Understand why gross margin is one of the first measures PE analyzes",
           "Build the gross margin formula from P&L components",
@@ -53,6 +54,7 @@ export const LEARN_CONTENT = [
       {
         id: "s1b",
         title: "1B. Net Margin",
+        summary: "How much revenue reaches the bottom line, and why that number misleads in LMM deals.",
         objectives: [
           "Build the net margin formula",
           "Understand why net margin misleads in LMM PE",
@@ -80,7 +82,7 @@ export const LEARN_CONTENT = [
             instruction: "Build the net margin formula. What goes in the numerator and denominator?",
             resultLabel: "Net Margin",
             resultValue: "9.5%",
-            explanation: "Summit's 9.5% net margin looks thin, but in LMM this number is almost always misleading. SG&A includes discretionary spending and perks that will change under new ownership. Interest expense reflects the current owner's debt choices, not what a buyer would structure. Depreciation is a non-cash charge. That is why PE strips all of this out and works with EBITDA and Adjusted EBITDA instead. The next two exercises show exactly how.",
+            explanation: "Summit's 9.5% net margin looks thin, but in LMM this number is almost always misleading. SG&A ($7.3M here, including $2.0M of owner compensation) carries discretionary spending and perks that will change under new ownership. Interest expense reflects the current owner's debt choices, not what a buyer would structure. Depreciation is a non-cash charge. That is why PE strips all of this out and works with EBITDA and Adjusted EBITDA instead. The next two exercises show exactly how.",
             zones: [
               { id: "numerator", correctIds: ["net-income"], hint: "What is the bottom line?" },
               { id: "denominator", correctIds: ["revenue"], hint: "Divide by what?" }
@@ -99,6 +101,7 @@ export const LEARN_CONTENT = [
       {
         id: "s1c",
         title: "1C. EBITDA",
+        summary: "Build operating earnings from net income by adding back interest, taxes, depreciation, and amortization.",
         objectives: [
           "Understand why PE uses EBITDA instead of net income",
           "Identify the four items EBITDA strips out",
@@ -152,6 +155,7 @@ export const LEARN_CONTENT = [
       {
         id: "s1d",
         title: "1D. Adjusted EBITDA",
+        summary: "Find the add-backs hiding in SG&A and see which ones a buyer will accept.",
         objectives: [
           "Understand the difference between EBITDA and Adjusted EBITDA",
           "Explore SG&A to find hidden add-backs",
@@ -171,7 +175,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "But where are the add-backs hiding? In LMM businesses, most of them are buried inside SG&A. Click on the SG&A line in the P&L to see what is inside, then drag the legitimate add-backs into the equation."
+            content: "But where are the add-backs hiding? In LMM businesses, most of them are buried inside SG&A. The $7.3M shown here is $5.3M of SG&A plus $2.0M of owner compensation, which the practice case breaks out on its own line. Click on the SG&A line in the P&L to see what is inside, then drag the legitimate add-backs into the equation."
           },
           {
             type: "calculationExercise",
@@ -199,8 +203,8 @@ export const LEARN_CONTENT = [
               { id: "owner-perks", label: "Owner Perks", value: "$0.4M", isAddBack: true },
               { id: "one-time", label: "One-Time Legal/Consulting", value: "$0.3M", isAddBack: true },
               { id: "above-market-rent", label: "Above-Market Rent", value: "$0.2M", isAddBack: true },
-              { id: "sales-marketing", label: "Sales & Marketing", value: "$2.5M" },
-              { id: "office-admin", label: "Office & Admin", value: "$2.7M" }
+              { id: "sales-marketing", label: "Sales & Marketing", value: "$2.1M" },
+              { id: "office-admin", label: "Office & Admin", value: "$2.3M" }
             ],
             supplementalItems: [
               { id: "ebitda", label: "EBITDA", value: "$4.6M", note: "Calculated in the previous exercise: Net Income + Interest + Taxes + Depreciation + Amortization" }
@@ -219,6 +223,7 @@ export const LEARN_CONTENT = [
       {
         id: "s2a",
         title: "2A. The Seven Key Metrics",
+        summary: "Seven metrics that screen a deal in under 10 minutes, run on two real cases.",
         objectives: [
           "Learn the seven metrics that screen a deal in 10 minutes",
           "Screen Precision CNC against the benchmarks",
@@ -237,13 +242,13 @@ export const LEARN_CONTENT = [
           },
           {
             type: "metricTable",
-            headers: ["Metric", "Formula", "LMM Benchmark", "Why It Matters"],
+            headers: ["Metric", "Formula", "LMM Rule of Thumb", "Why It Matters"],
             rows: [
               ["Revenue", "Total sales", "$10-75M", "Below $10M is usually too small for institutional PE. Above $75M attracts larger, more competitive funds."],
               ["Revenue Growth", "(Current - Prior) / Prior", "5-15% organic", "Shows demand trajectory. Declining revenue is a yellow flag. Hyper-growth may not be sustainable."],
               ["Gross Margin", "Gross Profit / Revenue", "Varies by industry", "Indicates pricing power and direct cost control. Compare within industry, not across."],
               ["Adjusted EBITDA Margin", "Adj. EBITDA / Revenue", "15-25% (services), 10-20% (distribution)", "The core profitability metric in PE. Higher margins mean more room for debt service and value creation."],
-              ["Customer Concentration", "Top customer % of revenue", "Under 20%", "Above 20% is risky. Above 35% is often a deal-breaker. One customer leaving could destroy the business."],
+              ["Customer Concentration", "Top customer % of revenue", "Under 20%", "Above 20% is a red flag. 35% or more is often a deal-breaker. One customer leaving could destroy the business."],
               ["Recurring Revenue %", "Contracted/repeat revenue / Total", "Above 50% preferred", "Recurring revenue is more predictable and commands higher multiples."],
               ["Leverage (Debt/EBITDA)", "Total Debt / Adj. EBITDA", "Under 3x comfortable", "Above 4x is highly leveraged. Indicates risk and limits future borrowing capacity."]
             ]
@@ -262,7 +267,7 @@ export const LEARN_CONTENT = [
             id: "ex-2a-1",
             q: "Based on the seven screening metrics, would Precision CNC pass your first-pass screen? Which metrics are strong and which raise concerns?",
             inputMode: "qualitative",
-            answer: "Precision mostly passes with flying colors. Strong: Revenue of $12.8M is in range. Revenue growth of 14.3% is excellent. Gross margin of 43% is exceptional for manufacturing. Adjusted EBITDA margin of 32.4% is elite. Recurring revenue at 45% is decent. Leverage at ~0.5x is very conservative. Concerns: Customer concentration at 28% is above the 20% threshold. Revenue at $12.8M is on the smaller end. The customer concentration is the one red flag that warrants investigation, but everything else is strong enough to move to a deeper look."
+            answer: "Precision mostly passes with flying colors. Strong: Revenue of $12.8M is in range. Revenue growth of 14.3% is excellent. Gross margin of 43% is exceptional for manufacturing. Adjusted EBITDA margin of 32.4% is elite. Recurring revenue at 45% sits just under the 50% preference. Leverage at ~0.5x is very conservative. Concerns: Customer concentration at 28% is above the 20% threshold. Revenue at $12.8M is on the smaller end. The customer concentration is the one red flag that warrants investigation, but everything else is strong enough to move to a deeper look."
           },
           {
             type: "companyData",
@@ -274,13 +279,14 @@ export const LEARN_CONTENT = [
             id: "ex-2a-2",
             q: "Now screen BrightSmile Dental Partners using the same seven metrics. Look at its key metrics above and decide: pass or investigate further?",
             inputMode: "qualitative",
-            answer: "BrightSmile screens well for a roll-up: Revenue $9.8M (slightly below LMM threshold but growing fast at 32.4%). Gross margin 55.1% is excellent for dental. Adjusted EBITDA margin 25.5% is strong. Customer concentration 3% is ideal (diversified patient base). Recurring revenue 70% (patients return every 6 months). Leverage 2.0x is comfortable. The concern: $9.8M revenue is technically below the $10M floor, but the 32% growth rate means it will cross that threshold within a quarter. Also, how much of that growth is organic vs. acquired? Worth a deeper look, but it screens in."
+            answer: "BrightSmile screens well for a roll-up: Revenue $9.8M (slightly below LMM threshold but growing fast at 32.4%). Gross margin 55.1% is excellent for dental. Adjusted EBITDA margin 25.5% is strong. Customer concentration 3% is ideal (diversified patient base). Recurring revenue 70% (patients return every 6 months). Leverage 2.0x is comfortable. The concern: $9.8M revenue is technically below the $10M floor, but the 32% growth rate means it will cross that threshold within a quarter. Also, how much of that growth is organic vs. acquired? And $0.4M of other income sits inside that EBITDA; strip it (3E shows why) and the adjusted margin is closer to 21%. Worth a deeper look, but it screens in."
           }
         ]
       },
       {
         id: "s2b",
         title: "2B. Working Capital Metrics",
+        summary: "Turn a balance sheet into NWC, DSO, DIO, DPO, and the cash conversion cycle.",
         objectives: [
           "Calculate net working capital (textbook and operating definitions)",
           "Calculate DSO, DIO, DPO, and the cash conversion cycle",
@@ -319,8 +325,8 @@ export const LEARN_CONTENT = [
             id: "ex-2b-nwc-calc",
             q: "Using Coastal's balance sheet above, calculate operating NWC. Show your work.",
             inputMode: "quantitative",
-            unit: "$M",
-            answer: "Operating NWC = AR + Inventory - AP = $6.8M + $3.2M - $5.1M = $4.9M. That is roughly 10% of $48.2M revenue, on the high side of the 5-15% healthy range. It signals Coastal needs meaningful cash to fund growth, and it is the figure to anchor a working capital peg discussion around at close."
+            expected: { value: 4.9, unit: "$M", label: "Operating NWC" },
+            answer: "Operating NWC = AR + Inventory - AP = $6.8M + $3.2M - $5.1M = $4.9M. That is roughly 10% of $48.2M revenue, in the middle of the 5-15% healthy range. It signals Coastal needs meaningful cash to fund growth, and it is the figure to anchor a working capital peg discussion around at close."
           },
           {
             type: "text",
@@ -328,7 +334,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "metricTable",
-            headers: ["Metric", "Formula", "Healthy Range", "Watch For"],
+            headers: ["Metric", "Formula", "Healthy Range (Rule of Thumb)", "Watch For"],
             rows: [
               ["DSO (Days Sales Outstanding)", "(AR / Revenue) x 365", "30-45 days", "Above 50 means slow-paying customers or loose collection practices"],
               ["DIO (Days Inventory Outstanding)", "(Inventory / COGS) x 365", "Industry-specific", "Rising DIO means inventory is building up. Could signal slowing demand."],
@@ -356,7 +362,7 @@ export const LEARN_CONTENT = [
             id: "ex-2b-dso",
             q: "Using the financials above, calculate Coastal's DSO (Days Sales Outstanding).",
             inputMode: "quantitative",
-            unit: "days",
+            expected: { value: 51.5, unit: "days", label: "DSO" },
             answer: "DSO = ($6.8M / $48.2M) x 365 = 51.5 days. Above the 45-day benchmark, meaning slow-paying customers or loose collection practices."
           },
           {
@@ -364,15 +370,15 @@ export const LEARN_CONTENT = [
             id: "ex-2b-dio",
             q: "Calculate Coastal's DIO (Days Inventory Outstanding).",
             inputMode: "quantitative",
-            unit: "days",
-            answer: "DIO = ($3.2M / $39.0M) x 365 = 30.0 days. Reasonable for food distribution where inventory turns quickly due to perishability."
+            expected: { value: 29.9, unit: "days", label: "DIO" },
+            answer: "DIO = ($3.2M / $39.0M) x 365 = 29.9 days. Reasonable for food distribution where inventory turns quickly due to perishability."
           },
           {
             type: "exercise",
             id: "ex-2b-dpo",
             q: "Calculate Coastal's DPO (Days Payable Outstanding).",
             inputMode: "quantitative",
-            unit: "days",
+            expected: { value: 47.7, unit: "days", label: "DPO" },
             answer: "DPO = ($5.1M / $39.0M) x 365 = 47.7 days. They are stretching supplier payments, which helps cash flow but could strain relationships."
           },
           {
@@ -380,8 +386,8 @@ export const LEARN_CONTENT = [
             id: "ex-2b-ccc",
             q: "Using your calculations above, what is Coastal's Cash Conversion Cycle?",
             inputMode: "quantitative",
-            unit: "days",
-            answer: "CCC = 51.5 + 30.0 - 47.7 = 33.8 days. Cash is tied up for about 34 days between paying suppliers and collecting from customers."
+            expected: { value: 33.7, unit: "days", label: "Cash conversion cycle" },
+            answer: "CCC = 51.5 + 29.9 - 47.7 = 33.7 days. Cash is tied up for about 34 days between paying suppliers and collecting from customers."
           },
           {
             type: "exercise",
@@ -403,6 +409,7 @@ export const LEARN_CONTENT = [
       {
         id: "s3a",
         title: "3A. Revenue Quality",
+        summary: "Tell durable revenue from fragile revenue, and see why recurring percentage alone misleads.",
         objectives: [
           "Distinguish high-quality vs low-quality revenue",
           "Compare Summit vs Apex on revenue durability",
@@ -428,7 +435,7 @@ export const LEARN_CONTENT = [
             headers: ["Dimension", "Higher Quality", "Lower Quality"],
             rows: [
               ["Recurring vs. One-Time", "Contracted, subscription, maintenance agreements", "Project-based, one-off sales, seasonal spikes"],
-              ["Customer Concentration", "No customer above 10% of revenue", "Top customer is 25%+ of revenue"],
+              ["Customer Concentration", "No customer above 10% of revenue", "Top customer above 20% of revenue"],
               ["Organic vs. Acquired", "Same-store growth from existing operations", "Growth entirely from acquisitions (purchased revenue)"],
               ["Pricing Power", "Regular price increases accepted by customers", "Race-to-the-bottom pricing, low switching costs"],
               ["Contract Length", "Multi-year agreements with auto-renewal", "Month-to-month or purchase-order-based"]
@@ -453,13 +460,14 @@ export const LEARN_CONTENT = [
             id: "ex-3a-1",
             q: "Compare the revenue quality of Summit HVAC vs. Apex Logistics. Which has higher-quality revenue and why? Consider recurring %, customer concentration, and growth trajectory.",
             inputMode: "qualitative",
-            answer: "Summit has higher-quality revenue despite lower recurring %. Summit: 35% recurring (service contracts), 12% customer concentration (highly diversified), 15.7% organic growth. Apex: 55% recurring, but 35% concentration with a single e-commerce customer and revenue is declining at -8.6%. Apex's higher recurring % is misleading because it is concentrated in one relationship. If that customer leaves, 35% of revenue vanishes and the fixed cost base means EBITDA would go to zero or negative. Summit's diversified, growing revenue base is fundamentally more durable even though less of it is technically 'recurring.' Revenue quality is about durability, not just contractual structure."
+            answer: "Summit has higher-quality revenue despite lower recurring %. Summit: 35% recurring (service contracts), 12% customer concentration (highly diversified), 15.7% growth. Apex: 55% recurring, but 35% concentration with a single e-commerce customer and revenue is declining at -8.6%. Apex's higher recurring % is misleading because it is concentrated in one relationship. If that customer leaves, 35% of revenue goes with it: about $3.6M of gross profit at Apex's 27% margin, against $4.55M of adjusted EBITDA. What is left does not cover the $1.4M interest bill. Summit's diversified, growing revenue base is fundamentally more durable even though less of it is technically 'recurring.' Revenue quality is about durability, not just contractual structure."
           }
         ]
       },
       {
         id: "s3b",
         title: "3B. EBITDA Quality",
+        summary: "Rank add-backs from most to least defensible and spot recurring costs in disguise.",
         objectives: [
           "Rank add-backs from most to least defensible",
           "Compare add-back profiles across Summit and Precision",
@@ -480,7 +488,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "Why it matters: add-backs directly bridge reported EBITDA and the run-rate earnings a PE buyer underwrites. They also drive enterprise value mechanically. A $500K add-back at a 6x multiple creates $3M of EV. Aggressive or unsupported add-backs are the #1 source of post-close disputes in LMM deals."
+            content: "Why it matters: add-backs directly bridge reported EBITDA and the run-rate earnings a PE buyer underwrites. They also drive enterprise value mechanically. A $500K add-back at a 6x multiple creates $3M of EV. Aggressive or unsupported add-backs are a leading source of post-close disputes in LMM deals."
           },
           {
             type: "text",
@@ -498,10 +506,10 @@ export const LEARN_CONTENT = [
             type: "lineItemTable",
             headers: ["Add-Back Type", "Defensibility", "Common Example"],
             rows: [
-              ["Owner excess compensation", "High", "Owner takes $2M but a GM costs $250K. The $1.75M difference is a clear add-back."],
               ["Truly one-time legal/settlement", "High", "A one-time lawsuit settlement that is resolved and non-recurring."],
+              ["Above-market rent", "High", "Owner owns the building and overcharges the company. Check it against lease comps and reset the lease at close."],
               ["Owner perks", "Medium-High", "Personal car, club memberships, family members on payroll who do not work."],
-              ["Above-market rent", "Medium", "Owner owns the building and charges the company above-market rent."],
+              ["Owner excess compensation", "Medium (contested)", "Owner takes $2M but a GM costs $250K. The principle is sound; the size of the $1.75M excess is what gets fought over, so it is negotiated separately from the clean add-backs."],
               ["'One-time' integration costs", "Low (in roll-ups)", "If the strategy is to keep acquiring, integration costs are the cost of doing business."],
               ["Non-recurring revenue adjustments", "Low", "Removing a 'bad' year or adding back 'lost' customers. These are red flags."]
             ]
@@ -517,7 +525,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "Summit's owner takes $2.0M in compensation plus $400K in perks, with $300K in one-time expenses and $200K in above-market rent. The clean add-backs total $900K, pushing EBITDA from $4.6M to $5.5M adjusted. If you also normalize owner comp to a $250K GM replacement, adjusted EBITDA could reach $7.25M ($5.5M plus the $1.75M excess of the $2.0M salary over a $250K GM). Owner comp is almost always negotiated separately."
+            content: "Summit's owner takes $2.0M in compensation plus $400K in perks, with $300K in one-time expenses and $200K in above-market rent. The clean add-backs total $900K, pushing EBITDA from $4.6M to $5.5M adjusted. If you also normalize owner comp to a $250K GM replacement, adjusted EBITDA could reach $7.25M ($5.5M plus the $1.75M excess of the $2.0M salary over a $250K GM; the perks are already in the $5.5M, so do not count them twice). Owner comp is almost always negotiated separately."
           },
           {
             type: "companyData",
@@ -553,6 +561,7 @@ export const LEARN_CONTENT = [
       {
         id: "s3c",
         title: "3C. Working Capital in DD",
+        summary: "How a working capital peg moves the purchase price at close.",
         objectives: [
           "Understand working capital peg mechanics",
           "Calculate the close adjustment for Coastal's NWC",
@@ -595,15 +604,16 @@ export const LEARN_CONTENT = [
           {
             type: "exercise",
             id: "ex-3c-1",
-            q: "If you were acquiring Coastal Fresh Foods and set the NWC peg at $3.5M (based on trailing average), but at close NWC came in at $4.2M because AR spiked to $7.5M, what happens to the purchase price? And what would concern you about that AR spike?",
+            q: "You are acquiring Coastal Fresh Foods. The peg is operating NWC (AR + Inventory - AP) at $4.9M, in line with the trailing average. At close, AR has spiked from $6.8M to $7.5M while inventory ($3.2M) and AP ($5.1M) are unchanged. There is no collar. What happens to the purchase price, and what would concern you about that AR spike?",
             inputMode: "qualitative",
-            answer: "NWC at close ($4.2M) minus peg ($3.5M) = $700K excess. The buyer pays $700K more than the base purchase price. But you should be very concerned about why AR spiked. Possible explanations: (1) The seller stuffed the channel, shipping orders early to inflate revenue before close. (2) A major customer is not paying, so AR is growing but may not be collectible. (3) Seasonal timing (legitimate). In DD, you would demand an AR aging schedule to see if the spike is in current receivables (fine) or aging receivables (bad). You might also negotiate a holdback or escrow tied to collection of the excess AR within 90 days post-close."
+            answer: "Operating NWC at close = $7.5M + $3.2M - $5.1M = $5.6M. Less the $4.9M peg = $700K excess, so the buyer pays $700K more than the base purchase price. (Cash and debt stay out of the peg; they settle separately in a cash-free, debt-free close.) But you should be very concerned about why AR spiked. Possible explanations: (1) The seller stuffed the channel, shipping orders early to inflate revenue before close. (2) A major customer is not paying, so AR is growing but may not be collectible. (3) Seasonal timing (legitimate). In DD, you would demand an AR aging schedule to see if the spike is in current receivables (fine) or aging receivables (bad). You might also negotiate a holdback or escrow tied to collection of the excess AR within 90 days post-close."
           }
         ]
       },
       {
         id: "s3d",
         title: "3D. Leverage & Capital Structure",
+        summary: "How much debt a business can carry, and when adding more is a mistake.",
         objectives: [
           "Understand leverage levels from conservative to distressed",
           "Calculate leverage ratios for Precision and Apex",
@@ -618,11 +628,11 @@ export const LEARN_CONTENT = [
         blocks: [
           {
             type: "text",
-            content: "Leverage is the amount of debt relative to earnings. In PE, leverage is the tool that amplifies returns. Buy a business with 60% debt, grow EBITDA, pay down the debt, and sell. The equity holders capture a disproportionate share of the value creation. But leverage also amplifies risk. If EBITDA declines, debt payments stay the same and the equity gets wiped out."
+            content: "Leverage is the amount of debt relative to earnings. In PE, leverage is the tool that amplifies returns. Buy a business with part debt and part equity, grow EBITDA, pay down the debt, and sell. The equity holders capture a disproportionate share of the value creation. But leverage also amplifies risk. If EBITDA declines, debt payments stay the same and the equity gets wiped out."
           },
           {
             type: "metricTable",
-            headers: ["Leverage Level", "Debt/EBITDA", "Risk Profile", "Typical Situation"],
+            headers: ["Leverage Level", "Debt/EBITDA (Rule of Thumb)", "Risk Profile", "Typical Situation"],
             rows: [
               ["Conservative", "Under 2.0x", "Low risk, lower returns", "Family businesses, owner-funded growth"],
               ["Moderate", "2.0-3.5x", "Balanced risk/return", "Typical PE acquisition leverage"],
@@ -649,13 +659,14 @@ export const LEARN_CONTENT = [
             id: "ex-3d-1",
             q: "Calculate the leverage ratio for both Precision CNC and Apex Logistics. If you were acquiring each business, how much additional debt could you put on, and what would concern you about leveraging each one?",
             inputMode: "qualitative",
-            answer: "Precision CNC: Total debt $2.1M ($0.3M current + $1.8M LT) / $4.15M Adj. EBITDA = 0.5x leverage. Extremely conservative. You could add $10-12M of additional debt to reach 3.0x, giving significant acquisition firepower. Precision's 32.4% EBITDA margins and 43% gross margins mean strong debt service coverage. Risk: customer concentration at 28% means a customer loss could impair the ability to service debt. Apex: Total debt $8.6M ($2.1M + $6.5M) / $4.55M Adj. EBITDA = 1.9x leverage. Already moderate. Theoretical capacity to 3.5x = $15.9M total, so ~$7.3M more. But you should NOT lever up Apex further. Revenue is declining 8.6%, and FCF conversion is weak: Cash from Operations of $3.4M (NI $0.6M + D&A $2.0M + ΔWC $0.8M) less CapEx of $2.5M leaves only $0.9M of FCF, or roughly 20% of $4.55M Adj. EBITDA. Combine that with 35% customer concentration and EBITDA could collapse. Adding more debt to a declining-revenue, capital-intensive business with a concentrated customer base is a recipe for distress."
+            answer: "Precision CNC: Total debt $2.1M ($0.3M current + $1.8M LT) / $4.15M Adj. EBITDA = 0.5x leverage. Extremely conservative. You could add roughly $10M of debt to reach 3.0x ($12.5M total), giving significant acquisition firepower. Precision's 32.4% EBITDA margins and 43% gross margins mean strong debt service coverage. Risk: customer concentration at 28% means a customer loss could impair the ability to service debt. Apex: Total debt $8.6M ($2.1M + $6.5M) / $4.55M Adj. EBITDA = 1.9x leverage. Already moderate. Theoretical capacity to 3.5x = $15.9M total, so ~$7.3M more. But you should NOT lever up Apex further. Revenue is declining 8.6%, and FCF conversion is weak: Cash from Operations of $3.4M (NI $0.6M + D&A $2.0M + ΔWC $0.8M) less CapEx of $2.5M leaves only $0.9M of FCF, or roughly 20% of $4.55M Adj. EBITDA. Combine that with 35% customer concentration and EBITDA could collapse. Adding more debt to a declining-revenue, capital-intensive business with a concentrated customer base is a recipe for distress."
           }
         ]
       },
       {
         id: "s3e",
         title: "3E. Quality of Earnings",
+        summary: "Test whether reported earnings will repeat, and find the other income hiding in EBITDA.",
         objectives: [
           "Understand what a QoE is and is not, and who commissions it",
           "Use proof of cash as the spine of every earnings analysis",
@@ -675,7 +686,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "Two flavors, and knowing which one you are reading matters. A sell-side QoE is commissioned by the seller before market. It controls the narrative, frames the add-backs favorably, and gives the banker a number to anchor on. A buy-side QoE is commissioned by the buyer during exclusivity; it feeds directly into the final price and the reps the seller signs. Both are run by the transaction advisory groups inside accounting firms, not the deal team. In the LMM, budget roughly $40-100K and 3-5 weeks, usually inside the exclusivity window."
+            content: "Two flavors, and knowing which one you are reading matters. A sell-side QoE is commissioned by the seller before market. It controls the narrative, frames the add-backs favorably, and gives the banker a number to anchor on. A buy-side QoE is commissioned by the buyer during exclusivity; it feeds directly into the final price and the reps the seller signs. Both are run by the transaction advisory groups inside accounting firms, not the deal team. As a rule of thumb, budget $40-100K and 3-5 weeks in the LMM, usually inside the exclusivity window."
           },
           {
             type: "text",
@@ -713,7 +724,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "Anomaly two, the depreciation jump. Depreciation doubled from $1.1M to $2.1M against only $0.8M of capex and $5.5M of gross PP&E. That is unexplained: a useful-life change, a catch-up on prior-year capex expensed late, or book-versus-tax conflation. A QoE demands the fixed asset register either way. Note the irony: the D&A jump does not touch EBITDA (it gets added back), so it does not move the valuation. But it is exactly the kind of unexplained movement that tells you the books need scrutiny before you trust any number on them."
+            content: "Anomaly two, the depreciation jump. Depreciation doubled from $1.1M to $2.1M against only $0.8M of capex and $5.5M of PP&E. That is unexplained: a useful-life change, a catch-up on prior-year capex expensed late, or book-versus-tax conflation. A QoE demands the fixed asset register either way. Note the irony: the D&A jump does not touch EBITDA (it gets added back), so it does not move the valuation. But it is exactly the kind of unexplained movement that tells you the books need scrutiny before you trust any number on them."
           },
           {
             type: "exercise",
@@ -739,6 +750,7 @@ export const LEARN_CONTENT = [
       {
         id: "s4b",
         title: "4A. LBO Economics",
+        summary: "Walk an LBO from entry to exit and check that the cash can fund the debt paydown.",
         objectives: [
           "Understand the three value creation levers in PE",
           "Evaluate LBO viability for TrueNorth vs Ironclad",
@@ -754,7 +766,7 @@ export const LEARN_CONTENT = [
         blocks: [
           {
             type: "text",
-            content: "A leveraged buyout uses a combination of debt and equity to acquire a business. The debt is serviced and paid down using the company's own cash flow. The key insight: because the equity investor puts in only 30-40% of the purchase price, even modest EBITDA growth produces outsized equity returns."
+            content: "A leveraged buyout uses a combination of debt and equity to acquire a business. The debt is serviced and paid down using the company's own cash flow. The key insight: because the equity investor funds only part of the price (often 40-60% in the LMM, as a rule of thumb), even modest EBITDA growth produces outsized equity returns."
           },
           {
             type: "text",
@@ -775,7 +787,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "TrueNorth is an ideal LBO candidate: 78% gross margins, 92% recurring revenue, only $400K in capex. Nearly all EBITDA converts to cash. A buyer could comfortably lever this 3-4x and use the predictable cash flow to pay down debt rapidly."
+            content: "TrueNorth is a strong LBO candidate: 78% gross margins, 92% recurring revenue, only $400K in capex. It still takes discipline: free cash flow is about $1.5M, half of adjusted EBITDA, so 3x leverage is serviceable and 4x starts to pinch."
           },
           {
             type: "companyData",
@@ -784,11 +796,23 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "Ironclad is a tougher LBO: 18% gross margins leave thin room for debt service. Revenue is project-based (15% recurring), and working capital is volatile. Leverage capacity exists (only 0.7x currently), but the risk of a bad project quarter makes high leverage dangerous."
+            content: "Ironclad is a tougher LBO: 18% gross margins leave thin room for debt service. Revenue is project-based (15% recurring), and working capital is volatile. Leverage capacity exists (only 0.6x currently), but the risk of a bad project quarter makes high leverage dangerous."
           },
           {
             type: "text",
-            content: "Now let's walk the math end-to-end. Scenario: you acquire TrueNorth today at 6x adjusted EBITDA ($3.0M Year 0 EBITDA × 6 = $18M EV) financed 60/40 ... $10.8M of debt and $7.2M of equity. Over a 4-year hold, EBITDA compounds at 20% per year and you pay down $2M of debt every year using free cash flow. At exit, the market is paying 8x for clean recurring-revenue businesses. (One simplification to flag: a competitive process would likely price TrueNorth off ARR at a richer value, as covered in the valuation section; we use a stylized 6x EBITDA entry to keep the LBO arithmetic clean.)"
+            content: "Now walk the math end to end. You acquire TrueNorth at 8x adjusted EBITDA ($3.0M x 8 = $24.0M EV) with 3.0x of leverage: $9.0M of debt and $15.0M of equity. Over a 4-year hold, EBITDA compounds at 20% per year and you pay down $1M of debt a year. At exit, the market pays 10x. (8x is the bottom of the 8-12x software range and assumes a negotiated deal; a competitive process would price TrueNorth off ARR, as 4G covers.)"
+          },
+          {
+            type: "metricTable",
+            headers: ["Cash check: can it fund $1M of paydown? ($M)", "Plan, Year 1", "Zero growth, Year 1"],
+            rows: [
+              ["Adjusted EBITDA", "3.60", "3.00"],
+              ["Interest (9% on $9.0M)", "-0.81", "-0.81"],
+              ["Taxes (25% of EBITDA less $0.8M D&A less interest)", "-0.50", "-0.35"],
+              ["Capex", "-0.48", "-0.40"],
+              ["Working capital (grows with revenue)", "-0.55", "0.00"],
+              ["Cash available for debt paydown", "1.26", "1.44"]
+            ]
           },
           {
             type: "text",
@@ -802,28 +826,28 @@ export const LEARN_CONTENT = [
             paletteTitle: "TrueNorth ... Exit Inputs",
             instruction: "Build Exit Enterprise Value: drop the Exit Multiple on the left and Year 4 EBITDA on the right.",
             resultLabel: "Exit Enterprise Value",
-            resultValue: "$49.8M",
-            explanation: "Exit EV = 8x × $6.22M = $49.8M. Two value-creation levers are already at work: EBITDA roughly doubled (the operator's job) and the exit multiple expanded from 6x to 8x (the buyer's narrative + market environment). The third lever ... debt paydown ... shows up in the next step.",
+            resultValue: "$62.2M",
+            explanation: "Exit EV = 10x × $6.22M = $62.2M. Two value-creation levers are already at work: EBITDA roughly doubled (the operator's job) and the exit multiple expanded from 8x to 10x (the buyer's narrative + market environment). The third lever ... debt paydown ... shows up in the next step.",
             zones: [
               { id: "left", correctIds: ["exit-multiple"], hint: "Exit multiple" },
               { id: "right", correctIds: ["year4-ebitda"], hint: "Year 4 EBITDA" }
             ],
             draggables: [
-              { id: "exit-multiple", label: "Exit Multiple", value: "8x" },
+              { id: "exit-multiple", label: "Exit Multiple", value: "10x" },
               { id: "year4-ebitda", label: "Year 4 EBITDA", value: "$6.22M" },
               { id: "year0-ebitda", label: "Year 0 EBITDA", value: "$3.0M", rejectMessage: "Year 0 EBITDA is what you bought against, not what you exit on. Use Year 4 EBITDA after four years of compounded growth ($3.0M × 1.2⁴ = $6.22M)." },
-              { id: "entry-multiple", label: "Entry Multiple", value: "6x", rejectMessage: "6x is what you paid at entry. The exit market pays 8x for clean recurring-revenue businesses ... that's the multiple expansion lever." }
+              { id: "entry-multiple", label: "Entry Multiple", value: "8x", rejectMessage: "8x is what you paid at entry. The exit market pays 10x for a larger recurring-revenue business ... that's the multiple expansion lever." }
             ],
             supplementalItems: [
-              { id: "exit-multiple", label: "Exit Multiple", value: "8x", note: "What buyers pay today for high-quality recurring SaaS." },
+              { id: "exit-multiple", label: "Exit Multiple", value: "10x", note: "Mid-range of the 8-12x rule of thumb for LMM software." },
               { id: "year4-ebitda", label: "Year 4 EBITDA", value: "$6.22M", note: "$3.0M × 1.2⁴. Four years of 20% compound growth." },
               { id: "year0-ebitda", label: "Year 0 EBITDA", value: "$3.0M", note: "Reference only ... what you bought against." },
-              { id: "entry-multiple", label: "Entry Multiple", value: "6x", note: "Reference only ... what you paid at entry." }
+              { id: "entry-multiple", label: "Entry Multiple", value: "8x", note: "Reference only ... what you paid at entry." }
             ]
           },
           {
             type: "text",
-            content: "Step 2 ... bridge from Exit EV to Exit Equity Value. You inherited $10.8M of debt at entry and paid down $2M each year for 4 years, leaving $2.8M outstanding. Exit Equity = Exit EV − Remaining Debt = $49.8M − $2.8M = $47.0M. (We're skipping cash on the balance sheet for simplicity ... in a real model you'd also subtract net debt, not gross.)"
+            content: "Step 2 ... bridge from Exit EV to Exit Equity Value. You put on $9.0M of debt at entry and paid down $1M each year for 4 years, leaving $5.0M outstanding. Exit Equity = Exit EV − Remaining Debt = $62.2M − $5.0M = $57.2M. (We skip balance sheet cash for simplicity ... in a real model you'd subtract net debt, not gross.)"
           },
           {
             type: "text",
@@ -837,50 +861,50 @@ export const LEARN_CONTENT = [
             paletteTitle: "TrueNorth ... MOIC Inputs",
             instruction: "Build MOIC: drop Exit Equity Value over Initial Equity.",
             resultLabel: "MOIC",
-            resultValue: "6.5x",
-            explanation: "MOIC = $47.0M / $7.2M ≈ 6.5x. A $7.2M check became $47M of exit proceeds in 4 years. Decompose the drivers: roughly 2.0x came from EBITDA growth, 1.33x came from multiple expansion (8/6), and the rest came from debt paydown shrinking the slice owed to lenders. If the multiple stayed flat at 6x, exit equity would be $37.3M − $2.8M = $34.5M and MOIC would be ~4.8x. Still strong, but you can see how multiple expansion supercharges returns.",
+            resultValue: "3.8x",
+            explanation: "MOIC = $57.2M / $15.0M ≈ 3.8x. A $15.0M check became $57.2M of exit proceeds in 4 years, a $42.2M gain. Decompose it: $25.8M came from EBITDA growth ($3.22M × the 8x entry multiple), $12.4M from multiple expansion (2 turns × $6.22M), and $4.0M from debt paydown. If the multiple stayed flat at 8x, exit equity would be $49.8M − $5.0M = $44.8M and MOIC would be ~3.0x. Still strong, but you can see how multiple expansion supercharges returns.",
             zones: [
               { id: "numerator", correctIds: ["exit-equity"], hint: "Exit Equity Value" },
               { id: "denominator", correctIds: ["initial-equity"], hint: "Initial Equity" }
             ],
             draggables: [
-              { id: "exit-equity", label: "Exit Equity", value: "$47.0M" },
-              { id: "initial-equity", label: "Initial Equity", value: "$7.2M" },
-              { id: "exit-ev", label: "Exit EV", value: "$49.8M", rejectMessage: "Exit EV includes the value owed to lenders. MOIC measures the equity investor's return, so the numerator is Exit Equity Value, after the remaining debt is paid off." },
-              { id: "purchase-price", label: "Total Purchase Price", value: "$18.0M", rejectMessage: "Purchase price ($18M EV) includes the debt portion. The PE fund only wrote a check for the equity slice ($7.2M) ... that's what MOIC measures the return on." }
+              { id: "exit-equity", label: "Exit Equity", value: "$57.2M" },
+              { id: "initial-equity", label: "Initial Equity", value: "$15.0M" },
+              { id: "exit-ev", label: "Exit EV", value: "$62.2M", rejectMessage: "Exit EV includes the value owed to lenders. MOIC measures the equity investor's return, so the numerator is Exit Equity Value, after the remaining debt is paid off." },
+              { id: "purchase-price", label: "Total Purchase Price", value: "$24.0M", rejectMessage: "Purchase price ($24M EV) includes the debt portion. The PE fund only wrote a check for the equity slice ($15.0M) ... that's what MOIC measures the return on." }
             ],
             supplementalItems: [
-              { id: "exit-equity", label: "Exit Equity", value: "$47.0M", note: "Exit EV $49.8M − $2.8M remaining debt." },
-              { id: "initial-equity", label: "Initial Equity", value: "$7.2M", note: "40% of the $18M purchase price." },
-              { id: "exit-ev", label: "Exit EV", value: "$49.8M", note: "Reference only." },
-              { id: "purchase-price", label: "Total Purchase Price", value: "$18.0M", note: "Reference only." }
+              { id: "exit-equity", label: "Exit Equity", value: "$57.2M", note: "Exit EV $62.2M − $5.0M remaining debt." },
+              { id: "initial-equity", label: "Initial Equity", value: "$15.0M", note: "$24.0M purchase price less $9.0M of debt." },
+              { id: "exit-ev", label: "Exit EV", value: "$62.2M", note: "Reference only." },
+              { id: "purchase-price", label: "Total Purchase Price", value: "$24.0M", note: "Reference only." }
             ]
           },
           {
             type: "text",
-            content: "Reality check: the equity check is bigger than the slide says. The 60/40 split prices only the purchase; real deals also fund transaction fees, financing fees, and minimum operating cash, and none of those finance themselves. The table rebuilds TrueNorth as a proper sources and uses."
+            content: "Reality check: the equity check is bigger than the slide says. That split prices only the purchase; real deals also fund transaction fees, financing fees, and minimum operating cash, and none of those finance themselves. The table rebuilds TrueNorth as a proper sources and uses."
           },
           {
             type: "metricTable",
             headers: ["Uses", "$M", "Sources", "$M"],
             rows: [
-              ["Purchase enterprise value", "18.0", "Senior debt (60%)", "10.8"],
-              ["Transaction fees (legal, QoE, advisory, ~2.75%)", "0.5", "Sponsor equity", "8.2"],
+              ["Purchase enterprise value", "24.0", "Senior debt (3.0x)", "9.0"],
+              ["Transaction fees (legal, QoE, advisory, ~2.5%)", "0.6", "Sponsor equity", "16.1"],
               ["Financing fees (~2% of debt)", "0.2", "", ""],
               ["Minimum cash at close", "0.3", "", ""],
-              ["Total uses", "19.0", "Total sources", "19.0"]
+              ["Total uses", "25.1", "Total sources", "25.1"]
             ]
           },
           {
             type: "text",
-            content: "The same $47.0M exit equity now sits on an $8.2M check, not $7.2M, so MOIC is $47.0M / $8.2M = 5.7x, not 6.5x. Fees cost most of a turn before the deal starts, which is why disciplined buyers model sources and uses on day one and push every fee line. Two other lines often appear: rollover equity (the seller reinvesting alongside, cutting the sponsor check but diluting the upside) and working capital true-ups at close."
+            content: "The same $57.2M exit equity now sits on a $16.1M check, not $15.0M, so MOIC is $57.2M / $16.1M = 3.6x, not 3.8x. Fees and minimum cash cost about a quarter of a turn before the deal starts, which is why disciplined buyers model sources and uses on day one and push every fee line. Two other lines often appear: rollover equity (the seller reinvesting alongside, cutting the sponsor check but diluting the upside) and working capital true-ups at close."
           },
           {
             type: "exercise",
             id: "ex-4b-bear",
-            q: "Rerun the TrueNorth deal as the bear case: growth stalls at zero and the exit market pays only 5x. Same $10.8M of debt, same $2M per year of paydown. What is the MOIC, and what does the comparison to the 6.5x bull case teach you about where the risk actually lives?",
+            q: "Rerun the TrueNorth deal as the bear case: growth stalls at zero and the exit market pays only 7x, one turn below entry. Same $9.0M of debt, same $1M per year of paydown (the cash check shows it is still fundable). What is the MOIC, and what does the comparison to the 3.8x bull case teach you about where the risk actually lives?",
             inputMode: "qualitative",
-            answer: "Year 4 EBITDA stays $3.0M (no growth). Exit EV = 5 x $3.0M = $15.0M. Remaining debt = $10.8M - ($2M x 4) = $2.8M. Exit equity = $15.0M - $2.8M = $12.2M. MOIC = $12.2M / $7.2M = 1.7x on the stylized check (1.5x on the real $8.2M check from the sources and uses). Still positive, because debt paydown alone creates equity even when growth and multiple do nothing. But a 4-year 1.7x is roughly a 14% IRR, below most funds' hurdle. The spread between 6.5x and 1.7x is almost entirely growth and multiple, which is why underwriting focuses on how durable the growth is and who the exit buyer is, not on the paydown math that works in every scenario."
+            answer: "Year 4 EBITDA stays $3.0M (no growth). Exit EV = 7 x $3.0M = $21.0M. Remaining debt = $9.0M - ($1M x 4) = $5.0M. Exit equity = $21.0M - $5.0M = $16.0M. MOIC = $16.0M / $15.0M = 1.1x on the stylized check (1.0x on the real $16.1M check from the sources and uses). Four years of work and a roughly 2% IRR: one turn of multiple compression cost $3.0M and ate most of the $4.0M that debt paydown earned. Note that the paydown is capped by cash: with $3.0M of EBITDA, about $1.4M is left after interest, taxes, and capex, so a model that retires $2M a year here is spending money the business does not make. The spread between 3.8x and 1.1x is almost entirely growth and multiple, which is why underwriting focuses on how durable the growth is and who the exit buyer is, not on the paydown."
           },
           {
             type: "text",
@@ -898,9 +922,9 @@ export const LEARN_CONTENT = [
           {
             type: "exercise",
             id: "ex-4b-vitality",
-            q: "You acquire Vitality Pet Wellness at 7x adjusted EBITDA, financed 60% debt and 40% equity. Over a 4-year hold, EBITDA grows at 20% annually and you pay down $1.5M of debt per year. At exit, the market pays 9x for vet rollups at scale. Walk through: (1) Entry EV and the equity check, (2) Year 4 EBITDA, (3) Exit EV, (4) Exit Equity Value, (5) MOIC. Then say which of the three value-creation levers contributed the most.",
+            q: "You acquire Vitality Pet Wellness at 7x adjusted EBITDA with 3.0x of debt and the rest in equity. Over a 4-year hold, EBITDA grows at 20% annually and you pay down $1.0M of debt per year. At exit, the market pays 9x for a larger vet platform. Walk through: (1) Entry EV and the equity check, (2) Year 4 EBITDA, (3) Exit EV, (4) Exit Equity Value, (5) MOIC. Then say which of the three value-creation levers contributed the most, and whether the business can actually fund the paydown.",
             inputMode: "qualitative",
-            answer: "(1) Entry EV = 7 × $2.15M = $15.05M. Debt = 60% × $15.05M = $9.03M. Equity check = 40% × $15.05M = $6.02M. (2) Year 4 EBITDA = $2.15M × 1.2⁴ = $4.46M. (3) Exit EV = 9 × $4.46M = $40.1M. (4) Remaining debt = $9.03M − ($1.5M × 4) = $3.03M. Exit Equity = $40.1M − $3.03M = $37.1M. (5) MOIC = $37.1M / $6.02M ≈ 6.2x. Driver decomposition: EBITDA grew 2.07x (operator), multiple expanded 9/7 = 1.29x (market), debt paydown shrank the lender's claim by $6M. EBITDA growth is the biggest contributor here, which is healthy ... it's the lever you actually control. Multiple expansion from 7 to 9 is plausible but depends on the buyer pool's appetite for vet rollups in Year 4. Caveat: $8.4M revenue is below the $10M threshold many funds require, so your exit buyer pool may be narrower than implied. Worth pressure-testing the 9x assumption against the actual buyer universe (other PE rollups, strategics like NVA/Mars, public vet platforms)."
+            answer: "(1) Entry EV = 7 × $2.15M = $15.05M. Debt = 3.0 × $2.15M = $6.45M (43% of the price). Equity check = $15.05M − $6.45M = $8.60M. (2) Year 4 EBITDA = $2.15M × 1.2⁴ = $4.46M. (3) Exit EV = 9 × $4.46M = $40.1M. (4) Remaining debt = $6.45M − ($1.0M × 4) = $2.45M. Exit Equity = $40.1M − $2.45M = $37.7M. (5) MOIC = $37.7M / $8.60M ≈ 4.4x. Driver decomposition of the $29.1M gain: EBITDA growth $16.2M ($2.31M × 7x), multiple expansion $8.9M (2 turns × $4.46M), debt paydown $4.0M. EBITDA growth is the biggest contributor here, which is healthy ... it's the lever you actually control. Can it fund $1.0M a year? Barely. Year 1 EBITDA of $2.58M less $0.58M interest (9%), ~$0.38M taxes (25%), ~$0.48M capex, and ~$0.1M working capital leaves about $1.0M. That is why 60% debt (4.2x) would not work at this size. Two caveats: 20% growth is today's blended rate including acquired clinics, so holding it without new capital is aggressive (mid-teens is a saner underwrite), and $8.4M revenue is below the $10M threshold many funds require, so your exit buyer pool may be narrower than implied. Pressure-test the 9x against the actual buyer universe."
           },
           {
             type: "notes",
@@ -911,6 +935,7 @@ export const LEARN_CONTENT = [
       {
         id: "s4c",
         title: "4B. Margin Drivers",
+        summary: "What makes margins expand or shrink, and what 200 bps is worth at exit.",
         objectives: [
           "Analyze Coastal's margin compression problem",
           "Contrast with BrightSmile's labor leverage model",
@@ -960,9 +985,9 @@ export const LEARN_CONTENT = [
           {
             type: "exercise",
             id: "ex-4c-1",
-            q: "Coastal's gross margin compressed from 20.1% in 2024 to 19.1% in 2025 (gross profit flat at $9.2M while revenue grew 5.2%). Input costs are running ahead of customer pricing. If you could recover 200 bps of gross margin through repricing and procurement, what is the EBITDA and enterprise value impact at a 5x multiple?",
+            q: "Coastal's gross margin compressed from 20.1% in 2024 to 19.1% in 2025 (gross profit flat at $9.2M while revenue grew 5.2%). Input costs are running ahead of customer pricing. Start from the $3.0M QoE-adjusted EBITDA you built in 3E, not the CIM's $3.9M. If you could recover 200 bps of gross margin through repricing and procurement, what is the EBITDA and enterprise value impact at a 5x multiple?",
             inputMode: "qualitative",
-            answer: "200 bps recovery on $48.2M revenue = $48.2M × 0.02 = $964K incremental gross profit. If SGA stays flat, that flows straight to EBITDA: $3.9M + $964K = $4.86M adjusted EBITDA. At 5x multiple, EV goes from $19.5M to $24.3M, a $4.8M value creation from margin recovery alone. Worth noting: the first ~100 bps just restores Coastal to its 2024 baseline of 20.1%; the next 100 bps is genuine improvement. So 200 bps is realistic but takes execution, not a freebie. This is the classic PE playbook for distribution businesses: fix the pricing, optimize procurement, and let the margin improvement compound through the multiple."
+            answer: "200 bps recovery on $48.2M revenue = $48.2M × 0.02 = $964K incremental gross profit. If SGA stays flat, that flows straight to EBITDA: $3.0M + $0.96M = $3.96M. At a 5x multiple, EV goes from $15.0M to $19.8M, a $4.8M value creation from margin recovery alone. The uplift is the same whichever base you use, but the CIM's $3.9M would have you paying $19.5M on day one, nearly the value you have yet to create. Worth noting: the first ~100 bps just restores Coastal to its 2024 baseline of 20.1%; the next 100 bps is genuine improvement. So 200 bps is realistic but takes execution, not a freebie. This is the classic PE playbook for distribution businesses: fix the pricing, optimize procurement, and let the margin improvement compound through the multiple."
           },
           {
             type: "notes",
@@ -973,6 +998,7 @@ export const LEARN_CONTENT = [
       {
         id: "s4d",
         title: "4C. Cash Conversion",
+        summary: "Why the same EBITDA can produce very different amounts of cash.",
         objectives: [
           "Calculate FCF and cash conversion for Meridian, TrueNorth, and Apex",
           "Understand why high EBITDA can produce low cash",
@@ -995,7 +1021,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "How to calculate: Free Cash Flow = Net Income + D&A (Depreciation & Amortization, the non-cash expenses you stripped out for EBITDA) + Working Capital Change + CapEx, where the last two enter as negatives when they consume cash (as they usually do). Cash conversion = FCF / EBITDA. Strong: above 70%. Acceptable: 50-70%. Weak: below 50%."
+            content: "How to calculate: Free Cash Flow = Net Income + D&A (Depreciation & Amortization, the non-cash expenses you stripped out for EBITDA) + Working Capital Change + CapEx, where the last two enter as negatives when they consume cash (as they usually do). Cash conversion = FCF / adjusted EBITDA, because adjusted is the number you pay for. Rule of thumb: above 70% is strong, 50-70% acceptable, below 50% weak."
           },
           {
             type: "text",
@@ -1008,7 +1034,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "Meridian: FCF = $2.1M + $1.3M + (-$0.5M) + (-$2.2M) = $0.7M. Cash conversion = $0.7M / $4.1M EBITDA = 17%. The $2.2M capex (warehouse automation) and working capital drain are consuming nearly all the operating cash. Net income was flat despite 12% revenue growth."
+            content: "Meridian: FCF = $2.1M + $1.3M + (-$0.5M) + (-$2.2M) = $0.7M. Cash conversion = $0.7M / $4.65M adjusted EBITDA = 15%. The $2.2M capex (warehouse automation) and working capital drain are consuming nearly all the operating cash. Net income was flat despite 12% revenue growth."
           },
           {
             type: "companyData",
@@ -1017,7 +1043,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "TrueNorth: FCF = $1.7M + $0.8M + (-$0.6M) + (-$0.4M) = $1.5M. Cash conversion = $1.5M / $2.6M EBITDA = 58%. SaaS businesses typically convert cash well because capex is minimal and prepaid annual contracts can make working capital a source of cash. TrueNorth is held back by working capital absorption ($0.6M) as receivables grow with new bookings, a sign not all of its contracts are prepaid annually. Still solid, and the asset-light model is part of why SaaS commands premium multiples."
+            content: "TrueNorth: FCF = $1.7M + $0.8M + (-$0.6M) + (-$0.4M) = $1.5M. Cash conversion = $1.5M / $3.0M adjusted EBITDA = 50%. SaaS businesses often convert cash well because capex is minimal and prepaid annual contracts can make working capital a source of cash. TrueNorth is held back by working capital absorption ($0.6M) as receivables grow with new bookings, a sign not all of its contracts are prepaid annually. Acceptable rather than strong, and the asset-light model is part of why SaaS commands premium multiples."
           },
           {
             type: "text",
@@ -1033,7 +1059,7 @@ export const LEARN_CONTENT = [
             id: "ex-4d-1",
             q: "Apex Logistics has $4.55M adjusted EBITDA but only $0.9M in free cash flow (20% conversion). If you were presenting this deal to an investment committee, how would you explain the gap and what would need to change for the deal to work?",
             inputMode: "qualitative",
-            answer: "Walk through the formula on Apex's numbers: Net Income $0.6M + D&A $2.0M + ΔWC $0.8M - CapEx $2.5M = $0.9M FCF. The gap from $4.55M Adj. EBITDA to $0.9M FCF has two drivers, both inside the formula: (1) the wedge between EBITDA and Net Income, which is mostly interest expense ($1.4M) and cash taxes; Apex is leveraged and thin enough that interest alone eats ~35% of EBITDA. (2) CapEx of $2.5M, which more than absorbs the D&A add-back. Trucks wear out, so most of that capex is maintenance, not growth. Below the FCF line, debt service ($1.2M of principal payments) and distributions ($0.3M) consume what little cash is left, but those are uses of FCF, not part of FCF itself. To make the deal work: (a) separate maintenance capex (~$1.5M to keep the fleet running) from growth capex (~$1.0M) so the IC sees true sustainable FCF; (b) explore truck leasing to convert capex into operating cost and free up the balance sheet; (c) restructure the debt at a lower rate to recover the interest wedge; or (d) accept this is a growth equity play where you reinvest every dollar of FCF into fleet expansion and bet on revenue scaling to fix the economics."
+            answer: "Walk the bridge on Apex's numbers: Net Income $0.6M + D&A $2.0M + ΔWC $0.8M - CapEx $2.5M = $0.9M FCF. From the top down, the same $0.9M is $4.55M adjusted EBITDA, less $0.55M of add-backs (cash that really was spent this year), less $1.4M of interest, less $2.5M of capex, plus $0.8M released from working capital. Apex is a pass-through, so entity-level taxes are zero and explain none of the gap. Two drivers matter: (1) interest, which eats ~35% of the $4.0M reported EBITDA; (2) capex of $2.5M, which more than absorbs the D&A add-back. Trucks wear out, so most of it is maintenance, not growth. The $0.8M working capital release is a one-time help, not a run rate, and the $4.0M includes $0.7M of other income that a QoE would strip. Below the FCF line, $1.2M of principal and $0.3M of distributions turn $0.9M into a $0.6M cash shortfall. To make the deal work: (a) separate maintenance capex (assume ~$1.5M to keep the fleet running) from growth capex so the IC sees true sustainable FCF; (b) explore truck leasing to convert capex into operating cost and free up the balance sheet; (c) restructure the debt at a lower rate to recover the interest wedge; or (d) accept this is a growth equity play where you reinvest every dollar of FCF into fleet expansion and bet on revenue scaling to fix the economics."
           },
           {
             type: "notes",
@@ -1044,6 +1070,7 @@ export const LEARN_CONTENT = [
       {
         id: "s4e",
         title: "4D. Customer Concentration",
+        summary: "When one customer is too much of the business, and how to structure around it.",
         objectives: [
           "Learn the 20%/35% concentration thresholds",
           "Compare concentration risk across three companies",
@@ -1058,7 +1085,7 @@ export const LEARN_CONTENT = [
         blocks: [
           {
             type: "text",
-            content: "Customer concentration measures how much revenue is dependent on a small number of customers. It is the #1 deal-killer in LMM PE. The rule of thumb: any single customer above 20% of revenue is a red flag. Above 35% is often a deal-breaker. But the real assessment depends on contract terms, switching costs, and replacement speed."
+            content: "Customer concentration measures how much revenue is dependent on a small number of customers. It is one of the most common deal-killers in LMM PE. The rule of thumb: any single customer above 20% of revenue is a red flag. 35% or more is often a deal-breaker. But the real assessment depends on contract terms, switching costs, and replacement speed."
           },
           {
             type: "text",
@@ -1072,7 +1099,7 @@ export const LEARN_CONTENT = [
             type: "metricTable",
             headers: ["Step", "What to Check", "What to Look For"],
             rows: [
-              ["1. Magnitude", "Top customer % of revenue", "Under 20% mostly fine. 20-35% red flag. Above 35% often deal-breaker."],
+              ["1. Magnitude", "Top customer % of revenue", "Under 20% mostly fine. 20-35% red flag. 35% or more often deal-breaker."],
               ["2. Contract terms", "Length, renewal mechanics, exclusivity", "Multi-year with auto-renew is sticky. At-will or short-term is exposed."],
               ["3. Switching costs", "What does the customer have to do to leave?", "Re-certification, deep integration, retraining, regulatory approval all reduce risk."],
               ["4. Replaceability", "How fast could the lost revenue be backfilled?", "Strong pipeline + growth makes loss survivable. Thin pipeline makes it catastrophic."],
@@ -1081,7 +1108,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "Red flags: Any customer above 25% with short-term contracts. Customer concentration increasing over time. The concentrated customer is also the most price-sensitive. Revenue from the top customer is growing faster than the rest (deepening dependence)."
+            content: "Red flags: Any customer above 20% with short-term contracts. Customer concentration increasing over time. The concentrated customer is also the most price-sensitive. Revenue from the top customer is growing faster than the rest (deepening dependence)."
           },
           {
             type: "companyData",
@@ -1090,7 +1117,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "Coastal at 22% concentration: moderate risk. Food distribution contracts tend to be short-cycle, so this customer could leave relatively quickly. The thin margins (19.1% gross) mean losing 22% of revenue would likely push the business to breakeven or below."
+            content: "Coastal at 22% concentration: moderate risk. Food distribution contracts tend to be short-cycle, so this customer could leave relatively quickly. At a 19.1% gross margin, losing 22% of revenue takes out about $2.0M of gross profit, two-thirds of the $3.0M QoE-adjusted EBITDA."
           },
           {
             type: "companyData",
@@ -1099,7 +1126,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "Apex at 35% concentration: high risk. One major e-commerce retailer represents over a third of revenue. Combined with declining revenue (-8.6%) and high fixed costs (fleet, facilities), losing this customer would be catastrophic. The business likely cannot cover its fixed cost base on the remaining 65%."
+            content: "Apex at 35% concentration: high risk. One major e-commerce retailer represents over a third of revenue. Combined with declining revenue (-8.6%) and high fixed costs (fleet, facilities), losing this customer would be catastrophic: about $3.6M of gross profit against $4.55M of adjusted EBITDA, leaving less than the $1.4M interest bill."
           },
           {
             type: "exercise",
@@ -1117,6 +1144,7 @@ export const LEARN_CONTENT = [
       {
         id: "s4f",
         title: "4E. Key-Person Risk",
+        summary: "What happens when the founder leaves, and the five deal terms that manage it.",
         objectives: [
           "Assess founder dependency in Summit and Precision",
           "Design a 3-year founder transition plan",
@@ -1198,6 +1226,7 @@ export const LEARN_CONTENT = [
       {
         id: "s4-qual",
         title: "4F. Qualitative Due Diligence",
+        summary: "Five qualitative checks that explain why similar financials earn different multiples.",
         objectives: [
           "Apply the 5-dimension qualitative framework: moats, process maturity, growth quality, scalability, customer transferability",
           "Walk through Summit on each dimension as a worked example",
@@ -1279,6 +1308,7 @@ export const LEARN_CONTENT = [
       {
         id: "s4g",
         title: "4G. Valuation Multiples",
+        summary: "Rule-of-thumb multiples by sector and what moves a company up or down the range.",
         objectives: [
           "Know typical LMM multiples by sector",
           "Understand what drives multiples up or down",
@@ -1301,7 +1331,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "Typical LMM multiples by sector: SaaS/software: 8-12x EBITDA for modest growers, and high-growth SaaS is priced off ARR (4-6x), which often implies a far higher EBITDA multiple. Healthcare services (dental, vet): 8-12x at platform scale. Business services (HVAC, staffing): 5-7x. Manufacturing: 4-7x. Distribution/logistics: 5-8x. Construction: 4-6x."
+            content: "Typical LMM multiples by sector (rules of thumb, not quotes; they move with rates and deal supply). SaaS/software: 8-12x EBITDA for modest growers, and high-growth SaaS is priced off ARR (4-6x), which often implies a far higher EBITDA multiple. Healthcare services (dental, vet): 4-6x for a single practice, 6-8x for a sub-scale group, 10-12x at platform scale. Business services (HVAC, staffing): 5-7x. Manufacturing: 4-7x. Distribution/logistics: 5-8x. Construction: 4-6x."
           },
           {
             type: "text",
@@ -1318,7 +1348,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "TrueNorth at 8-10x EBITDA: Premium multiple justified by 92% recurring revenue, 78% gross margins, 28% growth, 8% customer concentration, and low capex. Rule of 40 score (growth + EBITDA margin) = 46, above the 40 threshold."
+            content: "TrueNorth at 8-12x EBITDA: Premium multiple justified by 92% recurring revenue, 78% gross margins, 28% growth, 8% customer concentration, and low capex. Rule of 40 score (growth + EBITDA margin) = 46, above the 40 threshold. The 4A model enters at 8x, the bottom of the range, because it assumes a negotiated deal."
           },
           {
             type: "companyData",
@@ -1354,6 +1384,7 @@ export const LEARN_CONTENT = [
       {
         id: "s4-rtn",
         title: "4H. Return Analysis",
+        summary: "Measure a deal with MOIC, IRR, and cash-on-cash, then find which lever drove it.",
         objectives: [
           "Calculate MOIC, IRR, and cash-on-cash for a PE deal",
           "Understand how hold period transforms identical MOIC into very different IRRs",
@@ -1376,7 +1407,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "metricTable",
-            headers: ["Metric", "Formula", "What it measures", "PE Benchmark"],
+            headers: ["Metric", "Formula", "What it measures", "Rule of Thumb"],
             rows: [
               ["MOIC (Multiple on Invested Capital)", "Total cash returned to equity / Total cash invested as equity", "Absolute size of the return. 'How many times my money did I get back?'", "2.5-3.0x typical, 4x+ exceptional"],
               ["IRR (Internal Rate of Return)", "Annualized rate that discounts all cash flows back to zero", "Time-weighted return. 'How fast did the money compound?'", "20-25% typical, 30%+ exceptional"],
@@ -1397,7 +1428,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "Worked example: walk back through the TrueNorth LBO from 4A. Entry: $18M EV, $10.8M debt, $7.2M equity. EBITDA grows from $3.0M to $6.22M over 4 years (20% per year). Exit at 8x: $49.8M EV, $2.8M debt remaining, $47.0M to equity."
+            content: "Worked example: walk back through the TrueNorth LBO from 4A. Entry: $24.0M EV, $9.0M debt, $15.0M equity. EBITDA grows from $3.0M to $6.22M over 4 years (20% per year). Exit at 10x: $62.2M EV, $5.0M debt remaining, $57.2M to equity."
           },
           {
             type: "companyData",
@@ -1406,7 +1437,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "MOIC: $47.0M / $7.2M = 6.5x. Well above the typical 2.5-3.0x band, into exceptional territory. IRR: 6.5x over 4 years compounds at (47/7.2)^(1/4) - 1 = ~60% per year. Exceptional, well above the 20-25% target. Cash-on-cash: assuming no interim distributions and a single exit, cash-on-cash equals MOIC at exit = 6.5x. Decomposition of the $39.8M equity gain: EBITDA growth contribution = $3.22M growth x 6x entry multiple = $19.3M (~48% of the gain). Multiple expansion contribution = $6.22M EBITDA x (8x - 6x) = $12.4M (~31%). Debt paydown contribution = $8M directly to equity (~20%). The TrueNorth case is the bull scenario for the LBO model. Most deals do not look like this. The base case (3-4x MOIC, 20-25% IRR over 5 years) is what underwriters actually plan for."
+            content: "MOIC: $57.2M / $15.0M = 3.8x. Above the typical 2.5-3.0x band, close to the 4x exceptional line. IRR: 3.8x over 4 years compounds at (57.2/15.0)^(1/4) - 1 = ~40% per year, well above the 20-25% target. Cash-on-cash: assuming no interim distributions and a single exit, cash-on-cash equals MOIC at exit = 3.8x. Decomposition of the $42.2M equity gain: EBITDA growth contribution = $3.22M growth x 8x entry multiple = $25.8M (~61% of the gain). Multiple expansion contribution = $6.22M EBITDA x (10x - 8x) = $12.4M (~29%). Debt paydown contribution = $4.0M directly to equity (~10%). This is the bull scenario for the LBO model. Most deals do not look like this. The base case (2.5-3.0x MOIC, 20-25% IRR over 5 years) is what underwriters actually plan for."
           },
           {
             type: "text",
@@ -1428,7 +1459,7 @@ export const LEARN_CONTENT = [
             id: "ex-4-rtn-bear",
             q: "Take the base-case deal you just modeled ($30M EV, $15M debt, $15M equity, $5M EBITDA at entry, 6x). Now run the bear case: EBITDA falls 20% to $4M by exit and the market pays 5x. You still managed to pay down $7M of debt. Compute exit equity and MOIC, then answer: what broke the deal, was it knowable, and what structural choice at entry would have changed the outcome?",
             inputMode: "qualitative",
-            answer: "Exit EV = $4M x 5 = $20M. Remaining debt = $15M - $7M = $8M. Exit equity = $20M - $8M = $12M. MOIC = $12M / $15M = 0.8x. The equity LOSES 20% even though the business only declined 20% and debt was serviced throughout. Leverage is symmetric: the same 50/50 structure that amplified the base case to 2.5x amplifies a modest downturn into an impaired position, and one turn of multiple compression does as much damage as the EBITDA decline. Post-mortem answers: the failed assumptions are EBITDA durability and the exit multiple; both are knowable in diligence (customer concentration, cyclicality, and what the NEXT buyer will pay are day-one questions). Structurally, less leverage does not rescue this deal the way intuition suggests. At 40% leverage the check is bigger ($18M equity vs $12M debt), paydown of $7M leaves $5M of debt, exit equity = $20M - $5M = $15M, and MOIC = $15M / $18M = 0.8x, essentially unchanged, because a bigger check offsets the smaller debt claim. The real protection is not a lower multiple, it is entry price (pay less than 6x so multiple compression starts from a lower base) and covenant headroom plus a longer-hold option that preserves the ability to wait out the multiple rather than being forced to sell into the trough. The lesson: leverage cuts both ways, and in a bear case the durable defenses are what you paid and whether the structure lets you avoid selling at the bottom."
+            answer: "Exit EV = $4M x 5 = $20M. Remaining debt = $15M - $7M = $8M. Exit equity = $20M - $8M = $12M. MOIC = $12M / $15M = 0.8x. The equity LOSES 20% even though the business only declined 20% and debt was serviced throughout. Leverage is symmetric: the same 50/50 structure that amplified the base case to 2.5x amplifies a modest downturn into an impaired position, and the damage splits two ways: the EBITDA decline costs $6M ($1M x 6x) and one turn of multiple compression costs another $4M ($4M x 1x), more than the $7M of paydown can repair. Post-mortem answers: the failed assumptions are EBITDA durability and the exit multiple; both are knowable in diligence (customer concentration, cyclicality, and what the NEXT buyer will pay are day-one questions). Structurally, less leverage does not rescue this deal the way intuition suggests. At 40% leverage the check is bigger ($18M equity vs $12M debt), paydown of $7M leaves $5M of debt, exit equity = $20M - $5M = $15M, and MOIC = $15M / $18M = 0.8x, essentially unchanged, because a bigger check offsets the smaller debt claim. The real protection is entry price (pay less than 6x so multiple compression starts from a lower base) and covenant headroom plus a longer-hold option that preserves the ability to wait out the multiple rather than being forced to sell into the trough. The lesson: leverage cuts both ways, and in a bear case the durable defenses are what you paid and whether the structure lets you avoid selling at the bottom."
           },
           {
             type: "notes",
@@ -1439,6 +1470,7 @@ export const LEARN_CONTENT = [
       {
         id: "s4h",
         title: "4I. Investment Thesis Structure",
+        summary: "Build a specific, testable argument for why a deal will make money.",
         objectives: [
           "Learn the five components of a strong thesis",
           "Evaluate the BrightSmile roll-up thesis",
@@ -1474,7 +1506,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "BrightSmile roll-up thesis: Buy at 6-8x EBITDA, acquire individual practices at 4-5x, integrate them to platform-level margins, and exit at 10-12x as a scaled dental platform. Value creation: multiple arbitrage + same-store growth + central overhead leverage. Risk: integration execution and vet/dentist retention."
+            content: "BrightSmile roll-up thesis: Buy at 6-8x EBITDA, acquire individual practices at 4-5x, integrate them to platform-level margins, and exit at 10-12x as a scaled dental platform. Value creation: multiple arbitrage + same-store growth + central overhead leverage. Risk: integration execution and dentist retention. The multiples are rules of thumb, so test them against real comps."
           },
           {
             type: "companyData",
@@ -1483,14 +1515,14 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "Vitality uses the same roll-up playbook in veterinary. At 3 locations and $8.4M revenue, it is sub-scale but has proven unit economics: 62% gross margins, 65% recurring revenue (wellness plans), 22% growth. The thesis: invest $8-10M to acquire 4-5 clinics, reaching $18-20M revenue, then exit at 10-12x EBITDA."
+            content: "Vitality uses the same roll-up playbook in veterinary. At 3 locations and $8.4M revenue, it is sub-scale but has proven unit economics: 62% gross margins, 65% recurring revenue (wellness plans), 22% growth. The thesis: invest $8-10M to acquire 4-5 clinics, reaching $18-20M revenue, then exit at 10-12x EBITDA if it reaches platform scale."
           },
           {
             type: "exercise",
             id: "ex-4h-1",
             q: "Write a 60-second investment thesis for BrightSmile Dental Partners. Structure it as: (1) Why this business, (2) Value creation plan with 3 specific levers, (3) Key risk and mitigant, (4) Target returns.",
             inputMode: "qualitative",
-            answer: "Why this business: BrightSmile is a dental roll-up with 55% gross margins, 70% recurring patient revenue, and a non-clinical founder who is a pure operator. Dental is recession-resistant with predictable demand and fragmented ownership (ideal for consolidation). Value creation: (1) Acquire 4-6 practices at 4-5x EBITDA over 3 years, creating multiple arbitrage as the platform scales to 10-12x. (2) Drive same-store revenue growth of 8-10% through expanded service lines (orthodontics, cosmetic) and optimized scheduling. (3) Centralize back-office functions (billing, procurement, HR) to improve EBITDA margin from 25.5% to 30%+. Key risk: Dentist retention. Employed dentists may leave post-acquisition. Mitigant: equity incentives, competitive comp, and patient loyalty that follows the practice, not the dentist. Target returns: Enter at 7x adjusted EBITDA ($17.5M EV). Exit at 11x on $6M EBITDA in Year 4 ($66M EV). 3.5-4x MOIC."
+            answer: "Why this business: BrightSmile is a dental roll-up with 55% gross margins, 70% recurring patient revenue, and a non-clinical founder who is a pure operator. Dental is recession-resistant with predictable demand and fragmented ownership (ideal for consolidation). Value creation: (1) Acquire practices at 4-5x EBITDA over 3 years (about $10M of add-on capital), creating multiple arbitrage as the platform scales to 10-12x. (2) Drive same-store revenue growth of 5-7% through expanded service lines (orthodontics, cosmetic) and optimized scheduling. (3) Centralize back-office functions (billing, procurement, HR) to improve adjusted EBITDA margin from 25.5% toward 28%. Key risk: Dentist retention. Employed dentists may leave post-acquisition. Mitigant: equity incentives, competitive comp, and patient loyalty that follows the practice, not the dentist. Target returns: Enter at 7x adjusted EBITDA ($17.5M EV) with $7.5M of debt and $10M of equity. Fund $10M of add-ons half with debt and half with equity, so $15M of equity and $12.5M of debt in total. Exit at 11x on $6M EBITDA in Year 5 ($66M EV) with about $9.5M of debt left: $56.5M of equity, ~3.8x MOIC, ~30% IRR. Leaving out the add-on capital is the classic roll-up mistake; it would make this look far better than it is."
           },
           {
             type: "notes",
@@ -1501,6 +1533,7 @@ export const LEARN_CONTENT = [
       {
         id: "s4-debt",
         title: "4J. Financing the Deal",
+        summary: "Structure a capital stack that clears its coverage covenant.",
         objectives: [
           "Map the LMM capital stack and know where each instrument sits",
           "Read the covenants that govern a deal after close",
@@ -1520,7 +1553,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "metricTable",
-            headers: ["Instrument", "Typical LMM Terms", "Position / Notes"],
+            headers: ["Instrument", "Typical LMM Terms (Rule of Thumb)", "Position / Notes"],
             rows: [
               ["Senior bank debt", "SOFR + 300-450 bps, 5-7 yr, amortizing", "First lien on all assets. Cheapest money, tightest covenants, slowest to say yes."],
               ["Unitranche (private credit)", "SOFR + 550-700 bps, bullet or light am", "One lender replaces senior + mezz. Faster, more leverage, more expensive."],
@@ -1536,7 +1569,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "text",
-            content: "Work Summit. Use adjusted EBITDA $5.5M, maintenance capex ~$1.5M, and treat it as a pass-through so entity taxes are ignored. At 3.0x leverage ($16.5M senior debt, 9% rate, 7-year straight-line amortization), year-one debt service is $2.36M principal + $1.49M interest = $3.85M. Cash available is $5.5M less $1.5M capex = $4.0M. DSCR = $4.0M / $3.85M = 1.04x. The deal FAILS a 1.25x covenant even though '3x leverage on an HVAC business' sounds conservative. At 2.5x ($13.75M debt), service is $1.96M + $1.24M = $3.20M and DSCR = exactly 1.25x, right at the line. The lesson: the amortization schedule, not the leverage multiple, is usually the binding constraint in the LMM, where banks want their money back in 5-7 years."
+            content: "Work Summit. Use adjusted EBITDA $5.5M, maintenance capex ~$1.5M, and treat it as a pass-through so entity taxes are ignored. At 3.0x leverage ($16.5M senior debt, 9% rate, 7-year straight-line amortization), year-one debt service is $2.36M principal + $1.49M interest = $3.85M. Cash available is $5.5M less $1.5M capex = $4.0M. DSCR = $4.0M / $3.85M = 1.04x. The deal FAILS a 1.25x covenant even though '3x leverage on an HVAC business' sounds conservative. At 2.5x ($13.75M debt), service is $1.96M + $1.24M = $3.21M (rounded) and DSCR = 1.25x (1.247x before rounding), right at the line. The lesson: the amortization schedule, not the leverage multiple, is usually the binding constraint in the LMM, where banks want their money back in 5-7 years."
           },
           {
             type: "companyData",
@@ -1548,15 +1581,15 @@ export const LEARN_CONTENT = [
             id: "ex-4j-dscr",
             q: "Summit at 2.5x leverage: $13.75M of senior debt at 9% with 7-year straight-line amortization. Adjusted EBITDA $5.5M, maintenance capex $1.5M, no entity-level taxes. What is the year-one DSCR?",
             inputMode: "quantitative",
-            unit: "x",
-            answer: "Debt service = $13.75M / 7 = $1.96M principal + $13.75M x 9% = $1.24M interest = $3.20M. Cash available = $5.5M - $1.5M = $4.0M. DSCR = $4.0M / $3.20M = 1.25x, exactly at the standard covenant minimum. No cushion: one soft quarter and Summit trips the covenant. A buyer who wants margin for error either borrows less, negotiates a longer amortization, or layers in a seller note whose payments can flex."
+            expected: { value: 1.25, unit: "x", label: "DSCR", bands: { exact: 0.02, close: 0.05, off: 0.15 } },
+            answer: "Debt service = $13.75M / 7 = $1.96M principal + $13.75M x 9% = $1.24M interest = $3.21M (rounded). Cash available = $5.5M - $1.5M = $4.0M. DSCR = $4.0M / $3.21M = 1.25x, right at the usual covenant minimum (1.247x before rounding, so a strict lender would call it a miss). No cushion: one soft quarter and Summit trips the covenant. A buyer who wants margin for error either borrows less, negotiates a longer amortization, or replaces some of the senior with a seller note that defers principal."
           },
           {
             type: "exercise",
             id: "ex-4j-stack",
             q: "Design a capital stack for the $33M Summit acquisition (6x on $5.5M) that gets to at least 50% total debt without failing a 1.25x fixed charge covenant. Which instruments do you use and why?",
             inputMode: "qualitative",
-            answer: "Senior sized to what the DSCR supports (about $13.75M, roughly 2.5x, per the worked example), then a $3-4M seller note at 7-8% interest-only for 3 years (its deferred principal barely touches year-one fixed charges and it keeps the seller invested in the transition), optionally with the note's cash interest toggled to PIK if a covenant gets tight. That reaches roughly $17M of debt, above 50% of the price, while year-one fixed charges stay near the senior-only case. Rounding out sources: sponsor equity plus 10-20% seller rollover. What NOT to do: stack mezzanine at 13% on a 16.9% margin services business; the coverage math dies. The general principle: in the LMM you buy leverage capacity with structure (seller paper, amortization holidays, rollover) rather than with junior debt pricing."
+            answer: "Start from the coverage math. Cash available is $4.0M, so at 1.25x total fixed charges cannot exceed $3.2M. The full $13.75M of senior already uses all of that, so stacking a seller note on top breaches: another $3-4M at 7-8% interest-only adds $0.21-0.32M of cash interest and DSCR falls to 1.13-1.17x. The answer is to swap senior for seller paper, not add to it. One stack that works: $11.0M senior (2.0x) at 9% over 7 years costs $1.57M of principal + $0.99M of interest = $2.56M. A $5.5M seller note at 8%, interest-only for 3 years, adds $0.44M. Total fixed charges are $3.00M and DSCR = $4.0M / $3.00M = 1.33x, with $16.5M of debt, exactly 50% of the price. The seller note works because it defers principal and keeps the seller invested in the transition; a PIK toggle on its interest adds room if a covenant gets tight. The other $16.5M is sponsor equity plus a 10-20% seller rollover. An alternative is a unitranche with ~1% amortization, which clears coverage easily but costs more and leaves the balance due at exit. What NOT to do: layer mezzanine at 13% on top of a full senior tranche; the coverage math dies. The general principle: in the LMM you buy leverage capacity with structure (seller paper, slower amortization, rollover) rather than with junior debt pricing. The remaining risk is year 4, when the note starts to amortize."
           },
           {
             type: "notes",
@@ -1575,6 +1608,7 @@ export const LEARN_CONTENT = [
       {
         id: "s5a",
         title: "5A. Sourcing & Screening",
+        summary: "Where deals come from, how to read a CIM, and what an IOI commits you to.",
         objectives: [
           "Distinguish brokered flow from proprietary flow and know the tradeoffs of each",
           "Read a teaser and CIM for what they are, and are not, telling you",
@@ -1598,7 +1632,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "metricTable",
-            headers: ["Funnel Stage", "Typical Conversion", "What Kills Deals Here"],
+            headers: ["Funnel Stage", "Rule-of-Thumb Conversion", "What Kills Deals Here"],
             rows: [
               ["Teasers reviewed", "100", "Wrong size, sector, or geography"],
               ["CIMs read (NDA signed)", "30-40", "Concentration, declining revenue, broken add-backs"],
@@ -1627,6 +1661,7 @@ export const LEARN_CONTENT = [
       {
         id: "s5b",
         title: "5B. LOI & Exclusivity",
+        summary: "Which LOI terms bind, why exclusivity matters, and when a re-trade is fair.",
         objectives: [
           "Identify which LOI terms are binding versus non-binding",
           "Understand why exclusivity is the seller's real concession",
@@ -1676,6 +1711,7 @@ export const LEARN_CONTENT = [
       {
         id: "s5c",
         title: "5C. Diligence Workstreams",
+        summary: "Who does what in the 60-90 day diligence sprint, and in what order.",
         objectives: [
           "Map who owns each diligence workstream and what they deliver",
           "Distinguish confirmatory diligence from exploratory diligence",
@@ -1691,7 +1727,7 @@ export const LEARN_CONTENT = [
         blocks: [
           {
             type: "text",
-            content: "Exclusivity starts a 60-90 day sprint with parallel workstreams, each owned by a specialist, all coordinated by the deal lead. Confirmatory diligence proves what the CIM claimed; exploratory diligence answers what the CIM never addressed. Budget $150-400K all-in for a LMM deal, with dead-deal costs baked into fund economics from the start."
+            content: "Exclusivity starts a 60-90 day sprint with parallel workstreams, each owned by a specialist, all coordinated by the deal lead. Confirmatory diligence proves what the CIM claimed; exploratory diligence answers what the CIM never addressed. As a rule of thumb, budget $150-400K all-in for a LMM deal, with dead-deal costs baked into fund economics from the start."
           },
           {
             type: "metricTable",
@@ -1725,6 +1761,7 @@ export const LEARN_CONTENT = [
       {
         id: "s5d",
         title: "5D. Purchase Agreement & Close",
+        summary: "How the purchase agreement allocates risk, from indemnity caps to closing.",
         objectives: [
           "Understand how reps and warranties allocate risk between buyer and seller",
           "Know the mechanics of indemnification caps, baskets, and survival periods",
@@ -1744,7 +1781,7 @@ export const LEARN_CONTENT = [
           },
           {
             type: "lineItemTable",
-            headers: ["Mechanism", "Typical LMM Range", "What It Does"],
+            headers: ["Mechanism", "Typical LMM Range (Rule of Thumb)", "What It Does"],
             rows: [
               ["Indemnity cap", "10-20% of purchase price (fundamental reps higher)", "Ceiling on what the buyer can recover"],
               ["Basket", "0.5-1% of price, tipping or deductible", "No claims until losses cross the threshold"],

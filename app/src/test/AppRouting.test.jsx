@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderWithProviders } from "./renderWithProviders";
 import App from "../App";
+import { LEARN_INDEX } from "../data/learnIndex";
 
 // jsdom has no matchMedia; useTheme falls back to it for system preference.
 function stubMatchMedia() {
@@ -54,6 +55,8 @@ describe("App routing", () => {
   it("renders the learn hub at /learn", async () => {
     renderWithProviders(<App />, { route: "/learn" });
     expect(await screen.findByText("Learn the Fundamentals")).toBeInTheDocument();
+    expect(screen.getByText(LEARN_INDEX[0].subsections[0].summary)).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("undefined");
   });
 
   it("renders the consult company list lazily at /consult", async () => {

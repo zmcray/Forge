@@ -9,6 +9,12 @@
  * Each scenario links to one canonical company from companies.js for
  * narrative flavor. The numbers are hypothetical investment models, not
  * the real company state.
+ *
+ * Plan debt paydown must be fundable from cash after interest, taxes, and capex.
+ *
+ * exerciseTarget.constraints caps assumptions the prompt puts off limits
+ * ({ key: max }); gradeExercise enforces them. exerciseTarget.solution is the
+ * worked route the hint describes; valueBridge.test.js proves it hits the target.
  */
 export const BRIDGE_SCENARIOS = [
   // -- 1. BASELINE PLATFORM (services) --------------------------------
@@ -24,7 +30,7 @@ export const BRIDGE_SCENARIOS = [
       { companyId: "summit-hvac", questionId: "summit-hvac-q3" },
     ],
     keyLesson:
-      "The baseline return: a 3x MOIC is achievable with modest 9% growth, ~310 bps of margin expansion, and a turn and a half of multiple expansion. Every driver contributes; nothing heroic.",
+      "The baseline return: roughly 2.9x is achievable with modest 9% growth, ~310 bps of margin expansion, and a turn and a half of multiple expansion. Every driver contributes; nothing heroic.",
     entry: {
       revenue: 32.5,
       ebitda: 5.5,
@@ -56,8 +62,9 @@ export const BRIDGE_SCENARIOS = [
     },
     exerciseTarget: {
       moic: 4.0,
-      prompt: "Hit 4.0x MOIC. The plan case delivers 3.0x. Which lever gives you the extra turn?",
-      hint: "Multiple expansion has the most leverage on a services business with a healthy ebitda base. Or you can trade some margin for more growth.",
+      prompt: "Hit 4.0x MOIC. The plan case delivers about 2.9x. Which lever gives you the extra turn?",
+      hint: "Multiple expansion has the most leverage on a services business with a healthy EBITDA base, but 8x is about the ceiling for HVAC. One route: 13.5% revenue CAGR, +400 bps of margin, +2.0x on the multiple, and the plan's $6M of paydown gets you to about 4.0x.",
+      solution: { revenueCAGR: 13.5, marginExpansion: 400, multipleExpansion: 2.0, debtPaydown: 6 },
     },
   },
 
@@ -67,14 +74,14 @@ export const BRIDGE_SCENARIOS = [
     label: "Dental Roll-Up (Growth Heavy)",
     thesis: "Platform + aggressive add-on acquisitions in a fragmented vertical",
     description:
-      "Buy a small platform with scalable back-office, then stack add-ons at lower multiples than the platform trades at. Multiple arbitrage (buy at 5x, own at 7.5x) is the core economics. Debt grows to fund M&A. Revenue CAGR is inorganic.",
+      "Buy a small platform with a scalable back office at 6x, then stack add-ons at 4-5x, below the platform's own multiple. That spread is the arbitrage. Revenue CAGR is mostly inorganic, and the add-ons cost real money: about $5M of acquired EBITDA is roughly $23M of purchase price, paid from cash flow plus $14M of new debt, so net debt ends at about 2.0x. The plan exits at 7.5x, well under the 10-12x rule of thumb for scaled dental platforms.",
     companyId: "bright-dental",
     relatedQuestions: [
       { companyId: "bright-dental", questionId: "bright-dental-q1" },
       { companyId: "bright-dental", questionId: "bright-dental-q4" },
     ],
     keyLesson:
-      "Roll-ups rewrite the return math. Debt paydown goes negative (new debt for M&A), but EBITDA growth from add-ons and multiple arbitrage dominate. 7.5x MOIC is realistic for top-quartile execution.",
+      "Roll-ups rewrite the return math. Debt paydown goes negative (new debt for M&A), but EBITDA growth from add-ons dominates. About 6x is a top-quartile outcome, and only if you count the acquisition debt; leave it out and the model flatters itself by nearly two turns.",
     entry: {
       revenue: 10.0,
       ebitda: 2.0,
@@ -89,25 +96,26 @@ export const BRIDGE_SCENARIOS = [
       ebitdaMargin: 22.0,
       multiple: 7.5,
       enterpriseValue: 66.0,
-      netDebt: 6.0,
+      netDebt: 18.0,
     },
     assumptions: {
       revenueCAGR: 32.0,
       marginExpansion: 200,
       multipleExpansion: 1.5,
-      debtPaydown: -2, // debt increases due to M&A
+      debtPaydown: -14, // new debt funds the add-ons
       holdPeriod: 5,
     },
     sliderRanges: {
       revenueCAGR: { min: 5, max: 50, step: 1 },
       marginExpansion: { min: -100, max: 500, step: 25 },
       multipleExpansion: { min: 0, max: 3, step: 0.25 },
-      debtPaydown: { min: -10, max: 10, step: 0.5 },
+      debtPaydown: { min: -20, max: 4, step: 0.5 },
     },
     exerciseTarget: {
-      moic: 10.0,
-      prompt: "Push this roll-up to 10x MOIC. What combination of organic growth and multiple arbitrage gets you there?",
-      hint: "Roll-ups compound. If you push revenue CAGR above 35% AND expand margins 300 bps, you will get there without needing multiple expansion to do all the work.",
+      moic: 8.0,
+      prompt: "The plan case delivers about 6x. Push this roll-up to 8x MOIC. What combination of growth and margin gets you there?",
+      hint: "Roll-ups compound. At 38% revenue CAGR and +300 bps of margin you clear 8x with the plan's exit multiple. More acquired growth usually means more acquisition debt too, so check what happens when you add it.",
+      solution: { revenueCAGR: 38, marginExpansion: 300, multipleExpansion: 1.5, debtPaydown: -14 },
     },
   },
 
@@ -117,7 +125,7 @@ export const BRIDGE_SCENARIOS = [
     label: "Margin Turnaround (Low-Margin Distributor)",
     thesis: "Undermanaged business with material margin expansion opportunity",
     description:
-      "Coastal Foods' real EBITDA margin is only 8%, below what a disciplined operator can wring out of specialty distribution. The PE thesis: professional procurement, repricing with cost pass-through, route optimization. Revenue grows slowly but margin expands ~300 bps, a big move in a thin-margin industry. The equity return comes mostly from margin expansion and deleveraging, not top-line growth.",
+      "A Coastal-like distributor with an 8% EBITDA margin that has already survived a QoE. (Coastal's own claimed 8.1% drops to about 6% once other income is stripped out, see lesson 3E.) The PE thesis: professional procurement, repricing with cost pass-through, route optimization. Revenue grows slowly but margin expands ~300 bps, the top of what a thin-margin, pass-through industry usually gives. The equity return comes mostly from margin expansion, a better exit multiple, and deleveraging, not top-line growth.",
     companyId: "coastal-foods",
     relatedQuestions: [
       { companyId: "coastal-foods", questionId: "coastal-foods-q3" },
@@ -150,14 +158,16 @@ export const BRIDGE_SCENARIOS = [
     },
     sliderRanges: {
       revenueCAGR: { min: 0, max: 15, step: 0.5 },
-      marginExpansion: { min: 0, max: 1000, step: 25 },
+      marginExpansion: { min: 0, max: 500, step: 25 },
       multipleExpansion: { min: 0, max: 3, step: 0.25 },
       debtPaydown: { min: 0, max: 12, step: 0.5 },
     },
     exerciseTarget: {
-      moic: 8.0,
-      prompt: "The plan case delivers roughly 5x. Push it to 8x. Which lever has the most leverage?",
-      hint: "Watch the margin expansion slider. 300 bps is the plan; 500-600 bps is world-class in distribution and lifts MOIC dramatically, especially combined with a little more growth or exit multiple.",
+      moic: 5.5,
+      prompt: "The plan case delivers about 4.9x. Push it to 5.5x without assuming more than 300 bps of margin expansion, the realistic ceiling for a pass-through distributor. What closes the gap?",
+      hint: "With margin capped at 300 bps, growth has to do it: 6.5% revenue CAGR at the plan's exit multiple and paydown gets you to about 5.6x. Every extra dollar of revenue now earns the higher margin.",
+      constraints: { marginExpansion: 300 },
+      solution: { revenueCAGR: 6.5, marginExpansion: 300, multipleExpansion: 1.5, debtPaydown: 8 },
     },
   },
 
@@ -165,49 +175,51 @@ export const BRIDGE_SCENARIOS = [
   {
     id: "saas-multiple-expansion",
     label: "SaaS Multiple Expansion",
-    thesis: "Grow ARR and stickiness; let the multiple do the heavy lifting",
+    thesis: "Grow ARR and stickiness; earn a re-rating on top of the growth",
     description:
-      "Small founder-run software businesses without institutional process still change hands in the mid-single digits of EBITDA; at $45M ARR with a rule-of-40 profile, buyers pay 10x+ (or price off ARR outright). Grow the business 3x through GTM investment and NRR expansion, and the multiple re-rates with scale, stickiness, and process maturity.",
+      "A TrueNorth-sized software business bought in a negotiated deal can price at about 8x EBITDA, the bottom of the 8-12x rule-of-thumb range. At $45M of revenue with a rule-of-40 profile, buyers pay the top of that range (or price off ARR outright). Grow the business 3x through GTM investment and NRR expansion, and the multiple re-rates with scale, stickiness, and process maturity.",
     companyId: "truenorth-saas",
     relatedQuestions: [
       { companyId: "truenorth-saas", questionId: "truenorth-saas-q3" },
       { companyId: "truenorth-saas", questionId: "truenorth-saas-q6" },
     ],
     keyLesson:
-      "In SaaS, the multiple IS the return. Multiple expansion often contributes more to MOIC than EBITDA growth, a result that stuns first-time PE investors. Model it explicitly or you will underestimate every SaaS deal.",
+      "In SaaS the re-rating is a return driver in its own right: here four turns of multiple are worth $45M, about 40% of the equity gain. But growth still does the bigger share, and the re-rating only shows up if the growth does. Model both explicitly.",
     entry: {
       revenue: 15.0,
       ebitda: 3.0,
       ebitdaMargin: 20.0,
-      multiple: 5.0,
-      enterpriseValue: 15.0,
+      multiple: 8.0,
+      enterpriseValue: 24.0,
       netDebt: 2.0,
     },
     exit: {
       revenue: 45.0,
       ebitda: 11.25,
       ebitdaMargin: 25.0,
-      multiple: 10.0,
-      enterpriseValue: 112.5,
+      multiple: 12.0,
+      enterpriseValue: 135.0,
       netDebt: 0.0,
     },
     assumptions: {
-      revenueCAGR: 25.0,
+      revenueCAGR: 24.6,
       marginExpansion: 500,
-      multipleExpansion: 5.0,
+      multipleExpansion: 4.0,
       debtPaydown: 2,
       holdPeriod: 5,
     },
     sliderRanges: {
       revenueCAGR: { min: 10, max: 40, step: 1 },
       marginExpansion: { min: 0, max: 1000, step: 25 },
-      multipleExpansion: { min: 0, max: 8, step: 0.25 },
+      multipleExpansion: { min: 0, max: 6, step: 0.25 },
       debtPaydown: { min: 0, max: 2, step: 0.25 },
     },
     exerciseTarget: {
-      moic: 10.0,
-      prompt: "The plan case already delivers ~8.7x. Push to 10x without taking multiple expansion beyond the plan's 5 turns. Can fundamentals alone close the gap?",
-      hint: "SaaS rewards margin discipline. Push margin toward 28% and revenue CAGR toward 30% and the MOIC is there without touching the exit multiple.",
+      moic: 7.5,
+      prompt: "The plan case delivers about 6.1x. Push to 7.5x without taking multiple expansion beyond the plan's 4 turns. Can fundamentals alone close the gap?",
+      hint: "SaaS rewards margin discipline. Push margin expansion to +700 bps (27%) and revenue CAGR to 28% and you get to about 7.6x without touching the exit multiple.",
+      constraints: { multipleExpansion: 4 },
+      solution: { revenueCAGR: 28, marginExpansion: 700, multipleExpansion: 4.0, debtPaydown: 2 },
     },
   },
 
@@ -217,14 +229,14 @@ export const BRIDGE_SCENARIOS = [
     label: "Cash Cow (Debt Paydown Play)",
     thesis: "Buy a mature, slow-growing cash flow with heavy leverage; pay it down",
     description:
-      "The classic 1980s LBO. Buy at 5x EBITDA with 3.5x of debt and 1.5x of equity. Growth is almost flat. The business throws off cash year after year, which goes to debt service. Equity grows mechanically as debt falls. No heroics, just patience and a sturdy P&L.",
+      "The classic 1980s LBO. Buy at 5x EBITDA with 3.5x of debt and 1.5x of equity. Growth is almost flat. The business throws off cash year after year, which goes to debt service. The limit is what the business earns: on ~$4.5M of average EBITDA, interest near 9%, taxes, and ~$1.5M of maintenance capex leave a bit over $1M a year, so the plan retires $6M over five years, not the whole $14M.",
     companyId: "apex-logistics",
     relatedQuestions: [
       { companyId: "apex-logistics", questionId: "apex-logistics-q3" },
       { companyId: "apex-logistics", questionId: "apex-logistics-q4" },
     ],
     keyLesson:
-      "Leverage is a return amplifier. A mature, unexciting business with 70% debt financing can still deliver 4x equity just by paying down the debt. This is why LBOs work on businesses that look 'boring' from a growth perspective.",
+      "Leverage is a return amplifier. A mature, unexciting business with 70% debt financing can still deliver about 3x, and debt paydown is the largest single driver. But paydown is capped by free cash flow, and at 3.5x of debt there is little room for a bad year. This is why boring, steady, low-capex cash flows make the best LBOs.",
     entry: {
       revenue: 40.0,
       ebitda: 4.0,
@@ -239,25 +251,27 @@ export const BRIDGE_SCENARIOS = [
       ebitdaMargin: 11.9,
       multiple: 5.5,
       enterpriseValue: 27.5,
-      netDebt: 2.0,
+      netDebt: 8.0,
     },
     assumptions: {
       revenueCAGR: 1.0,
       marginExpansion: 190,
       multipleExpansion: 0.5,
-      debtPaydown: 12,
+      debtPaydown: 6,
       holdPeriod: 5,
     },
     sliderRanges: {
       revenueCAGR: { min: -5, max: 10, step: 0.5 },
       marginExpansion: { min: -200, max: 400, step: 25 },
       multipleExpansion: { min: -1, max: 2, step: 0.25 },
-      debtPaydown: { min: 0, max: 14, step: 0.5 },
+      debtPaydown: { min: 0, max: 8, step: 0.5 },
     },
     exerciseTarget: {
-      moic: 5.0,
-      prompt: "This plan hits 4.25x. Get to 5x without growing the top line by more than 3% CAGR. How?",
-      hint: "Maximum debt paydown is the answer. If the business can pay off 13 of 14 debt, you are close. A little multiple expansion helps.",
+      moic: 4.0,
+      prompt: "This plan hits about 3.25x. Get to 4x without growing the top line by more than 3% CAGR or paying down more debt than the cash allows ($7M). How?",
+      hint: "Debt paydown is the base, but cash caps it. One route: 3% growth, +250 bps of margin, the plan's half turn of multiple, and $7M of paydown (the extra EBITDA funds the extra $1M) gets you to about 4.1x.",
+      constraints: { revenueCAGR: 3, debtPaydown: 7 },
+      solution: { revenueCAGR: 3, marginExpansion: 250, multipleExpansion: 0.5, debtPaydown: 7 },
     },
   },
 
@@ -305,9 +319,10 @@ export const BRIDGE_SCENARIOS = [
       debtPaydown: { min: 0, max: 6, step: 0.5 },
     },
     exerciseTarget: {
-      moic: 5.5,
-      prompt: "The plan delivers 4.5x. Push to 5.5x. What does the distressed opportunity reward most?",
-      hint: "Margin expansion and multiple re-rating are the two levers that matter. Distressed buys rarely grow the top line aggressively.",
+      moic: 5.0,
+      prompt: "The plan delivers about 4.5x. Push to 5x. What does the distressed opportunity reward most?",
+      hint: "Margin expansion and multiple re-rating are the two levers that matter; distressed buys rarely grow the top line aggressively. At the plan's growth and paydown, +550 bps of margin and +2.5x on the multiple gets you just over 5x.",
+      solution: { revenueCAGR: 3.7, marginExpansion: 550, multipleExpansion: 2.5, debtPaydown: 4 },
     },
   },
 
@@ -356,8 +371,10 @@ export const BRIDGE_SCENARIOS = [
     },
     exerciseTarget: {
       moic: 3.5,
-      prompt: "This quality business delivers 2.7x in the plan case. Can you hit 3.5x? What is the honest way to get there?",
-      hint: "You need both strong organic growth (top of the range) AND a meaningful multiple re-rating. Quality businesses do not leverage up.",
+      prompt: "This quality business delivers about 2.7x in the plan case. Can you hit 3.5x without taking multiple expansion beyond the plan's 2 turns? What is the honest way to get there?",
+      hint: "Quality businesses do not leverage up, and 9x is already a full price for a machine shop, so the honest route is growth: about 20% revenue CAGR at the plan's margin and multiple gets you to about 3.6x. In practice that means paying for new capacity.",
+      constraints: { multipleExpansion: 2 },
+      solution: { revenueCAGR: 20, marginExpansion: 240, multipleExpansion: 2.0, debtPaydown: 2 },
     },
   },
 ];

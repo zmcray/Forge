@@ -134,19 +134,36 @@ export function applyAssumptions(entry, assumptions) {
 }
 
 /**
- * Grade a user's exercise attempt.
+ * Assumptions that break the exercise's stated limits.
+ *
+ * @param {Object} userAssumptions user-adjusted assumptions
+ * @param {Object} constraints { assumptionKey: max }
+ * @returns {Array} [{ key, max, actual }], empty when every limit holds
+ */
+export function findBrokenConstraints(userAssumptions, constraints = {}) {
+  return Object.entries(constraints)
+    .filter(([key, max]) => userAssumptions[key] > max)
+    .map(([key, max]) => ({ key, max, actual: userAssumptions[key] }));
+}
+
+/**
+ * Grade a user's exercise attempt. Meeting or beating the target passes, as long
+ * as every stated constraint holds. `tolerance` only forgives a shortfall, so a
+ * result that rounds to the target counts.
  *
  * @param {Object} entry scenario entry state
  * @param {Object} userAssumptions user-adjusted assumptions
- * @param {Number} targetMoic the MOIC the user is trying to hit
- * @param {Number} tolerance acceptable ± delta (default 0.1x)
- * @returns {Object} { passed, userMoic, targetMoic, delta }
+ * @param {Number} targetMoic the MOIC the user is trying to reach
+ * @param {Number} tolerance acceptable shortfall (default 0.05x)
+ * @param {Object} constraints { assumptionKey: max }
+ * @returns {Object} { passed, userMoic, targetMoic, delta, brokenConstraints }
+ *   where delta is signed: positive means the target was beaten
  */
-export function gradeExercise(entry, userAssumptions, targetMoic, tolerance = 0.1) {
+export function gradeExercise(entry, userAssumptions, targetMoic, tolerance = 0.05, constraints = {}) {
   const userExit = applyAssumptions(entry, userAssumptions);
-  const bridge = calculateBridge(entry, userExit, userAssumptions.holdPeriod);
-  const userMoic = bridge.moic;
-  const delta = Math.abs(userMoic - targetMoic);
-  const passed = delta <= tolerance;
-  return { passed, userMoic, targetMoic, delta };
+  const { moic: userMoic } = calculateBridge(entry, userExit, userAssumptions.holdPeriod);
+  const delta = userMoic - targetMoic;
+  const brokenConstraints = findBrokenConstraints(userAssumptions, constraints);
+  const passed = delta >= -tolerance && brokenConstraints.length === 0;
+  return { passed, userMoic, targetMoic, delta, brokenConstraints };
 }
