@@ -4,6 +4,9 @@ import {
   formatPercent,
   formatMultiple,
   extractNumericValue,
+  formatExpected,
+  formatValue,
+  parseNumericInput,
   formatUnit,
   formatDelta,
   getDeltaBand,
@@ -202,6 +205,46 @@ describe("formatUnit", () => {
 
   it("returns empty string for unknown", () => {
     expect(formatUnit("bps")).toBe("");
+  });
+});
+
+describe("formatValue and formatExpected", () => {
+  it.each([
+    [-0.6, "$M", "-$0.6M"],
+    [7.25, "$M", "$7.25M"],
+    [2, "$M", "$2.0M"],
+    [8.04, "$", "$8.04"],
+    [16.9, "%", "16.9%"],
+    [5, "x", "5.0x"],
+    [51.5, "days", "51.5 days"],
+  ])("formats %s %s", (value, unit, text) => {
+    expect(formatValue(value, unit)).toBe(text);
+  });
+
+  it("formats a range once, with one unit", () => {
+    expect(formatExpected({ value: 6.65, unit: "$M", range: [5.7, 7.6] })).toBe("$5.7 to 7.6M");
+    expect(formatExpected({ value: 51.5, unit: "days" })).toBe("51.5 days");
+  });
+});
+
+describe("parseNumericInput", () => {
+  it.each([
+    ["-0.6", -0.6],
+    ["-$0.6M", -0.6],
+    ["$-0.6", -0.6],
+    ["(0.6)", -0.6],
+    ["\u22120.6", -0.6],
+    ["1,234.5", 1234.5],
+    [" 16.9 % ", 16.9],
+    ["51.5 days", 51.5],
+    [".5x", 0.5],
+    ["7.", 7],
+  ])("reads %s", (text, value) => {
+    expect(parseNumericInput(text)).toBe(value);
+  });
+
+  it.each(["", "-", "$", "abc", "5 to 7", "5-7", "1.2.3", "(5", "$250K"])("rejects %s", (text) => {
+    expect(parseNumericInput(text)).toBeNull();
   });
 });
 

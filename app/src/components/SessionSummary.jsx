@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { QUESTION_TYPES } from "../data/questionTypes";
 import { useDialog } from "../hooks/useDialog";
-import { average, averageScore, averageAbsDelta } from "../utils/scoreMath";
+import { average, averageScore, numericAccuracy } from "../utils/scoreMath";
 import ReviewPill from "./ReviewPill";
 
 export default function SessionSummary({ company, questions, elapsedMinutes, onClose }) {
@@ -11,7 +11,8 @@ export default function SessionSummary({ company, questions, elapsedMinutes, onC
   if (!questions || questions.length === 0) return null;
 
   const avgScore = averageScore(questions).toFixed(1);
-  const avgDelta = averageAbsDelta(questions)?.toFixed(1) ?? null;
+  const accuracy = numericAccuracy(questions);
+  const accuracyText = accuracy && `${accuracy.within} of ${accuracy.total} within tolerance`;
 
   const byType = {};
   for (const q of questions) {
@@ -23,7 +24,7 @@ export default function SessionSummary({ company, questions, elapsedMinutes, onC
     `Forge Practice Session -- ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`,
     `Company: ${company.name} (${company.industry})`,
     `Time: ${elapsedMinutes} min | Questions: ${questions.length} | Avg Score: ${avgScore}/5`,
-    avgDelta ? `Quantitative Accuracy: avg ${avgDelta}pp off` : null,
+    accuracyText ? `Quantitative Accuracy: ${accuracyText}` : null,
     "",
     "By Category:",
     ...Object.entries(byType).map(([type, scores]) => {
@@ -87,6 +88,13 @@ export default function SessionSummary({ company, questions, elapsedMinutes, onC
             </div>
           );
         })}
+
+        {accuracyText && (
+          <div className="flex items-center gap-2 text-sm mt-3 pt-3 border-t border-outline-variant">
+            <span className="text-on-surface-variant flex-1">Numeric answers</span>
+            <span className="font-mono font-semibold">{accuracyText}</span>
+          </div>
+        )}
 
         <div className="mt-4 text-center">
           <ReviewPill />

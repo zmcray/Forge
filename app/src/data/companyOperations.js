@@ -145,7 +145,7 @@ export const OPERATIONS_PROFILES = {
       },
       procurement: {
         feasibility: "high",
-        ebitdaImpactRange: { low: 0.12, high: 0.3 },
+        ebitdaImpactRange: { low: 0.07, high: 0.14 },
         recommendedTier: 1,
         complexityNotes:
           "Off-the-shelf spend analytics plus automated price comparison across distributor portals; 1-2% savings on $6.8M of managed spend is the realistic band.",

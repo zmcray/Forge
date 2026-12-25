@@ -77,6 +77,46 @@ export function formatUnit(unit) {
   return "";
 }
 
+const VALUE_AFFIXES = {
+  "%": ["", "%"],
+  "$M": ["$", "M"],
+  $: ["$", ""],
+  x: ["", "x"],
+  days: ["", " days"],
+};
+
+// One decimal minimum, two when they carry information: 2 -> "2.0", 7.25 -> "7.25".
+function formatDigits(value) {
+  const abs = Math.abs(value);
+  const twoPlaces = abs.toFixed(2);
+  return twoPlaces.endsWith("0") ? abs.toFixed(1) : twoPlaces;
+}
+
+/** A number with its answer-key unit: "-$0.6M", "16.9%", "51.5 days". */
+export function formatValue(value, unit) {
+  const [prefix, suffix] = VALUE_AFFIXES[unit] ?? ["", ""];
+  return `${signPrefix(value, false)}${prefix}${formatDigits(value)}${suffix}`;
+}
+
+/** The answer key as text; a range reads "$5.7 to 7.6M". */
+export function formatExpected({ value, unit, range }) {
+  if (!range) return formatValue(value, unit);
+  const [prefix, suffix] = VALUE_AFFIXES[unit] ?? ["", ""];
+  return `${prefix}${range.map(formatDigits).join(" to ")}${suffix}`;
+}
+
+/**
+ * Parse what a person types into a numeric answer box: "$7.25M", "1,234.5",
+ * "-0.6", "(0.6)", "16.9 %", "51.5 days". Null when it is not one plain number.
+ */
+export function parseNumericInput(text) {
+  const cleaned = text.trim().replace(/\u2212/g, "-").replace(/[$,\s]/g, "");
+  const match = cleaned.match(/^(\()?([+-]?)(\d+\.?\d*|\.\d+)(?:%|m|mm|x|days?)?(\))?$/i);
+  if (!match || Boolean(match[1]) !== Boolean(match[4])) return null;
+  const magnitude = parseFloat(match[3]);
+  return match[1] || match[2] === "-" ? -magnitude : magnitude;
+}
+
 export function formatDelta(userVal, modelVal, unit) {
   const delta = userVal - modelVal;
   const sign = delta >= 0 ? "+" : "-";

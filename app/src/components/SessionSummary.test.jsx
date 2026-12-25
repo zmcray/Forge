@@ -21,6 +21,18 @@ describe("SessionSummary", () => {
     expect(screen.getByText("Session Summary")).toBeInTheDocument();
   });
 
+  it("reports numeric accuracy as a count, not a blended average", () => {
+    const mixed = [
+      { type: "metric", score: 5, delta: 0, unit: "days", band: "exact" },
+      { type: "valuation", score: 1, delta: 12, unit: "$M", band: "way_off" },
+      { type: "risk", score: 3, delta: null },
+    ];
+    render(
+      <SessionSummary company={company} questions={mixed} elapsedMinutes={12} onClose={vi.fn()} />
+    );
+    expect(screen.getByText("1 of 2 within tolerance")).toBeInTheDocument();
+  });
+
   it("closes on Escape", () => {
     const onClose = vi.fn();
     render(

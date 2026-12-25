@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { useState } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import CommitInput from "./CommitInput";
@@ -64,6 +65,57 @@ describe("CommitInput - quantitative mode", () => {
       />
     );
     expect(screen.getByPlaceholderText("Enter your numeric answer...")).toBeDisabled();
+  });
+});
+
+describe("CommitInput - unit and typed formats", () => {
+  function Harness({ onNumber = () => {}, expected }) {
+    const [number, setNumber] = useState(null);
+    return (
+      <CommitInput
+        mode="quantitative"
+        disabled={false}
+        value=""
+        onChange={() => {}}
+        numericValue={number}
+        onNumericChange={(n) => { setNumber(n); onNumber(n); }}
+        expected={expected}
+      />
+    );
+  }
+
+  it("names the number and shows its unit", () => {
+    render(<Harness expected={{ value: 51.5, unit: "days", label: "Days sales outstanding" }} />);
+    expect(screen.getByLabelText("Days sales outstanding (days)")).toBeInTheDocument();
+    expect(screen.queryByText(/51\.5/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["-0.6", -0.6],
+    ["$7.25M", 7.25],
+    ["1,234.5", 1234.5],
+    ["16.9%", 16.9],
+  ])("accepts %s", (text, parsed) => {
+    const onNumber = vi.fn();
+    render(<Harness onNumber={onNumber} />);
+    const input = screen.getByLabelText("Your answer");
+    fireEvent.change(input, { target: { value: text } });
+    expect(onNumber).toHaveBeenLastCalledWith(parsed);
+    expect(input).toHaveValue(text);
+  });
+
+  it("keeps a lone minus sign while typing, without an error", () => {
+    render(<Harness />);
+    const input = screen.getByLabelText("Your answer");
+    fireEvent.change(input, { target: { value: "-" } });
+    expect(input).toHaveValue("-");
+    expect(input).toHaveAttribute("aria-invalid", "false");
+  });
+
+  it("explains input that is not one number", () => {
+    render(<Harness />);
+    fireEvent.change(screen.getByLabelText("Your answer"), { target: { value: "5 to 7" } });
+    expect(screen.getByText(/Enter one number/)).toBeInTheDocument();
   });
 });
 

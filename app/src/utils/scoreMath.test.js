@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { average, averageScore, averageAbsDelta, attemptedCompanyIds } from "./scoreMath";
+import { average, averageScore, numericAccuracy, attemptedCompanyIds } from "./scoreMath";
 
 describe("average", () => {
   it("returns null for an empty array", () => {
@@ -25,18 +25,28 @@ describe("averageScore", () => {
   });
 });
 
-describe("averageAbsDelta", () => {
-  it("returns null when no question has a delta", () => {
-    expect(averageAbsDelta([{ score: 4, delta: null }])).toBeNull();
+describe("numericAccuracy", () => {
+  it("returns null when no question was numeric", () => {
+    expect(numericAccuracy([])).toBeNull();
+    expect(numericAccuracy([{ score: 4, delta: null, band: null }])).toBeNull();
   });
 
-  it("averages absolute deltas, skipping delta == null entries", () => {
+  it("counts exact and close bands whatever the unit", () => {
     const questions = [
-      { score: 4, delta: -2 },
-      { score: 3, delta: 4 },
-      { score: 5, delta: null },
+      { delta: 0, unit: "days", band: "exact" },
+      { delta: 3, unit: "$M", band: "close" },
+      { delta: 0.4, unit: "$M", band: "way_off" },
+      { delta: null },
     ];
-    expect(averageAbsDelta(questions)).toBe(3);
+    expect(numericAccuracy(questions)).toEqual({ within: 2, total: 3 });
+  });
+
+  it("derives the band from delta and unit for entries saved before band existed", () => {
+    const questions = [
+      { delta: 4, unit: "days" },
+      { delta: 4, unit: "$M" },
+    ];
+    expect(numericAccuracy(questions)).toEqual({ within: 1, total: 2 });
   });
 });
 

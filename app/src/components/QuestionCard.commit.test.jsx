@@ -14,6 +14,7 @@ const quantQuestion = {
   q: "What is the adjusted EBITDA margin?",
   answer: "The adjusted EBITDA margin is 16.9%",
   hint: "Divide adjusted EBITDA by revenue.",
+  expected: { value: 16.9, unit: "%", label: "Adjusted EBITDA margin" },
 };
 
 const qualQuestion = {
@@ -81,9 +82,59 @@ describe("QuestionCard commit-first gating (quantitative)", () => {
     expect(score).toBe(4);
     expect(meta.delta).toBeCloseTo(15 - 16.9, 10);
     expect(meta.unit).toBe("%");
+    expect(meta.band).toBe("close");
     expect(meta.atomId).toBe("q-metric-1");
     expect(meta.atomType).toBe("company-question");
     expect(meta.feedback).toBeNull();
+  });
+});
+
+describe("QuestionCard grading from the answer key", () => {
+  const answer = (question, text) => {
+    const onScore = renderCard(question);
+    fireEvent.change(screen.getByPlaceholderText("Enter your numeric answer..."), {
+      target: { value: text },
+    });
+    fireEvent.click(revealButton());
+    return onScore;
+  };
+
+  it("grades against expected, not the first number in the prose", () => {
+    const question = {
+      ...quantQuestion,
+      answer: "A ~22.3% margin, or $7.25M of EBITDA.",
+      expected: { value: 7.25, unit: "$M", label: "Adjusted EBITDA" },
+    };
+    const onScore = answer(question, "$7.25M");
+    expect(screen.getByText(/\(Exact\)/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "5" }));
+    expect(onScore.mock.calls[0][2]).toMatchObject({ delta: 0, unit: "$M", band: "exact" });
+  });
+
+  it.each([
+    ["16.9", "Exact suggests 5."],
+    ["15.5", "Close suggests 4."],
+    ["13", "Off suggests 2."],
+    ["5", "Way Off suggests 1."],
+  ])("suggests a self-score for %s", (text, suggestion) => {
+    answer(quantQuestion, text);
+    expect(screen.getByText(suggestion)).toBeInTheDocument();
+  });
+
+  it("still allows self-scoring when a question has no key", () => {
+    const onScore = answer({ ...quantQuestion, expected: undefined }, "15");
+    expect(screen.queryByText(/suggests/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "3" }));
+    expect(onScore.mock.calls[0][2]).toMatchObject({ delta: null, unit: null, band: null });
+  });
+
+  it("keeps a typed answer when the hint opens", () => {
+    renderCard(quantQuestion);
+    fireEvent.change(screen.getByPlaceholderText("Enter your numeric answer..."), {
+      target: { value: "15.5" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Show Hint" }));
+    expect(screen.getByPlaceholderText("Enter your numeric answer...")).toHaveValue("15.5");
   });
 });
 

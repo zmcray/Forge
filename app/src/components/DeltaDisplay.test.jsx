@@ -48,5 +48,20 @@ describe("DeltaDisplay", () => {
       />
     );
     expect(screen.getByText(/Delta:/)).toBeInTheDocument();
+    expect(screen.getByText(/\+3\.1pp \(Off\)/)).toBeInTheDocument();
+  });
+
+  it("shows a range and measures from its nearest edge", () => {
+    const range = { value: 6.65, unit: "$M", range: [5.7, 7.6] };
+    const { rerender } = render(<DeltaDisplay committedNumeric={6} modelExtracted={range} />);
+    expect(screen.getByText("$5.7 to 7.6M")).toBeInTheDocument();
+    expect(screen.getByText(/\(Exact\)/)).toBeInTheDocument();
+    rerender(<DeltaDisplay committedNumeric={9.6} modelExtracted={range} />);
+    expect(screen.getByText(/\+\$2\.0M \(Way Off\)/)).toBeInTheDocument();
+  });
+
+  it("shows negative dollars with the sign first", () => {
+    render(<DeltaDisplay committedNumeric={0.9} modelExtracted={{ value: -0.6, unit: "$M" }} />);
+    expect(screen.getByText("-$0.6M")).toBeInTheDocument();
   });
 });
