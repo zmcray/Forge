@@ -67,7 +67,9 @@
 }
 
 /* Dark mode overrides */
+/* Native controls (radios, scrollbars) follow the theme. */
 .dark {
+  color-scheme: dark;
   --color-primary: #a8c7fa;
   --color-primary-container: #1a2744;
   --color-on-primary: #0e1b30;

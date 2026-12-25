@@ -78,12 +78,10 @@ Defaults, not rules. Override in Key Decisions if a project needs a different ap
 
 **Must test:** Scoring logic, data integrity, LLM eval client handler, utility functions, timer behavior.
 **Conventions:** Vitest. Colocated test files (`thing.test.js`). Integration tests for hooks, unit tests for utils.
-**Coverage:** 43 test files across components, hooks, utils, API handlers, and data integrity.
-- Components: TimerBar, DeltaDisplay, CommitInput, FinancialTable, ComparisonList, ComparisonView, LLMFeedback, NotesBlock, ConceptList, LeverCard, BridgeCalculator, PlaybookDetail, ChatDrawer (3 files), ChatMessage, ChatTriggers, LearnModuleChat, PracticeChat, IntroSequence, SmartHomeRecommendations, SoftGate
-- Hooks: useScoring (2 files), useTimer, useLearnProgress, useConceptProgress, useLeverProgress, useBridgeProgress, usePlaybookProgress, useChatContext, useChatMode, useOnboarding
-- Utils: format, scenarios, evaluateAnswer, bridgeMath, socraticPrompt
-- API: apiEvaluate, apiChat, apiGenerate (auth, validation, response shape)
-- Data: dataIntegrity (validates all company profiles), conceptCards
+**Coverage:** about 130 test files (2,000+ tests) across components, screens, hooks, utils, API handlers, and data. Cross-cutting guards worth knowing:
+- `apiNodeImport.test.js` loads every API file in plain Node. Vite and Vitest accept extensionless imports, Vercel does not.
+- `contrast.test.js` checks every text and surface token pair in both themes. `icons.test.js` checks every icon is in the shipped font.
+- `caseKeys.test.js`, `learnFinancials.test.js` and the exercise data tests recompute stated figures from `companies.js`.
 
 CI runs all tests via GitHub Actions on push/PR to main.
 
@@ -144,7 +142,7 @@ forge/
         OnboardingContext.jsx     # First-run onboarding state
       data/
         companies.js              # 9 company profiles with full financials + questions
-        questionTypes.js          # 6 question types (metric, adjustment, valuation, risk, diagnostic, thesis)
+        questionTypes.js          # 6 case skills plus the types other modules record
         learnContent.js           # Learn module content (5 sections, 25 subsections: financial statements, screening, DD + QoE, key concepts + LBO/financing, deal process)
         conceptCards.js           # Concept card content for the Learn module
         valueLevers.js            # Value creation lever content
@@ -236,6 +234,9 @@ Users must enter an answer before revealing the model answer:
 - Endpoint: `app/api/evaluate.js` (POST)
 - Model: claude-haiku-4-5 with structured JSON output
 - Returns: score (1-5), strengths[], gaps[], suggestion
+- Facts come from the server: the client sends `companyId` / `scenarioId` and `api/_lib/factSheet.js` builds the sheet. Generated companies send whitelisted figures.
+- `npm run eval` runs the labelled answers in `app/evals` against the live model. Needs `ANTHROPIC_API_KEY` and costs money. Run it after any prompt or model change.
+- Quantitative answers are graded in the browser against each question's `expected` (`utils/expectedAnswer.js`), never by parsing prose.
 - Client: `utils/evaluateAnswer.js` handles fetch, `LLMFeedback.jsx` renders results
 - Auth: all four API handlers (evaluate, chat, generate, memo) gate on `if (process.env.FORGE_AUTH_TOKEN)`; the `x-forge-token` header check is enforced only when the env var is set, in any environment (including production). When unset, endpoints are open. Client sends `VITE_FORGE_AUTH_TOKEN`, which is embedded in the public bundle: obfuscation, not auth.
 
@@ -253,7 +254,7 @@ Users must enter an answer before revealing the model answer:
 ### LLM Chat (Learn + Practice)
 - Endpoint: `app/api/chat.js` (POST). Model: claude-haiku-4-5, max 1024 tokens.
 - Streams responses as SSE (`data: {type: "delta", text}` events, terminated by `{type: "done"}`).
-- Request: `{ messages: [{role, content}], mode, params }`. Since MCR-390 the system prompt is assembled SERVER-SIDE in `api/_lib/chatPrompt.js` from mode + params (client-supplied `systemPrompt` is rejected with 400); learn-mode lesson content is resolved server-side from `subsectionId`. Validation limits: 20 messages max, 2000 chars per message, per-field caps on params (e.g. 2000-char text fields). System prompt is cached via `cache_control: ephemeral`. `src/test/socraticPrompt.test.js` soft-budgets the built prompt at 5200 chars via the longest subsection.
+- Request: `{ messages: [{role, content}], mode, params }`. Since MCR-390 the system prompt is assembled SERVER-SIDE in `api/_lib/chatPrompt.js` from mode + params (client-supplied `systemPrompt` is rejected with 400); learn-mode lesson content is resolved server-side from `subsectionId`. Validation limits: 20 messages max, 2000 chars per user message (8000 for assistant turns), per-field caps on params (e.g. 2000-char text fields). System prompt is cached via `cache_control: ephemeral`. `src/test/socraticPrompt.test.js` soft-budgets the built prompt at 5200 chars via the longest subsection.
 - Client: `ChatDrawer.jsx` renders the drawer; `useChatContext` builds company/lesson context into the system prompt; `useChatMode` toggles socratic vs direct mode.
 - Same `FORGE_AUTH_TOKEN` gate as evaluate/generate.
 
@@ -265,11 +266,14 @@ Users must enter an answer before revealing the model answer:
 
 ### Scoring & Persistence
 - All scores in `localStorage` under key `forge-data`. Backup of pre-v2 data at `forge-data-v1-backup` after first migration.
-- Schema v2: `{ version: 2, sessions: [{date, companyId, duration, questions: [{type, score, delta, unit, atomId, atomType, feedback, timestamp}]}], streak: {current, lastDate} }`
-  - `atomId` / `atomType` back-reference the specific learnable atom (`"company-question"`, `"concept"`, `"lever"`, `"bridge"`, `"playbook"`); both nullable for legacy entries
+- Schema v2: `{ version: 2, sessions: [{date, companyId, duration, questions: [{type, score, delta, unit, atomId, atomType, feedback, timestamp}]}], streak: {current, lastDate} }`. Questions may also carry `answer`, `band` and `retry`; a retry is kept but never counted.
+  - `atomId` / `atomType` back-reference the specific learnable atom (`"company-question"`, `"concept"`, `"lever"`, `"bridge"`, `"playbook"`, `"learn-exercise"`, `"quick-screen"`, the consult stages, and the three deal exercises); both nullable for legacy entries
   - `feedback: { strengths, gaps, suggestion } | null` — full LLM evaluation persisted on qualitative answers
   - `timestamp: ISO8601` — set automatically by `addScore` if not provided
 - v1 → v2 migration runs silently on first read of v1-shape data; pattern documented at `docs/solutions/patterns/localstorage-schema-migration-with-atom-tagging.md`
+- Work in progress lives in `forge-drafts` (`utils/draftStore.js`). `runStatus` there is the one rule for resuming a case, showing its debrief, or starting over.
+- AI grades run in `utils/gradeRunner.js`, outside components, so leaving a screen does not lose them. `recordOnce` / `recordAttempt` stop a second tab from scoring twice.
+- `utils/progressBackup.js` exports and imports every `forge-*` key. A new store needs a line in its `SHAPES`.
 - Streak tracks consecutive practice days
 - Weak spots (`weakSkills` in `utils/scoreMath.js`, used by Home and Progress): last five case answers average < 3, with 2+ answers. Learn, Quick Screen and Consult answers never count toward case skills
 
@@ -280,10 +284,10 @@ Users must enter an answer before revealing the model answer:
 
 ### Quick Screen Mode
 - 60-second timer per company, shuffled order
-- Go/no-go decision with reasoning, results summary at end
+- Go, depends or no-go at a stated price, with a reason. Verdicts live in `data/quickScreen.js`; results summary at end
 
 ### Navigation
-- React Router: /, /practice/:companyId, /progress, /learn, /quickfire, /lbo, /add-backs, /memo (the last three also take /:companyId)
+- React Router: /, /practice, /practice/:companyId, /progress, /learn, /learn/lesson/:subsectionId, /review, /consult, /quickfire, /lbo, /add-backs, /memo (the last three also take /:companyId)
 - AppShell: collapsible sidebar (w-64 or w-16 icons-only), mobile hamburger
 - Cmd+K / Ctrl+K search modal
 
@@ -333,6 +337,10 @@ Summit Mechanical Services (HVAC, $32.5M), Coastal Fresh Foods (food distributio
 - [2026-04-30] pattern: When extending a persisted schema, add new fields as nullable so legacy and new entries coexist in the same array. Then audit every consumer (`getWeakSpots`, `getAllScores`, dashboards, exports) for null-tolerance — a mixed-shape array is a new failure surface. (Source: MCR-103 Phase 0)
 - [2026-04-30] tooling: For bulk data edits across many similar objects (44 question objects in `companies.js` needing IDs), prefer a one-shot Node script over manual edits. Make it idempotent — early-return on entries that already have the new field — so re-running is safe and reports `Injected 0`. Saves time and eliminates drift between near-identical edits. (Source: MCR-103 Phase 0)
 - [2026-04-30] testing: Default-state shape assertions are load-bearing. The 2 pre-existing `useScoring.test.js` tests that asserted the canonical default state caught the v2 schema change immediately on first test run. Update those assertions deliberately when shape changes; never silence them. (Source: MCR-103 Phase 0)
+- [2026-12-25] process: When several agents build in parallel, spend review effort where their work meets. Each chunk passed its own tests; the worst defects (a resume button that erased the case, Learn scores raising case mastery) only existed after the merge. (Source: MCR-6516)
+- [2026-12-25] data: Any new exercise on an existing company must agree with that company's other material. Write the compatibility rule as a test (`dealBridge.test.js`), or two correct models will give a learner opposite answers. (Source: MCR-6517)
+- [2026-12-25] testing: Grade tolerances need a test against the known wrong answers, not only the right one. A rounding band wide enough for hand arithmetic also passed the classic mistakes. (Source: MCR-6517)
+- [2026-12-25] deploy: A green build does not prove a serverless function loads. Import each handler in plain Node in CI. (Source: MCR-6515)
 
 ## Do NOT
 

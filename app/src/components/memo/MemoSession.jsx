@@ -10,6 +10,7 @@ import MemoGrading from "./MemoGrading";
 import MemoResult from "./MemoResult";
 import MemoSelfScore from "./MemoSelfScore";
 import MemoSources from "./MemoSources";
+import Icon from "../practice/Icon";
 import useMemoRun from "./useMemoRun";
 
 /** One company's memo, from blank page to graded result. */
@@ -33,8 +34,8 @@ export default function MemoSession({ company }) {
   return (
     <div className="max-w-7xl">
       <header className="mb-5">
-        <Link to="/memo" className="inline-flex items-center min-h-10 text-sm font-semibold text-primary hover:underline">
-          All memos
+        <Link to="/memo" className="min-h-10 inline-flex items-center gap-1 text-sm text-on-surface-variant hover:text-on-surface">
+          <Icon name="arrow_back" /> All memos
         </Link>
         <h1 className="text-2xl font-bold font-headline text-on-surface">{company.name}: IC memo</h1>
         <p className="text-sm text-on-surface-variant mt-1 max-w-prose">{company.context}</p>

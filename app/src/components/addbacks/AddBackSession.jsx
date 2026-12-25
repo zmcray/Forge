@@ -118,8 +118,8 @@ export default function AddBackSession({ company, schedule }) {
 
   return (
     <div ref={topRef} tabIndex={-1} role="group" aria-label={`${company.name}: ${title}`} className="max-w-7xl scroll-mt-24 focus:outline-none">
-      <Link to={path} className="inline-flex items-center min-h-10 text-sm text-on-surface-variant hover:text-on-surface underline underline-offset-4">
-        All companies
+      <Link to={path} className="min-h-10 inline-flex items-center gap-1 text-sm text-on-surface-variant hover:text-on-surface">
+        <Icon name="arrow_back" /> All add-back schedules
       </Link>
       <div className="mt-1">
         <CaseHeader company={company} />
