@@ -229,7 +229,7 @@ export const BRIDGE_SCENARIOS = [
     label: "Cash Cow (Debt Paydown Play)",
     thesis: "Buy a mature, slow-growing cash flow with heavy leverage; pay it down",
     description:
-      "The classic 1980s LBO. Buy at 5x EBITDA with 3.5x of debt and 1.5x of equity. Growth is almost flat. The business throws off cash year after year, which goes to debt service. The limit is what the business earns: on ~$4.5M of average EBITDA, interest near 9%, taxes, and ~$1.5M of maintenance capex leave a bit over $1M a year, so the plan retires $6M over five years, not the whole $14M.",
+      "The classic 1980s LBO, run on a hypothetical steady operator, not Apex as it stands (see 3D). Buy at 5x EBITDA with 3.5x of debt and 1.5x of equity. Growth is almost flat. The business throws off cash year after year, which goes to debt service. The limit is what the business earns: on ~$4.5M of average EBITDA, interest near 9%, taxes, and ~$1.5M of maintenance capex leave a bit over $1M a year, so the plan retires $6M over five years, not the whole $14M.",
     companyId: "apex-logistics",
     relatedQuestions: [
       { companyId: "apex-logistics", questionId: "apex-logistics-q3" },
@@ -321,8 +321,8 @@ export const BRIDGE_SCENARIOS = [
     exerciseTarget: {
       moic: 5.0,
       prompt: "The plan delivers about 4.5x. Push to 5x. What does the distressed opportunity reward most?",
-      hint: "Margin expansion and multiple re-rating are the two levers that matter; distressed buys rarely grow the top line aggressively. At the plan's growth and paydown, +550 bps of margin and +2.5x on the multiple gets you just over 5x.",
-      solution: { revenueCAGR: 3.7, marginExpansion: 550, multipleExpansion: 2.5, debtPaydown: 4 },
+      hint: "Margin is the lever that closes the gap without asking the exit market for more. Hold the plan's 2 turns of multiple and $4M of paydown, lift revenue CAGR to 5% and margin expansion to +575 bps, and you get to about 5.06x.",
+      solution: { revenueCAGR: 5, marginExpansion: 575, multipleExpansion: 2.0, debtPaydown: 4 },
     },
   },
 
@@ -332,7 +332,7 @@ export const BRIDGE_SCENARIOS = [
     label: "Growth Equity (Minimal Leverage)",
     thesis: "High-quality asset, pay a premium, use growth equity structure",
     description:
-      "Precision CNC is a top-of-line specialty manufacturer with 32% EBITDA margins and 43% gross margins. Buying at 7x is a premium but justified by quality. Minimal debt, minimal financial engineering. The return comes from riding an excellent operator's organic growth plus a market re-rating as the business scales.",
+      "A Precision-like specialty manufacturer, but a larger shop than Precision CNC: $5M of EBITDA on $15M of revenue (33% margin). Buying at 7x is the top of the 4-7x manufacturing range, against ~5x in the Precision case, a premium only quality justifies. Minimal debt, minimal financial engineering. The return comes from riding an excellent operator's organic growth plus a market re-rating as the business scales.",
     companyId: "precision-manufacturing",
     relatedQuestions: [
       { companyId: "precision-manufacturing", questionId: "precision-manufacturing-q2" },

@@ -689,7 +689,7 @@ export const VALUE_LEVERS = [
     ],
     quantExercise: {
       prompt:
-        "Precision runs $12.8M revenue at 43% gross margin and is capacity constrained. Throughput work (setup reduction, bottleneck management) unlocks 12% more volume at the current cost base. Incremental gross profit, in $M?",
+        "Precision runs $12.8M revenue at 43% gross margin and is capacity constrained. Throughput work (setup reduction, bottleneck management) unlocks 12% more volume. Assume it earns the same 43% gross margin. Incremental gross profit, in $M?",
       expected: {
         value: 0.66,
         unit: "$M",

@@ -210,3 +210,28 @@ describe("one convention per topic", () => {
     expect(allCopy).not.toMatch(stale);
   });
 });
+
+describe("recheck figures", () => {
+  const answer = (id) =>
+    COMPANIES.flatMap((c) => c.questions).find((q) => q.id === id).answer;
+
+  it("prices Summit's 2.5x coverage at $3.20M of service and 1.249x", () => {
+    const debtService = 13.75 / 7 + 13.75 * INTEREST;
+    expect(debtService.toFixed(2)).toBe("3.20");
+    expect((4 / debtService).toFixed(3)).toBe("1.249");
+    expect(allCopy).toContain("$4.0M / $3.20M");
+    expect(allCopy).not.toContain("$3.21M");
+  });
+
+  it("values TrueNorth at 8-12x EBITDA, well under 5x ARR", () => {
+    const ebitda = truenorth.keyMetrics.adjustedEbitda;
+    expect(answer("truenorth-saas-q3")).toContain(`$${8 * ebitda}-${12 * ebitda}M`);
+    expect(Math.round(65.5 / ebitda)).toBe(22);
+  });
+
+  it("restates Coastal's exit on the QoE base", () => {
+    const uplift = coastal.revenue * 0.02;
+    const range = `$${(3 * 5).toFixed(1)}M to $${((3 + uplift) * 5).toFixed(1)}M`;
+    expect(answer("coastal-foods-q3")).toContain(range);
+  });
+});
