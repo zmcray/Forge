@@ -20,6 +20,7 @@ const SHAPES = {
   "forge-levers": (v) => isRecord(v.levers),
   "forge-playbooks": (v) => isRecord(v.playbooks),
   "forge-bridge": (v) => isRecord(v.scenarios),
+  "forge-consult": (v) => isRecord(v.companies),
   "forge-notes": () => true,
   "forge-learn-progress": (v) => Array.isArray(v.completedExercises),
   "forge-onboarding": (v) => Array.isArray(v.softGateBypasses),

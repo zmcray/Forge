@@ -3,21 +3,61 @@ import { useParams, Navigate, Link } from "react-router-dom";
 import { COMPANIES } from "../data/companies";
 import { OPERATIONS_PROFILES } from "../data/companyOperations";
 import { formatCurrency } from "../utils/format";
+import useConsultProgress, { patchConsult, restartConsult } from "../hooks/useConsultProgress";
 import DecompositionStage from "../components/consult/DecompositionStage";
 import RankingStage from "../components/consult/RankingStage";
 
+const STEPS = [
+  { id: "decompose", label: "1. Map the operations" },
+  { id: "rank", label: "2. Rank the opportunities" },
+];
+
+const TEXT_BUTTON = "text-xs uppercase tracking-widest text-on-surface-variant hover:text-on-surface py-1";
+
+function RestartControl({ companyId }) {
+  const [confirming, setConfirming] = useState(false);
+  if (!confirming) {
+    return (
+      <button onClick={() => setConfirming(true)} className={TEXT_BUTTON}>
+        Restart exercise
+      </button>
+    );
+  }
+  return (
+    <span className="flex flex-wrap items-center gap-3">
+      <span className="text-xs text-on-surface-variant">Clear this attempt? Past scores are kept.</span>
+      <button
+        autoFocus
+        onClick={() => {
+          restartConsult(companyId);
+          setConfirming(false);
+        }}
+        className={TEXT_BUTTON}
+      >
+        Yes, restart
+      </button>
+      <button onClick={() => setConfirming(false)} className={TEXT_BUTTON}>
+        Keep it
+      </button>
+    </span>
+  );
+}
+
 /**
- * The two-stage consulting exercise for one company: Stage 2A decomposition
- * (MCR-96) flows into Stage 2B opportunity ranking (MCR-97). Stage state
- * lives here; each stage owns its own commit/reveal lifecycle.
+ * The two-step consulting exercise for one company: decomposition (MCR-96)
+ * flows into opportunity ranking (MCR-97). Progress is saved per company.
  */
 export default function ConsultSession() {
   const { companyId } = useParams();
-  const [stage, setStage] = useState("decompose"); // decompose | rank
+  const record = useConsultProgress().getRecord(companyId);
 
   const company = COMPANIES.find((c) => c.id === companyId);
   const profile = OPERATIONS_PROFILES[companyId];
   if (!company || !profile) return <Navigate to="/consult" replace />;
+
+  const { stage, committed, rankScore } = record;
+  const canRank = committed || rankScore !== null;
+  const goTo = (id) => patchConsult(companyId, { stage: id });
 
   const is = company.incomeStatement;
   const latest = is.years.length - 1;
@@ -31,16 +71,16 @@ export default function ConsultSession() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <Link
-        to="/consult"
-        className="text-xs text-on-surface-variant hover:text-on-surface uppercase tracking-widest"
-      >
+      <Link to="/consult" className={TEXT_BUTTON}>
         &larr; All companies
       </Link>
       <h1 className="text-2xl font-extrabold font-headline text-on-surface mt-2 mb-1">
         {company.name}
       </h1>
-      <p className="text-sm text-on-surface-variant mb-4">{company.description}</p>
+      <p className="text-sm text-on-surface-variant mb-2">{company.description}</p>
+      <Link to={`/practice/${company.id}`} className="inline-block text-sm text-primary underline mb-4">
+        Open the {company.name} practice case
+      </Link>
 
       {/* Income-statement context strip: the cost lines the decomposition should map to */}
       <div className="flex flex-wrap gap-3 mb-6">
@@ -54,26 +94,33 @@ export default function ConsultSession() {
         ))}
       </div>
 
-      {/* Stage indicator */}
-      <div className="flex items-center gap-2 mb-4 text-[10px] uppercase tracking-widest">
-        <span className={`px-2.5 py-1 rounded-full ${stage === "decompose" ? "bg-primary text-on-primary" : "bg-secondary-container text-on-secondary-container"}`}>
-          Stage 2A: Decompose
-        </span>
-        <span className="text-on-surface-variant">&rarr;</span>
-        <span className={`px-2.5 py-1 rounded-full ${stage === "rank" ? "bg-primary text-on-primary" : "bg-surface-container-low text-on-surface-variant"}`}>
-          Stage 2B: Rank Opportunities
-        </span>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <nav aria-label="Exercise steps" className="flex flex-wrap gap-2 text-[10px] uppercase tracking-widest">
+          {STEPS.map((step) => (
+            <button
+              key={step.id}
+              onClick={() => goTo(step.id)}
+              disabled={step.id === "rank" && !canRank && stage !== "rank"}
+              aria-current={stage === step.id ? "step" : undefined}
+              className={`px-2.5 py-1.5 rounded-full uppercase tracking-widest disabled:cursor-not-allowed ${stage === step.id ? "bg-primary text-on-primary" : "bg-surface-container-high text-on-surface-variant"}`}
+            >
+              {step.label}
+            </button>
+          ))}
+        </nav>
+        {canRank && <RestartControl key={companyId} companyId={companyId} />}
       </div>
 
-      {stage === "decompose" && (
+      {stage === "decompose" ? (
         <DecompositionStage
+          key={companyId}
           company={company}
           operations={profile.operations}
-          onComplete={() => setStage("rank")}
+          onComplete={() => goTo("rank")}
         />
-      )}
-      {stage === "rank" && (
+      ) : (
         <RankingStage
+          key={companyId}
           company={company}
           operations={profile.operations}
           aiOpportunities={profile.aiOpportunities}

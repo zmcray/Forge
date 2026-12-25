@@ -1,7 +1,7 @@
 const COST_LINE_LABELS = { cogs: "COGS", sgaExpense: "SG&A" };
 
 /**
- * The realistic process map revealed after the Stage 2A commit: one MD3 card
+ * The realistic process map revealed after the decomposition commit: one MD3 card
  * per operation with headcount, cost allocation, manual sub-processes,
  * current tools, and data quality.
  */

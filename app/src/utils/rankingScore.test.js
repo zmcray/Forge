@@ -5,6 +5,10 @@ import {
   computeIdealTop3,
   scoreRanking,
   gradeRanking,
+  rankingRows,
+  explainSwaps,
+  bandScale,
+  impactMidpoint,
 } from "./rankingScore";
 import { OPERATIONS_PROFILES } from "../data/companyOperations";
 
@@ -42,6 +46,14 @@ describe("computeIdealTop3", () => {
       aa: { feasibility: "high", ebitdaImpactRange: { low: 0.1, high: 0.3 } },
     };
     expect(computeIdealTop3(tied)).toEqual(["zeta", "beta", "aa"]);
+  });
+
+  it("breaks a tie by feasibility even when float noise differs", () => {
+    const tied = {
+      lo: { feasibility: "low", ebitdaImpactRange: { low: 0.02, high: 0.08 } }, // 0.020000000000000004
+      hi: { feasibility: "high", ebitdaImpactRange: { low: 0.01, high: 0.03 } }, // 0.02
+    };
+    expect(computeIdealTop3(tied)).toEqual(["hi", "lo"]);
   });
 
   it("handles fewer than 3 opportunities", () => {
@@ -92,5 +104,59 @@ describe("gradeRanking", () => {
     expect(grade.matched).toEqual(["a", "b"]);
     expect(grade.missed).toEqual(["c"]);
     expect(grade.firstPickCorrect).toBe(true);
+  });
+});
+
+describe("reveal data", () => {
+  const opp = (feasibility, mid) => ({ feasibility, ebitdaImpactRange: { low: mid, high: mid } });
+
+  it("builds one row per ranked id", () => {
+    expect(rankingRows(["b"], OPPS)).toEqual([
+      { id: "b", rank: 1, midpoint: 0.5, feasibility: "medium", weight: 0.7, value: 0.35 },
+    ]);
+  });
+
+  it("pairs each wrong pick with a model pick the user left out", () => {
+    const swaps = explainSwaps(["a", "d", "b"], OPPS, (id) => id.toUpperCase());
+    expect(swaps).toHaveLength(1);
+    expect(swaps[0]).toMatchObject({ pickId: "d", winnerId: "c" });
+    expect(swaps[0].text).toBe(
+      "D ($0.10M weighted) lost to C ($0.32M) because a bigger $0.80M midpoint outweighs harder delivery (low vs high feasibility).",
+    );
+  });
+
+  it("names the other reasons a pick can lose", () => {
+    const base = { x: opp("high", 0.9), y: opp("high", 0.8) };
+    const reason = (winner, loser) =>
+      explainSwaps(["x", "y", "l"], { ...base, w: winner, l: loser }, (id) => id)[0].text;
+    expect(reason(opp("high", 0.5), opp("high", 0.2))).toMatch(
+      /because of its bigger \$0\.50M midpoint against \$0\.20M\.$/,
+    );
+    expect(reason(opp("high", 0.4), opp("low", 0.5))).toMatch(
+      /easier to deliver \(high vs low feasibility\)/,
+    );
+    expect(reason(opp("high", 0.07), opp("medium", 0.1))).toMatch(
+      /tie on weighted value.*higher feasibility/,
+    );
+  });
+
+  it("returns no swaps when the top 3 matches", () => {
+    expect(explainSwaps(["c", "a", "b"], OPPS, String)).toEqual([]);
+  });
+});
+
+describe("bandScale", () => {
+  it("splits the spread between smallest and largest midpoint into thirds", () => {
+    const { bandOf, edges } = bandScale([0.1, 0.2, 0.4]);
+    expect([0.1, 0.2, 0.4].map(bandOf)).toEqual([0, 1, 2]);
+    expect(edges.map((e) => e.toFixed(1))).toEqual(["0.1", "0.2", "0.3", "0.4"]);
+  });
+
+  it("never drops every live process into one column", () => {
+    for (const [companyId, { aiOpportunities }] of Object.entries(OPERATIONS_PROFILES)) {
+      const mids = Object.values(aiOpportunities).map(impactMidpoint);
+      const { bandOf } = bandScale(mids);
+      expect(new Set(mids.map(bandOf)).size, companyId).toBeGreaterThan(1);
+    }
   });
 });

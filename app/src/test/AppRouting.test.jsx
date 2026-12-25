@@ -61,7 +61,7 @@ describe("App routing", () => {
 
   it("renders the consult company list lazily at /consult", async () => {
     renderWithProviders(<App />, { route: "/consult" });
-    expect(await screen.findByText("Consulting Wedge")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Consult" })).toBeInTheDocument();
     expect(
       await screen.findByRole("heading", { name: "Summit Mechanical Services" })
     ).toBeInTheDocument();
@@ -72,12 +72,12 @@ describe("App routing", () => {
     expect(
       await screen.findByRole("heading", { name: "Summit Mechanical Services" })
     ).toBeInTheDocument();
-    expect(await screen.findByText("Stage 2A: Decompose")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "1. Map the operations" })).toBeInTheDocument();
   });
 
   it("bounces an unknown consult company id back to the consult list", async () => {
     renderWithProviders(<App />, { route: "/consult/not-a-company" });
-    expect(await screen.findByText("Consulting Wedge")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Consult" })).toBeInTheDocument();
   });
 
   it("renders quick screen mode at /quickfire", async () => {
