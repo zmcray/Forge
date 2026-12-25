@@ -93,4 +93,20 @@ describe("evaluateAnswer", () => {
     expect(headers["Content-Type"]).toBe("application/json");
     expect(headers).toHaveProperty("x-forge-token");
   });
+
+  it("forwards the company reference when there is one", async () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({}) });
+    await evaluateAnswer({
+      userAnswer: "a",
+      modelAnswer: "b",
+      questionText: "c",
+      questionType: "risk",
+      companyId: "coastal-foods",
+      scenarioId: "coastal-top-customer-leaves",
+    });
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.companyId).toBe("coastal-foods");
+    expect(body.scenarioId).toBe("coastal-top-customer-leaves");
+    expect(body).not.toHaveProperty("companyFacts");
+  });
 });

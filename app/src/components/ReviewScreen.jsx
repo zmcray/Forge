@@ -1,11 +1,14 @@
-import { useState, useCallback, useSyncExternalStore } from "react";
+import { useState, useCallback, useLayoutEffect, useSyncExternalStore } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { QUESTION_TYPES } from "../data/questionTypes";
+import useFocusOnChange from "../hooks/useFocusOnChange";
 import useReviewQueue from "../hooks/useReviewQueue";
 import { useScoringDispatch } from "../contexts/ScoringContext";
 import { resolveAtom } from "../utils/resolveAtom";
 import { clearDraft, draftStore, getDraft, openDraft } from "../utils/draftStore";
 import { buildCompanyContext } from "../utils/buildCompanyContext";
 import QuestionCard from "./QuestionCard";
+import ReviewCaseHeader from "./ReviewCaseHeader";
 
 // Again/Good/Easy self-marks map onto the 1-5 score scale so review outcomes
 // flow through the exact same addScore -> watermark -> SRS path as practice.
@@ -15,13 +18,13 @@ const SELF_MARKS = [
   { label: "Easy", score: 5, classes: "bg-tertiary-container text-on-tertiary-container" },
 ];
 
-function SelfMarkCard({ atom, resolved, onMark }) {
+function SelfMarkCard({ atom, resolved, onMark, headingRef }) {
   return (
     <div className="bg-surface-container-lowest ghost-border rounded-2xl p-6">
       <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant mb-2">
-        {resolved.kind}
+        {QUESTION_TYPES[atom.atomType]?.label ?? resolved.kind}
       </p>
-      <h3 className="text-lg font-bold text-on-surface mb-3">{resolved.title}</h3>
+      <h3 ref={headingRef} tabIndex={-1} className="text-lg font-bold text-on-surface mb-3 scroll-mt-20">{resolved.title}</h3>
       <p className="text-sm text-on-surface-variant mb-4">
         Recall what you know, then revisit the material if you need it.{" "}
         <Link to={resolved.link} className="text-primary font-medium hover:underline">
@@ -81,17 +84,23 @@ export default function ReviewScreen() {
     (a) => !reviewedIds.has(a.atomId) && resolveAtom(a.atomId, a.atomType),
   );
 
-  // Pin the question being answered so queue changes cannot swap it out.
-  if (!held && remaining[0]) {
-    const atom = remaining[0];
-    const resolved = resolveAtom(atom.atomId, atom.atomType);
-    if (resolved.kind === "company-question") {
-      openReviewDraft(atom.atomId);
-      setHeld({ atom, resolved });
-    }
-  }
+  // Pin the question being answered so queue changes cannot swap it out. Its
+  // draft has to be open before the card mounts, so the card waits for `held`.
+  const upNext = held ? null : (remaining[0] ?? null);
+  const upNextId = upNext?.atomId;
+  const upNextType = upNext?.atomType;
+  useLayoutEffect(() => {
+    if (upNextType !== "company-question") return;
+    const resolved = resolveAtom(upNextId, upNextType);
+    openReviewDraft(upNextId);
+    setHeld({ atom: { atomId: upNextId, atomType: upNextType }, resolved });
+  }, [upNextId, upNextType]);
 
-  const current = held?.atom ?? remaining[0] ?? null;
+  // Moves on each time the user finishes with an item.
+  const [turn, setTurn] = useState(0);
+  const headingRef = useFocusOnChange(turn);
+
+  const current = held?.atom ?? upNext;
   const resolved = held?.resolved ?? (current && resolveAtom(current.atomId, current.atomType));
 
   const markReviewed = useCallback((atomId) => {
@@ -109,6 +118,7 @@ export default function ReviewScreen() {
         atomType: atom.atomType,
       });
       markReviewed(atom.atomId);
+      setTurn((n) => n + 1);
     },
     [addScore, markReviewed],
   );
@@ -136,6 +146,7 @@ export default function ReviewScreen() {
     if (!reviewedIds.has(held.atom.atomId)) markReviewed(held.atom.atomId);
     clearDraft(draftKeyFor(held.atom.atomId));
     setHeld(null);
+    setTurn((n) => n + 1);
   };
 
   return (
@@ -161,26 +172,28 @@ export default function ReviewScreen() {
 
       {!current ? (
         <div className="bg-surface-container-lowest ghost-border rounded-2xl p-8 text-center">
-          <span className="material-symbols-outlined text-4xl text-primary mb-2">
+          <span aria-hidden="true" className="material-symbols-outlined text-4xl text-primary mb-2">
             task_alt
           </span>
-          <p className="text-lg font-bold text-on-surface">
+          <p ref={headingRef} tabIndex={-1} className="text-lg font-bold text-on-surface scroll-mt-20">
             {reviewedCount > 0
-              ? `Nice. ${reviewedCount} atom${reviewedCount === 1 ? "" : "s"} reviewed.`
+              ? `Nice. ${reviewedCount} item${reviewedCount === 1 ? "" : "s"} reviewed.`
               : "Nothing due for review."}
           </p>
           <p className="text-sm text-on-surface-variant mt-1">
-            Keep practicing; atoms come due as their intervals lapse.
+            Keep practicing. What you answer comes back here after a while, sooner if you found it hard.
           </p>
         </div>
-      ) : resolved.kind === "company-question" ? (
+      ) : resolved.kind === "company-question" ? held && (
         <>
+          <ReviewCaseHeader key={`${current.atomId}-case`} company={resolved.company} headingRef={headingRef} />
           <QuestionCard
             key={current.atomId}
             draftKey={draftKeyFor(current.atomId)}
             question={resolved.question}
             index={reviewedIds.has(current.atomId) ? reviewedCount - 1 : reviewedCount}
             companyContext={buildCompanyContext(resolved.company)}
+            company={resolved.company}
             onScore={handleQuestionScore}
           />
           {scored && (
@@ -195,7 +208,7 @@ export default function ReviewScreen() {
           )}
         </>
       ) : (
-        <SelfMarkCard atom={current} resolved={resolved} onMark={handleSelfMark} />
+        <SelfMarkCard key={current.atomId} atom={current} resolved={resolved} onMark={handleSelfMark} headingRef={headingRef} />
       )}
     </div>
   );

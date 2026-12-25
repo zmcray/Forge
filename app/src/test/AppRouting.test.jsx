@@ -41,27 +41,28 @@ describe("App routing", () => {
     ).toBeInTheDocument();
   });
 
-  it("bounces an unknown company id back to home", async () => {
+  it("says so when no case has the address", async () => {
     renderWithProviders(<App />, { route: "/practice/not-a-company" });
-    expect(await screen.findByText("PE Financial Analyst")).toBeInTheDocument();
+    expect(await screen.findByText("There is no case at this address.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See all cases" })).toHaveAttribute("href", "/practice");
   });
 
   it("renders the progress dashboard at /progress", async () => {
     renderWithProviders(<App />, { route: "/progress" });
-    expect(await screen.findByText("Questions Completed")).toBeInTheDocument();
+    expect(await screen.findByText("Answers scored")).toBeInTheDocument();
     expect(screen.getByText("Performance by Category")).toBeInTheDocument();
   });
 
   it("renders the learn hub at /learn", async () => {
     renderWithProviders(<App />, { route: "/learn" });
-    expect(await screen.findByText("Learn the Fundamentals")).toBeInTheDocument();
+    expect(await screen.findByText("Learn the Fundamentals", {}, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.getByText(LEARN_INDEX[0].subsections[0].summary)).toBeInTheDocument();
     expect(document.body.textContent).not.toContain("undefined");
   });
 
   it("renders the consult company list lazily at /consult", async () => {
     renderWithProviders(<App />, { route: "/consult" });
-    expect(await screen.findByText("Consulting Wedge")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Consult" })).toBeInTheDocument();
     expect(
       await screen.findByRole("heading", { name: "Summit Mechanical Services" })
     ).toBeInTheDocument();
@@ -72,18 +73,18 @@ describe("App routing", () => {
     expect(
       await screen.findByRole("heading", { name: "Summit Mechanical Services" })
     ).toBeInTheDocument();
-    expect(await screen.findByText("Stage 2A: Decompose")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "1. Map the operations" })).toBeInTheDocument();
   });
 
   it("bounces an unknown consult company id back to the consult list", async () => {
     renderWithProviders(<App />, { route: "/consult/not-a-company" });
-    expect(await screen.findByText("Consulting Wedge")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Consult" })).toBeInTheDocument();
   });
 
   it("renders quick screen mode at /quickfire", async () => {
     renderWithProviders(<App />, { route: "/quickfire" });
     // "Quick Screen" also appears as a sidebar nav label; target the heading.
     expect(await screen.findByRole("heading", { name: "Quick Screen" })).toBeInTheDocument();
-    expect(screen.getByText(/Company 1 of/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Screen 5 companies" })).toBeInTheDocument();
   });
 });

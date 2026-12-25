@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { screen, fireEvent } from "@testing-library/react";
+import { renderWithProviders as render } from "./renderWithProviders";
 import LearnExercise from "../components/learn/LearnExercise";
 import LearnSection from "../components/learn/LearnSection";
 
@@ -15,6 +16,8 @@ vi.mock("../utils/evaluateAnswer", () => ({
 }));
 
 describe("Chat Triggers", () => {
+  beforeEach(() => localStorage.clear());
+
   describe("LearnSection chat button", () => {
     it("renders chat button when onOpenChat is provided", () => {
       const subsection = {

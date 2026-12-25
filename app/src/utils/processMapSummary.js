@@ -1,6 +1,6 @@
 /**
  * Serialize a company's operations (process map) into the model-answer string
- * sent to /api/evaluate for Stage 2A decomposition grading.
+ * sent to /api/evaluate for decomposition grading.
  *
  * /api/evaluate caps every field at 5000 chars (MAX_FIELD_LENGTH); live
  * profiles serialize well under that, but the cap here is a hard guarantee so

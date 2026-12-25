@@ -1,14 +1,14 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { CONCEPT_CARDS } from "../../data/conceptCards";
 import { COMPANIES } from "../../data/companies";
 import { resolveDataPath } from "../../utils/resolveDataPath";
-import { formatDataPoint, getScoreChipClass } from "../../utils/format";
+import { formatDataPoint } from "../../utils/format";
 import useConceptProgress from "../../hooks/useConceptProgress";
 import useNotes from "../../hooks/useNotes";
-import CommitInput from "../CommitInput";
-import { LLMGrading, LLMFeedbackSkeleton } from "../LLMFeedback";
-import useLLMEvaluation from "../../hooks/useLLMEvaluation";
+import ExerciseCard from "./ExerciseCard";
+import PracticeOn from "./PracticeOn";
+import SolutionPanel from "./SolutionPanel";
 
 export default function ConceptCard() {
   const { cardId } = useParams();
@@ -17,21 +17,6 @@ export default function ConceptCard() {
   const { getNoteText, setNoteText } = useNotes();
 
   const card = CONCEPT_CARDS.find((c) => c.id === cardId);
-
-  // Practice prompt state
-  const [textAnswer, setTextAnswer] = useState("");
-  const [phase, setPhase] = useState("commit"); // commit, done
-  const [committedText, setCommittedText] = useState("");
-  // LLM state resets and inflight requests abort when cardId changes
-  const { llmResult, llmLoading, llmError, evaluate, reset: resetLLM } =
-    useLLMEvaluation({ resetKey: cardId });
-
-  // Reset practice state when navigating between cards
-  useEffect(() => {
-    setTextAnswer("");
-    setCommittedText("");
-    setPhase("commit");
-  }, [cardId]);
 
   // Mark studied on view
   useEffect(() => {
@@ -55,29 +40,6 @@ export default function ConceptCard() {
   const currentIndex = CONCEPT_CARDS.findIndex((c) => c.id === cardId);
   const prevCard = currentIndex > 0 ? CONCEPT_CARDS[currentIndex - 1] : null;
   const nextCard = currentIndex < CONCEPT_CARDS.length - 1 ? CONCEPT_CARDS[currentIndex + 1] : null;
-
-  const hasValidInput = textAnswer.trim().length >= CommitInput.MIN_QUALITATIVE_CHARS;
-
-  const handleReveal = () => {
-    setCommittedText(textAnswer);
-    setPhase("done");
-    markPracticeAttempted(cardId);
-
-    evaluate({
-      userAnswer: textAnswer,
-      modelAnswer: card.practicePrompt.modelAnswer,
-      questionText: card.practicePrompt.question,
-      questionType: card.practicePrompt.type,
-      companyContext: "",
-    });
-  };
-
-  const handleRedo = () => {
-    setTextAnswer("");
-    setCommittedText("");
-    resetLLM();
-    setPhase("commit");
-  };
 
   const noteId = `concept-${cardId}`;
   const noteText = getNoteText(noteId);
@@ -185,77 +147,23 @@ export default function ConceptCard() {
         <h3 className="text-xs font-semibold text-on-surface-variant uppercase tracking-widest mb-3">
           Practice
         </h3>
-        <div className="border border-outline-variant/30 rounded-lg overflow-hidden">
-          <div className="bg-secondary-container px-4 py-2 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-on-surface">Exercise</span>
-              {llmResult && (
-                <span
-                  className={`text-xs font-bold px-1.5 py-0.5 rounded ${getScoreChipClass(llmResult.score)}`}
-                >
-                  {llmResult.score}/5 AI
-                </span>
-              )}
-              {!llmResult && !llmLoading && phase === "done" && (
-                <span className="text-xs font-medium text-on-surface-variant uppercase tracking-wide">Reviewed</span>
-              )}
-            </div>
-            {phase === "done" && (
-              <button onClick={handleRedo} className="text-xs text-primary hover:opacity-80">
-                Try Again
-              </button>
-            )}
-          </div>
-          <div className="p-4">
-            <p className="text-on-surface font-medium mb-3">{card.practicePrompt.question}</p>
-
-            {phase === "commit" && (
-              <div>
-                <CommitInput
-                  mode="qualitative"
-                  disabled={false}
-                  value={textAnswer}
-                  onChange={setTextAnswer}
-                />
-                <div className="mt-3">
-                  <button
-                    onClick={handleReveal}
-                    disabled={!hasValidInput}
-                    className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${hasValidInput ? "bg-primary text-on-primary hover:opacity-90" : "bg-surface-container-high text-on-surface-variant cursor-not-allowed"}`}
-                  >
-                    Reveal Answer
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {phase === "done" && (
-              <div>
-                {committedText && (
-                  <div className="bg-surface-container-low border border-outline-variant/30 rounded-lg p-3 mb-3 text-sm">
-                    <span className="font-semibold text-on-surface-variant text-xs uppercase">
-                      Your Answer
-                    </span>
-                    <p className="mt-1 text-on-surface-variant">{committedText}</p>
-                  </div>
-                )}
-
-                {llmLoading && <LLMFeedbackSkeleton />}
-                {llmResult && <LLMGrading result={llmResult} />}
-                {llmError && (
-                  <p className="text-xs text-warning mb-2">{llmError?.userMessage ?? "AI grading unavailable."}</p>
-                )}
-
-                <div className="bg-secondary-container rounded-lg p-3 text-sm">
-                  <span className="font-semibold text-on-secondary-container text-xs uppercase tracking-wide">
-                    Model Answer
-                  </span>
-                  <p className="mt-1 text-on-surface">{card.practicePrompt.modelAnswer}</p>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+        <ExerciseCard
+          key={cardId}
+          atomId={cardId}
+          atomType="concept"
+          questionType={card.practicePrompt.type}
+          prompt={card.practicePrompt.question}
+          payload={(userAnswer) => ({
+            userAnswer,
+            modelAnswer: card.practicePrompt.modelAnswer,
+            questionText: card.practicePrompt.question,
+            questionType: card.practicePrompt.type,
+            companyContext: "",
+          })}
+          onAttempted={(score) => markPracticeAttempted(cardId, score)}
+        >
+          <SolutionPanel title="Model Answer">{card.practicePrompt.modelAnswer}</SolutionPanel>
+        </ExerciseCard>
       </section>
 
       {/* Notes */}
@@ -266,10 +174,13 @@ export default function ConceptCard() {
         <textarea
           value={noteText}
           onChange={(e) => setNoteText(noteId, e.target.value)}
+          aria-label="My notes"
           placeholder="Capture your key takeaways..."
           className="w-full min-h-[80px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/20 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-on-surface-variant"
         />
       </section>
+
+      <PracticeOn companyIds={card.companyExamples.map((ex) => ex.companyId)} />
 
       {/* Navigation */}
       <div className="flex justify-between pt-4 border-t border-outline-variant/30">

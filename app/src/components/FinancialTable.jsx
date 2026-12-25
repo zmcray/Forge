@@ -35,7 +35,16 @@ function formatChange(change, [before, after]) {
   return change === 0 ? "\u2014" : formatPercent(change, { signed: true });
 }
 
-export default function FinancialTable({ company, view }) {
+/** Sizes to its own container, so it reads the same in a panel, a sheet or a lesson. */
+export default function FinancialTable(props) {
+  return (
+    <div className="@container">
+      <StatementView {...props} />
+    </div>
+  );
+}
+
+function StatementView({ company, view }) {
   const income = company.incomeStatement;
   const bs = company.balanceSheet;
   const cf = company.cashFlow;
@@ -55,27 +64,27 @@ export default function FinancialTable({ company, view }) {
     ];
     const revenueChange = percentChange(income.revenue);
     return (
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+      <div>
+        <table className="w-full text-xs @md:text-sm">
           <thead>
-            <tr className="border-b-2 border-outline">
-              <th className="text-left py-2 pr-4 font-semibold text-on-surface-variant">($M)</th>
-              {income.years.map(y => <th key={y} className="text-right py-2 px-3 font-semibold text-on-surface-variant">{y}</th>)}
-              <th className="text-right py-2 px-3 font-semibold text-on-surface-variant">{"\u0394"}%</th>
+            <tr className="border-b-2 border-on-surface-variant/40">
+              <th className="text-left py-2 pr-2 font-semibold text-on-surface-variant">($M)</th>
+              {income.years.map(y => <th key={y} className="text-right py-2 pl-2 @md:px-3 font-semibold text-on-surface-variant">{y}</th>)}
+              <th className="text-right py-2 pl-2 @md:px-3 font-semibold text-on-surface-variant">{"\u0394"}%</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r, i) => {
               const change = percentChange(r.values);
               return (
-                <tr key={i} className={`${r.line ? "border-t border-outline-variant" : ""} ${r.highlight ? "bg-amber-50 dark:bg-amber-950/40" : ""}`}>
-                  <td className={`py-1.5 pr-4 ${r.indent ? "pl-4" : ""} ${r.bold ? "font-semibold" : "text-on-surface-variant"}`}>{r.label}</td>
+                <tr key={i} className={`${r.line ? "border-t border-outline-variant" : ""} ${r.highlight ? "bg-surface-container" : ""}`}>
+                  <td className={`py-1.5 pr-2 ${r.indent ? "pl-3 @md:pl-4" : ""} ${r.bold ? "font-semibold" : "text-on-surface-variant"}`}>{r.label}</td>
                   {r.values.map((v, j) => (
-                    <td key={j} className={`text-right py-1.5 px-3 font-mono ${r.bold ? "font-semibold" : ""} ${r.negative ? "text-on-surface-variant" : ""}`}>
+                    <td key={j} className={`text-right py-1.5 pl-2 @md:px-3 font-mono ${r.bold ? "font-semibold" : ""} ${r.negative ? "text-on-surface-variant" : ""}`}>
                       {r.negative ? `(${formatCurrency(v)})` : formatCurrency(v)}
                     </td>
                   ))}
-                  <td className={`text-right py-1.5 px-3 font-mono text-sm ${CHANGE_CLASSES[changeTone(r, change, revenueChange)]}`}>
+                  <td className={`text-right py-1.5 pl-2 @md:px-3 font-mono ${CHANGE_CLASSES[changeTone(r, change, revenueChange)]}`}>
                     {formatChange(change, r.values)}
                   </td>
                 </tr>
@@ -87,8 +96,8 @@ export default function FinancialTable({ company, view }) {
           Change is green when it helped margin and red when it hurt. Costs are compared with revenue growth.
         </p>
         <div className="mt-3 pt-3 border-t border-outline-variant">
-          <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wide mb-1">Reported Add-Backs</p>
-          <div className="flex gap-4 text-xs text-on-surface-variant">
+          <p className="text-xs font-semibold text-on-surface mb-1">Reported Add-Backs</p>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-on-surface-variant">
             {Object.entries(income.addBacks).map(([k, v]) => (
               <span key={k}>{formatAddBackLabel(k)}: {formatValue(v, "$M")}</span>
             ))}
@@ -104,34 +113,34 @@ export default function FinancialTable({ company, view }) {
     const totalCurrentLiab = bs.ap + bs.currentDebt + bs.accruedExpenses;
     const totalLiab = totalCurrentLiab + bs.ltDebt + bs.otherLtLiabilities;
     return (
-      <div className="grid grid-cols-2 gap-6 text-sm">
+      <div className="grid gap-6 text-sm @lg:grid-cols-2">
         <div>
-          <h4 className="font-semibold text-on-surface-variant border-b-2 border-outline pb-1 mb-2">Assets</h4>
-          <p className="text-xs text-on-surface-variant uppercase tracking-wide mb-1">Current Assets</p>
+          <h4 className="font-semibold text-on-surface-variant border-b-2 border-on-surface-variant/40 pb-1 mb-2">Assets</h4>
+          <p className="text-xs text-on-surface-variant mb-1">Current Assets</p>
           {[["Cash", bs.cash], ["Accounts Receivable", bs.ar], ["Inventory", bs.inventory], ["Other Current", bs.otherCurrentAssets]].map(([l, v]) => (
             <div key={l} className="flex justify-between py-0.5 pl-2"><span className="text-on-surface-variant">{l}</span><span className="font-mono">{formatCurrency(v)}</span></div>
           ))}
           <div className="flex justify-between py-1 font-semibold border-t border-outline-variant mt-1"><span>Total Current Assets</span><span className="font-mono">{formatCurrency(totalCurrentAssets)}</span></div>
-          <p className="text-xs text-on-surface-variant uppercase tracking-wide mb-1 mt-3">Long-Term Assets</p>
+          <p className="text-xs text-on-surface-variant mb-1 mt-3">Long-Term Assets</p>
           {[["PP&E (net)", bs.ppe], ["Goodwill", bs.goodwill], ["Other LT Assets", bs.otherLtAssets]].map(([l, v]) => (
             <div key={l} className="flex justify-between py-0.5 pl-2"><span className="text-on-surface-variant">{l}</span><span className="font-mono">{formatCurrency(v)}</span></div>
           ))}
-          <div className="flex justify-between py-1 font-bold border-t-2 border-outline mt-2 bg-amber-50 dark:bg-amber-950/40 px-1"><span>Total Assets</span><span className="font-mono">{formatCurrency(totalAssets)}</span></div>
+          <div className="flex justify-between py-1 font-bold border-t-2 border-on-surface-variant/40 mt-2 bg-surface-container px-1"><span>Total Assets</span><span className="font-mono">{formatCurrency(totalAssets)}</span></div>
         </div>
         <div>
-          <h4 className="font-semibold text-on-surface-variant border-b-2 border-outline pb-1 mb-2">Liabilities & Equity</h4>
-          <p className="text-xs text-on-surface-variant uppercase tracking-wide mb-1">Current Liabilities</p>
+          <h4 className="font-semibold text-on-surface-variant border-b-2 border-on-surface-variant/40 pb-1 mb-2">Liabilities & Equity</h4>
+          <p className="text-xs text-on-surface-variant mb-1">Current Liabilities</p>
           {[["Accounts Payable", bs.ap], ["Current Debt", bs.currentDebt], ["Accrued Expenses", bs.accruedExpenses]].map(([l, v]) => (
             <div key={l} className="flex justify-between py-0.5 pl-2"><span className="text-on-surface-variant">{l}</span><span className="font-mono">{formatCurrency(v)}</span></div>
           ))}
           <div className="flex justify-between py-1 font-semibold border-t border-outline-variant mt-1"><span>Total Current Liabilities</span><span className="font-mono">{formatCurrency(totalCurrentLiab)}</span></div>
-          <p className="text-xs text-on-surface-variant uppercase tracking-wide mb-1 mt-3">Long-Term</p>
+          <p className="text-xs text-on-surface-variant mb-1 mt-3">Long-Term</p>
           {[["Long-Term Debt", bs.ltDebt], ["Other LT Liabilities", bs.otherLtLiabilities]].map(([l, v]) => (
             <div key={l} className="flex justify-between py-0.5 pl-2"><span className="text-on-surface-variant">{l}</span><span className="font-mono">{formatCurrency(v)}</span></div>
           ))}
           <div className="flex justify-between py-1 font-semibold border-t border-outline-variant mt-1"><span>Total Liabilities</span><span className="font-mono">{formatCurrency(totalLiab)}</span></div>
           <div className="flex justify-between py-1 pl-2 mt-2"><span className="text-on-surface-variant">Shareholders' Equity</span><span className="font-mono">{formatCurrency(bs.equity)}</span></div>
-          <div className="flex justify-between py-1 font-bold border-t-2 border-outline mt-1 bg-amber-50 dark:bg-amber-950/40 px-1"><span>Total L + E</span><span className="font-mono">{formatCurrency(totalLiab + bs.equity)}</span></div>
+          <div className="flex justify-between py-1 font-bold border-t-2 border-on-surface-variant/40 mt-1 bg-surface-container px-1"><span>Total L + E</span><span className="font-mono">{formatCurrency(totalLiab + bs.equity)}</span></div>
         </div>
       </div>
     );
@@ -150,7 +159,7 @@ export default function FinancialTable({ company, view }) {
             <tr className="border-t border-outline-variant bg-tertiary-container/40"><td className="py-1.5 font-semibold">Free Cash Flow</td><td className="text-right font-mono font-semibold">{formatCurrency(cf.netIncome + cf.da + cf.changeWc + cf.capex)}</td></tr>
             <tr className="border-t border-outline-variant"><td className="py-1.5 pl-4 text-on-surface-variant">Debt Payments</td><td className="text-right font-mono text-error">{formatCurrency(cf.debtPayments)}</td></tr>
             <tr><td className="py-1.5 pl-4 text-on-surface-variant">Distributions</td><td className="text-right font-mono text-error">{formatCurrency(cf.distributions)}</td></tr>
-            <tr className="border-t-2 border-outline bg-amber-100/60 dark:bg-amber-900/30"><td className="py-1.5 font-bold">Net Cash Flow</td><td className="text-right font-mono font-bold">{formatCurrency(cf.netIncome + cf.da + cf.changeWc + cf.capex + cf.debtPayments + cf.distributions)}</td></tr>
+            <tr className="border-t-2 border-on-surface-variant/40 bg-surface-container"><td className="py-1.5 font-bold">Net Cash Flow</td><td className="text-right font-mono font-bold">{formatCurrency(cf.netIncome + cf.da + cf.changeWc + cf.capex + cf.debtPayments + cf.distributions)}</td></tr>
           </tbody>
         </table>
       </div>
@@ -183,12 +192,12 @@ export default function FinancialTable({ company, view }) {
       ]},
     ];
     return (
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid gap-x-6 gap-y-5 @md:grid-cols-2 @3xl:grid-cols-3">
         {sections.map(s => (
           <div key={s.title}>
-            <h4 className="text-xs font-semibold text-on-surface-variant uppercase tracking-wide mb-2">{s.title}</h4>
+            <h4 className="text-xs font-semibold text-on-surface mb-2">{s.title}</h4>
             {s.items.map(([l, v]) => (
-              <div key={l} className="flex justify-between py-1 text-sm border-b border-outline-variant">
+              <div key={l} className="flex justify-between gap-3 py-1.5 text-sm border-b border-outline-variant">
                 <span className="text-on-surface-variant">{l}</span>
                 <span className="font-mono font-semibold">{v}</span>
               </div>

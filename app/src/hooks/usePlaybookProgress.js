@@ -14,8 +14,12 @@ const store = createProgressStore({ storageKey: "forge-playbooks", containerKey:
 // Module-stable mutators: safe in effect deps, shared across all instances.
 const markVisited = (playbookId) =>
   store.patchRecord(playbookId, { lastVisited: new Date().toISOString() });
+// `score` is null until the answer is graded; it never erases an earlier grade.
 const markExerciseAttempted = (playbookId, score = null) =>
-  store.patchRecord(playbookId, { exerciseAttempted: true, exerciseScore: score });
+  store.patchRecord(playbookId, (existing) => ({
+    exerciseAttempted: true,
+    exerciseScore: score ?? existing.exerciseScore ?? null,
+  }));
 const setPlaybookNotes = (playbookId, text) =>
   store.patchRecord(playbookId, { notes: text, lastUpdated: new Date().toISOString() });
 const setGoldenYearGuess = (playbookId, guess) =>

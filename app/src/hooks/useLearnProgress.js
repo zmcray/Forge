@@ -22,11 +22,13 @@ const ALL_STEPS = flattenSubsections();
 const STEPS_BY_ID = new Map(ALL_STEPS.map((s) => [s.id, s]));
 
 function loadProgress() {
-  return loadJSON(STORAGE_KEY, {
-    validate: (parsed) =>
-      Array.isArray(parsed?.completedExercises) && Array.isArray(parsed?.visitedSubsections),
+  const parsed = loadJSON(STORAGE_KEY, {
+    validate: (data) =>
+      Array.isArray(data?.completedExercises) && Array.isArray(data.visitedSubsections ?? []),
     fallback: DEFAULT_STATE,
   });
+  // A record without visits still holds finished exercises: keep them.
+  return parsed.visitedSubsections ? parsed : { ...parsed, visitedSubsections: [] };
 }
 
 function saveProgress(progress) {
@@ -45,7 +47,7 @@ function exerciseIdsOf(subsection) {
 // Shared module-level store: App.jsx's copy and the Learn module's copy see the
 // same state, so the home-screen ModuleCard no longer goes stale after learn
 // activity (MCR-423).
-const store = createStore({ load: loadProgress, save: saveProgress });
+const store = createStore({ key: STORAGE_KEY, load: loadProgress, save: saveProgress });
 
 // Module-stable mutators: safe in effect deps, shared across all instances.
 const markComplete = (exerciseId) =>
@@ -103,16 +105,16 @@ export default function useLearnProgress() {
       return ALL_STEPS[ALL_STEPS.length - 1];
     };
 
-    /** Returns whether a subsection is completed, in-progress, or locked. */
+    /** Returns whether a subsection is "completed", "active" or "not-started". Nothing is locked. */
     const getStepStatus = (subsection) => {
       const exerciseIds = exerciseIdsOf(subsection);
       if (exerciseIds.length === 0) {
-        return visitedSubsections.includes(subsection.id) ? "completed" : "locked";
+        return visitedSubsections.includes(subsection.id) ? "completed" : "not-started";
       }
       const done = exerciseIds.filter((id) => completedExercises.includes(id)).length;
       if (done === exerciseIds.length) return "completed";
       if (done > 0 || visitedSubsections.includes(subsection.id)) return "active";
-      return "locked";
+      return "not-started";
     };
 
     /** Aggregate stats for the hub. */

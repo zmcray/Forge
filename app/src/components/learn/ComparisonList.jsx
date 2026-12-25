@@ -1,9 +1,12 @@
 import { useNavigate } from "react-router-dom";
 import { COMPARISONS } from "../../data/comparisons";
 import { COMPANIES } from "../../data/companies";
+import useCompareProgress from "../../hooks/useCompareProgress";
+import ItemStatus from "./ItemStatus";
 
 export default function ComparisonList() {
   const navigate = useNavigate();
+  const { getAnswer } = useCompareProgress();
 
   return (
     <div>
@@ -24,7 +27,10 @@ export default function ComparisonList() {
               onClick={() => navigate(`/learn/compare/${comp.id}`)}
               className="text-left bg-surface-container-lowest ghost-border rounded-xl p-5 hover:bg-surface-container-low transition-colors"
             >
-              <h3 className="text-base font-bold text-on-surface mb-1">{comp.title}</h3>
+              <div className="flex items-start justify-between gap-2 mb-1">
+                <h3 className="text-base font-bold text-on-surface">{comp.title}</h3>
+                <ItemStatus attempted={getAnswer(comp.id) !== null} />
+              </div>
               <p className="text-xs text-on-surface-variant mb-3">{comp.subtitle}</p>
               <div className="flex flex-wrap gap-1.5">
                 {companyNames.map((name) => (

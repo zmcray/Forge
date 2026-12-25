@@ -1,84 +1,65 @@
-import { formatCurrency, formatPercent } from "../utils/format";
+import { formatCurrency, formatDataPoint, formatPercent } from "../utils/format";
 import { DIFFICULTY_LABELS } from "../data/companies";
 
 const DIFFICULTY_STYLES = {
   1: "bg-tertiary-container text-on-tertiary-container",
   2: "bg-secondary-container text-on-secondary-container",
-  3: "bg-error-container text-on-error-container",
+  3: "bg-warning-container text-on-warning-container",
 };
 
-export default function CompanyCard({ company, completed, onSelect }) {
+const CHIP = "shrink-0 text-xs font-medium px-2 py-0.5 rounded-full";
+
+/** Difficulty until the case is started, then how far it got. */
+function StatusChip({ company, progress }) {
+  const total = company.questions.length;
+  if (progress) {
+    const answered = Math.min(progress.answered, total);
+    return (
+      <span className={`${CHIP} bg-surface-container-high text-on-surface`}>
+        {answered === total ? "Done" : `${answered} of ${total}`}, avg {progress.avg.toFixed(1)}
+      </span>
+    );
+  }
+  if (!company.difficulty) return null;
+  return <span className={`${CHIP} ${DIFFICULTY_STYLES[company.difficulty]}`}>{DIFFICULTY_LABELS[company.difficulty]}</span>;
+}
+
+/**
+ * Compact case card: the whole card is the button.
+ * `progress` is the case's entry from scoreMath.caseProgress, if any.
+ */
+export default function CompanyCard({ company, progress, onSelect }) {
+  const { keyMetrics, questions } = company;
   const metrics = [
-    { label: "Revenue", value: formatCurrency(company.revenue), positive: true },
-    { label: "EBITDA", value: formatCurrency(company.keyMetrics.adjustedEbitda), positive: true },
-    { label: "Margin", value: formatPercent(company.keyMetrics.adjustedEbitdaMargin), positive: company.keyMetrics.adjustedEbitdaMargin > 0 },
-    { label: "Growth", value: formatPercent(company.keyMetrics.revenueGrowth, { signed: true }), positive: company.keyMetrics.revenueGrowth >= 0 },
+    ["Revenue", formatCurrency(company.revenue)],
+    ["Adj. EBITDA", formatDataPoint(keyMetrics.adjustedEbitda, "keyMetrics.adjustedEbitda")],
+    ["Margin", formatPercent(keyMetrics.adjustedEbitdaMargin)],
+    ["Growth", formatPercent(keyMetrics.revenueGrowth, { signed: true })],
   ];
 
-  const traits = [company.industry];
-  if (company.keyMetrics.recurringRevenuePct) {
-    traits.push(`${company.keyMetrics.recurringRevenuePct}% recurring`);
-  }
-  if (company.keyMetrics.customerConcentration) {
-    traits.push(`Top customer ${company.keyMetrics.customerConcentration}%`);
-  }
-
   return (
-    <div
-      className="bg-surface-container-lowest rounded-xl ghost-border overflow-hidden hover:shadow-md transition-all duration-200 cursor-pointer group"
+    <button
       onClick={() => onSelect(company)}
+      className="w-full h-full text-left bg-surface-container-lowest border border-outline-variant/40 rounded-xl px-4 py-3 flex flex-col gap-2 hover:border-primary transition-colors"
     >
-      {/* Header area */}
-      <div className="bg-surface-container-low px-5 py-3 flex items-center justify-between">
-        <span className="text-[10px] uppercase tracking-widest text-on-surface-variant font-medium">{company.industry}</span>
-        <div className="flex items-center gap-1.5">
-          {company.difficulty && (
-            <span className={`text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full font-medium ${DIFFICULTY_STYLES[company.difficulty] || ""}`}>
-              {DIFFICULTY_LABELS[company.difficulty]}
-            </span>
-          )}
-          {completed && (
-            <span className="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-tertiary-fixed-dim/20 text-on-tertiary-container font-medium">
-              Completed
-            </span>
-          )}
-          <span className="text-[10px] uppercase tracking-widest text-on-surface-variant">
-            {company.questions.length} questions
-          </span>
+      <div className="flex items-start justify-between gap-3 w-full">
+        <div className="min-w-0">
+          <h4 className="text-base font-bold font-headline text-on-surface leading-snug">{company.name}</h4>
+          <p className="text-xs text-on-surface-variant mt-0.5 truncate">{questions.length} questions, {company.industry}</p>
         </div>
+        <StatusChip company={company} progress={progress} />
       </div>
 
-      {/* Body */}
-      <div className="p-5">
-        <h3 className="text-xl font-bold font-headline text-on-surface mb-0.5">{company.name}</h3>
-        <p className="text-[10px] uppercase tracking-widest text-on-surface-variant mb-4">{company.description.split('.')[0]}</p>
-
-        {/* 2x2 metrics grid */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-3 mb-4">
-          {metrics.map(m => (
-            <div key={m.label}>
-              <span className="text-[10px] uppercase tracking-widest text-on-surface-variant">{m.label}</span>
-              <p className={`text-lg font-bold font-headline ${m.label === "Growth" ? (m.positive ? "text-on-tertiary-container" : "text-error") : "text-on-surface"}`}>
-                {m.value}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* Trait chips */}
-        <div className="flex flex-wrap gap-2 mb-4">
-          {traits.map((trait, i) => (
-            <span key={i} className="text-[10px] px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-medium">
-              {trait}
-            </span>
-          ))}
-        </div>
-
-        {/* CTA button */}
-        <button className="w-full py-3 rounded-lg text-[11px] uppercase tracking-widest font-semibold bg-surface-container-low text-on-surface-variant group-hover:bg-primary group-hover:text-on-primary transition-all duration-200">
-          Open Case Study
-        </button>
-      </div>
-    </div>
+      <dl className="grid grid-cols-4 gap-2 w-full mt-auto">
+        {metrics.map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-xs text-on-surface-variant whitespace-nowrap">{label}</dt>
+            <dd className={`text-sm font-bold tabular-nums ${label === "Growth" && keyMetrics.revenueGrowth < 0 ? "text-error" : "text-on-surface"}`}>
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </button>
   );
 }

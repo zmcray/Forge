@@ -120,6 +120,13 @@ describe("isDue / overdueDays", () => {
 });
 
 describe("processScores", () => {
+  it("never schedules a Quick Screen verdict", () => {
+    const state = processScores(DEFAULT_SRS_STATE, [
+      { atomId: "quick-summit-hvac", atomType: "quick-screen", score: 1, timestamp: T0 },
+    ]);
+    expect(state).toBe(DEFAULT_SRS_STATE);
+  });
+
   const entry = (over = {}) => ({
     atomId: "summit-hvac-q1",
     atomType: "company-question",

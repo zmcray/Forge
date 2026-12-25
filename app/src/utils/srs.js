@@ -21,6 +21,10 @@ export const HISTORY_CAP = 20;
 export const WEAK_AVG_THRESHOLD = 3.5;
 export const WEAK_PRIORITY_MULTIPLIER = 2;
 
+// Scored once and never repeated: seeing the verdict gives the answer away, and
+// the Review screen has nothing to replay.
+const UNSCHEDULED_ATOM_TYPES = new Set(["quick-screen"]);
+
 const DAY_MS = 86_400_000;
 
 export const DEFAULT_SRS_STATE = { version: 1, atoms: {}, lastProcessed: null };
@@ -84,6 +88,7 @@ export function overdueDays(atom, now) {
 export function processScores(state, scores) {
   const watermark = state.lastProcessed ? Date.parse(state.lastProcessed) : -Infinity;
   const fresh = scores
+    .filter((s) => !UNSCHEDULED_ATOM_TYPES.has(s.atomType))
     .filter((s) => s.atomId != null && s.timestamp != null && Date.parse(s.timestamp) > watermark)
     .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
   if (fresh.length === 0) return state;

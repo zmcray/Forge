@@ -125,7 +125,7 @@ describe("Practice chat integration", () => {
   it("opens company-aware chat from a selected practice case", async () => {
     renderWithProviders(<App />);
 
-    fireEvent.click(screen.getByText("Summit Mechanical Services"));
+    fireEvent.click(screen.getByRole("button", { name: /^Summit Mechanical Services/ }));
     expect(await screen.findByText("Analysis Questions")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /ask ai/i }));
@@ -161,11 +161,11 @@ describe("Practice chat integration", () => {
       return Promise.reject(new Error("warmup skipped"));
     });
 
-    renderWithProviders(<App />);
+    renderWithProviders(<App />, { route: "/practice" });
 
-    fireEvent.click(screen.getByRole("button", { name: /generate random company/i }));
+    fireEvent.click(screen.getByRole("button", { name: /generate a new case/i }));
 
-    expect(await screen.findByText("Generated Cases")).toBeInTheDocument();
+    expect(await screen.findByText("Generated cases")).toBeInTheDocument();
     expect(screen.getByText("Atlas Specialty Services")).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledWith(
       "/api/generate",

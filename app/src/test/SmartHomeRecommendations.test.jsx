@@ -173,4 +173,13 @@ describe("SmartHomeRecommendations - getRecommendations", () => {
     if (nextIdx >= 0 && streakIdx >= 0) expect(nextIdx).toBeLessThan(streakIdx);
     if (streakIdx >= 0 && weakIdx >= 0) expect(streakIdx).toBeLessThan(weakIdx);
   });
+
+  it("names the weak skill and a case that asks for it", () => {
+    const sessions = [{ date: "2026-01-01", companyId: "quickfire", questions: [{ type: "quick-screen", score: 1, atomType: "quick-screen" }] }];
+    const recs = getRecommendations(
+      sessions, { current: 0, lastDate: null }, [{ type: "risk", avg: 1, count: 2 }], makeLearnProgress(),
+    );
+    expect(recs.find((r) => r.id === "weak-spots")).toMatchObject({ title: "Work on Risk Assessment", route: expect.stringMatching(/^\/practice\//) });
+    expect(recs.some((r) => r.id === "try-quickfire")).toBe(false);
+  });
 });

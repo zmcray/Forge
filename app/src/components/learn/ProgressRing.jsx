@@ -12,7 +12,7 @@ export default function ProgressRing({ size = 90, pct = 0, strokeWidth = 5, font
           r={radius}
           fill="none"
           strokeWidth={strokeWidth}
-          className="stroke-outline-variant/10"
+          className="stroke-outline-variant/50"
         />
         <circle
           cx={size / 2}

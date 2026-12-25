@@ -9,16 +9,17 @@ import {
 } from "../../utils/bridgeMath";
 import useBridgeProgress from "../../hooks/useBridgeProgress";
 import useNotes from "../../hooks/useNotes";
-import BridgeSliders from "./BridgeSliders";
-import BridgeWaterfall from "./BridgeWaterfall";
-import BridgeAttribution from "./BridgeAttribution";
+import BridgePrediction from "./BridgePrediction";
+import BridgeResults from "./BridgeResults";
+import PracticeOn from "./PracticeOn";
 import BridgeExercise from "./BridgeExercise";
 import { formatCurrency, formatPercent, formatMultiple } from "../../utils/format";
 
 export default function BridgeCalculator() {
   const { scenarioId } = useParams();
   const navigate = useNavigate();
-  const { getScenario, markStudied, markExerciseAttempted, setCustomAssumptions } = useBridgeProgress();
+  const { getScenario, markStudied, markExerciseAttempted, setCustomAssumptions, setPrediction } =
+    useBridgeProgress();
   const { getNoteText, setNoteText } = useNotes();
 
   const scenario = BRIDGE_SCENARIOS.find((s) => s.id === scenarioId);
@@ -121,6 +122,7 @@ export default function BridgeCalculator() {
     markExerciseAttempted(scenarioId, result.passed);
   };
 
+  const predicted = Boolean(getScenario(scenarioId).prediction);
   const noteId = `bridge-${scenarioId}`;
   const noteText = getNoteText(noteId);
 
@@ -176,71 +178,50 @@ export default function BridgeCalculator() {
         </div>
       </section>
 
-      {/* Sliders */}
-      <section className="mb-6">
-        <BridgeSliders
-          assumptions={userAssumptions}
-          ranges={scenario.sliderRanges}
-          onChange={handleSliderChange}
-          onReset={handleReset}
-          canReset={isDirty}
-        />
-      </section>
+      <BridgePrediction
+        scenario={scenario}
+        onPredicted={(prediction) => setPrediction(scenarioId, prediction)}
+      />
 
-      {/* Key metrics bar */}
-      <section className="mb-6">
-        <div className="bg-surface-container-low border border-outline-variant/40 rounded-lg p-4 flex items-center justify-around">
-          <BigMetric label="MOIC" value={formatMultiple(bridge.moic, { decimals: 2 })} />
-          <BigMetric
-            label="IRR"
-            value={bridge.irr != null ? formatPercent(bridge.irr * 100) : "n/a"}
+      {predicted ? (
+        <>
+          <BridgeResults
+            bridge={bridge}
+            assumptions={userAssumptions}
+            ranges={scenario.sliderRanges}
+            onChange={handleSliderChange}
+            onReset={handleReset}
+            canReset={isDirty}
           />
-          <BigMetric
-            label="Equity Gain"
-            value={formatCurrency(bridge.exitEquity - bridge.entryEquity)}
-          />
-        </div>
-      </section>
 
-      {/* Waterfall chart */}
-      <section className="mb-6">
-        <h3 className="text-xs font-semibold text-on-surface-variant uppercase tracking-widest mb-2">
-          Return Decomposition
-        </h3>
-        <BridgeWaterfall bridge={bridge} />
-      </section>
+          {/* Exercise */}
+          <section className="mb-6">
+            <h3 className="text-xs font-semibold text-on-surface-variant uppercase tracking-widest mb-3">
+              Practice
+            </h3>
+            <BridgeExercise
+              exerciseTarget={scenario.exerciseTarget}
+              userMoic={bridge.moic}
+              onCheck={handleCheckExercise}
+              lastResult={lastResult}
+            />
+          </section>
 
-      {/* Attribution table */}
-      <section className="mb-6">
-        <h3 className="text-xs font-semibold text-on-surface-variant uppercase tracking-widest mb-2">
-          Return Attribution
-        </h3>
-        <BridgeAttribution bridge={bridge} />
-      </section>
-
-      {/* Exercise */}
-      <section className="mb-6">
-        <h3 className="text-xs font-semibold text-on-surface-variant uppercase tracking-widest mb-3">
-          Practice
-        </h3>
-        <BridgeExercise
-          exerciseTarget={scenario.exerciseTarget}
-          userMoic={bridge.moic}
-          onCheck={handleCheckExercise}
-          lastResult={lastResult}
-          relatedQuestions={scenario.relatedQuestions}
-        />
-      </section>
-
-      {/* Key lesson */}
-      <section className="mb-6">
-        <h3 className="text-xs font-semibold text-on-surface-variant uppercase tracking-widest mb-2">
-          Key Lesson
-        </h3>
-        <div className="bg-tertiary-container/50 border border-on-tertiary-container/30 rounded-lg p-4">
-          <p className="text-sm text-on-surface leading-relaxed">{scenario.keyLesson}</p>
-        </div>
-      </section>
+          {/* Key lesson */}
+          <section className="mb-6">
+            <h3 className="text-xs font-semibold text-on-surface-variant uppercase tracking-widest mb-2">
+              Key Lesson
+            </h3>
+            <div className="bg-tertiary-container/50 border border-on-tertiary-container/30 rounded-lg p-4">
+              <p className="text-sm text-on-surface leading-relaxed">{scenario.keyLesson}</p>
+            </div>
+          </section>
+        </>
+      ) : (
+        <p className="mb-6 text-sm text-on-surface-variant">
+          The sliders, the return bridge and the target exercise open once you lock in a number.
+        </p>
+      )}
 
       {/* Notes */}
       <section className="mb-8">
@@ -250,10 +231,13 @@ export default function BridgeCalculator() {
         <textarea
           value={noteText}
           onChange={(e) => setNoteText(noteId, e.target.value)}
+          aria-label="My notes"
           placeholder="Capture your key takeaways..."
           className="w-full min-h-[80px] text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-3 resize-y focus:outline-none focus:border-primary/50 placeholder:text-on-surface-variant"
         />
       </section>
+
+      <PracticeOn companyIds={[scenario.companyId]} links={scenario.relatedQuestions} />
 
       {/* Navigation */}
       <div className="flex justify-between pt-4 border-t border-outline-variant/30">
@@ -279,19 +263,8 @@ export default function BridgeCalculator() {
 function Metric({ label, value }) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-widest text-on-surface-variant">{label}</div>
+      <div className="text-xs text-on-surface-variant">{label}</div>
       <div className="text-sm font-mono font-semibold text-on-surface">{value}</div>
-    </div>
-  );
-}
-
-function BigMetric({ label, value }) {
-  return (
-    <div className="text-center">
-      <div className="text-[10px] uppercase tracking-widest text-on-surface-variant mb-1">
-        {label}
-      </div>
-      <div className="text-2xl font-bold font-mono text-on-surface">{value}</div>
     </div>
   );
 }

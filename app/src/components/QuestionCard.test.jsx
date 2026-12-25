@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import QuestionCard from "./QuestionCard";
+import { evaluateAnswer } from "../utils/evaluateAnswer";
 
 vi.mock("../utils/evaluateAnswer", () => ({
   evaluateAnswer: vi.fn(() => new Promise(() => {})), // pending forever; tests don't rely on LLM result
@@ -96,4 +97,24 @@ describe("QuestionCard keyboard shortcuts", () => {
     expect(onScore).not.toHaveBeenCalled();
     expect(screen.queryByText("Model Answer")).not.toBeInTheDocument();
   });
+
+  it("tells the grader which company the answer is about", () => {
+    render(
+      <QuestionCard
+        question={qualQuestion}
+        index={0}
+        onScore={vi.fn()}
+        companyContext=""
+        company={{ id: "summit-hvac" }}
+      />
+    );
+    fireEvent.change(screen.getByPlaceholderText(/Write your analysis/), {
+      target: { value: "A".repeat(60) },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /reveal|commit|submit/i }));
+    expect(evaluateAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({ companyId: "summit-hvac" }),
+    );
+  });
 });
+

@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
   PRE_IMPORT_BACKUP_KEY, exportProgress, importProgress, parseBackup,
 } from "./progressBackup";
+import { loadProgress } from "../hooks/useLearnProgress";
 
 const scores = (atomId) =>
   JSON.stringify({ version: 2, sessions: [{ questions: [{ atomId }] }], streak: {} });
@@ -29,6 +30,7 @@ describe("parseBackup", () => {
     ["a foreign key", file({ "other-app": "x" })],
     ["a non-string value", file({ "forge-theme": 1 })],
     ["scores without sessions", file({ "forge-data": "{}" })],
+    ["lesson visits that are not a list", file({ "forge-learn-progress": '{"completedExercises":[],"visitedSubsections":3}' })],
     ["a corrupt store", file({ "forge-srs": "{" })],
   ])("rejects %s", (_, text) => {
     expect(() => parseBackup(text)).toThrow();
@@ -44,6 +46,11 @@ describe("importProgress", () => {
     expect(localStorage.getItem("forge-notes")).toBeNull();
     const backup = localStorage.getItem(PRE_IMPORT_BACKUP_KEY);
     expect(parseBackup(backup)["forge-data"]).toBe(scores("old"));
+  });
+
+  it("keeps finished exercises from a file that has no lesson visits", () => {
+    importProgress(file({ "forge-learn-progress": '{"completedExercises":["ex-1a-calc"]}' }));
+    expect(loadProgress()).toEqual({ completedExercises: ["ex-1a-calc"], visitedSubsections: [] });
   });
 
   it("changes nothing when the file is invalid", () => {

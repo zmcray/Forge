@@ -249,7 +249,7 @@ Users must enter an answer before revealing the model answer:
   - `timestamp: ISO8601` — set automatically by `addScore` if not provided
 - v1 → v2 migration runs silently on first read of v1-shape data; pattern documented at `docs/solutions/patterns/localstorage-schema-migration-with-atom-tagging.md`
 - Streak tracks consecutive practice days
-- Weak spots surface when avg score < 3.5 with 2+ attempts
+- Weak spots (`weakSkills` in `utils/scoreMath.js`, used by Home and Progress): last five case answers average < 3, with 2+ answers. Learn, Quick Screen and Consult answers never count toward case skills
 
 ### Scenario System
 - Overlay patches on base company data via `mergeScenario()`

@@ -35,10 +35,9 @@ function renderLearnModule(initialRoute = "/learn") {
   );
 }
 
-/** Enter a lesson from the hub by clicking the Start/Continue button. */
+/** Enter a lesson from the hub by following the Start/Continue link. */
 function enterLesson() {
-  // The hub shows a Start or Continue button
-  const cta = screen.getByRole("button", { name: /start|continue/i });
+  const cta = screen.getByRole("link", { name: /^(play_arrow)?(start|continue)$/i });
   fireEvent.click(cta);
 }
 

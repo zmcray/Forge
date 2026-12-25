@@ -124,4 +124,12 @@ describe("ChatMessage", () => {
     fireEvent.click(screen.getByText("Save to Notes"));
     expect(screen.getByText("Saved!")).toBeInTheDocument();
   });
+
+  it("keeps list markers, which the CSS reset removes", () => {
+    render(
+      <ChatMessage {...defaultProps} message={{ role: "assistant", content: "- one\n- two\n\n1. first" }} />
+    );
+    const body = screen.getByText("one").closest("ul").parentElement;
+    expect(body).toHaveClass("[&_ul]:list-disc", "[&_ol]:list-decimal");
+  });
 });

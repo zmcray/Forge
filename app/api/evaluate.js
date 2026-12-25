@@ -1,69 +1,36 @@
-import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
 import { rateLimitResponse } from "./_lib/rateLimit.js";
 import { getClient, readJsonObject, unauthorizedResponse } from "./_lib/anthropic.js";
+import { buildGradeRequest, validateFeedback } from "./_lib/grading.js";
 
-const VALID_TYPES = ["risk", "diagnostic", "thesis"];
+// Written answers only: concept cards also ask for worked adjustment and
+// valuation answers in prose.
+const VALID_TYPES = ["risk", "diagnostic", "thesis", "adjustment", "valuation"];
 const MAX_FIELD_LENGTH = 5000;
 // buildCompanyContext produces ~60 chars ("Name (industry, $XM revenue)");
 // 500 is generous headroom while still blocking prompt-stuffing abuse.
 const MAX_CONTEXT_LENGTH = 500;
-
-const feedbackSchema = {
-  type: "object",
-  properties: {
-    score: {
-      type: "integer",
-      minimum: 1,
-      maximum: 5,
-      description:
-        "1=way off, 2=significant gaps, 3=partial/right direction, 4=solid with minor gaps, 5=comprehensive",
-    },
-    strengths: {
-      type: "array",
-      items: { type: "string" },
-      description:
-        "Key concepts the user correctly identified or analyzed well (2-4 items)",
-    },
-    gaps: {
-      type: "array",
-      items: { type: "string" },
-      description:
-        "Important concepts missed or areas needing deeper analysis (1-3 items)",
-    },
-    suggestion: {
-      type: "string",
-      description: "One actionable sentence on what to focus on next time",
-    },
-  },
-  required: ["score", "strengths", "gaps", "suggestion"],
-  additionalProperties: false,
-};
+const MAX_ID_LENGTH = 100;
 
 export const config = { maxDuration: 30 };
 
-function validateFeedback(feedback) {
-  if (!feedback || typeof feedback !== "object" || Array.isArray(feedback)) {
-    throw new Error("Invalid feedback shape");
+const isText = (value, max) => typeof value === "string" && value.length <= max;
+
+/** The name of the first bad field, or null. */
+function invalidField(body) {
+  for (const key of ["userAnswer", "modelAnswer", "questionText"]) {
+    if (!body[key] || !isText(body[key], MAX_FIELD_LENGTH)) return key;
   }
-  if (!Number.isInteger(feedback.score) || feedback.score < 1 || feedback.score > 5) {
-    throw new Error("Invalid feedback score");
+  const { companyContext, companyId, scenarioId, companyFacts } = body;
+  if (companyContext !== undefined && !isText(companyContext, MAX_CONTEXT_LENGTH)) {
+    return "companyContext";
   }
-  if (
-    !Array.isArray(feedback.strengths) ||
-    !feedback.strengths.every((item) => typeof item === "string")
-  ) {
-    throw new Error("Invalid feedback strengths");
+  if (companyId !== undefined && !isText(companyId, MAX_ID_LENGTH)) return "companyId";
+  if (scenarioId !== undefined && !isText(scenarioId, MAX_ID_LENGTH)) return "scenarioId";
+  // Contents are whitelisted field by field when the fact sheet is built.
+  if (companyFacts !== undefined && (!companyFacts || typeof companyFacts !== "object")) {
+    return "companyFacts";
   }
-  if (
-    !Array.isArray(feedback.gaps) ||
-    !feedback.gaps.every((item) => typeof item === "string")
-  ) {
-    throw new Error("Invalid feedback gaps");
-  }
-  if (typeof feedback.suggestion !== "string") {
-    throw new Error("Invalid feedback suggestion");
-  }
-  return feedback;
+  return VALID_TYPES.includes(body.questionType) ? null : "questionType";
 }
 
 export async function POST(request) {
@@ -79,62 +46,14 @@ export async function POST(request) {
     return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { userAnswer, modelAnswer, questionText, questionType, companyContext } = body;
-
-  if (
-    !userAnswer ||
-    typeof userAnswer !== "string" ||
-    userAnswer.length > MAX_FIELD_LENGTH
-  ) {
-    return Response.json({ error: "Invalid userAnswer" }, { status: 400 });
-  }
-  if (
-    !modelAnswer ||
-    typeof modelAnswer !== "string" ||
-    modelAnswer.length > MAX_FIELD_LENGTH
-  ) {
-    return Response.json({ error: "Invalid modelAnswer" }, { status: 400 });
-  }
-  if (
-    !questionText ||
-    typeof questionText !== "string" ||
-    questionText.length > MAX_FIELD_LENGTH
-  ) {
-    return Response.json({ error: "Invalid questionText" }, { status: 400 });
-  }
-  if (
-    companyContext !== undefined &&
-    (typeof companyContext !== "string" || companyContext.length > MAX_CONTEXT_LENGTH)
-  ) {
-    return Response.json({ error: "Invalid companyContext" }, { status: 400 });
-  }
-  if (!VALID_TYPES.includes(questionType)) {
-    return Response.json({ error: "Invalid questionType" }, { status: 400 });
+  const bad = invalidField(body);
+  if (bad) {
+    return Response.json({ error: `Invalid ${bad}` }, { status: 400 });
   }
 
   try {
-    const response = await getClient().messages.parse({
-      model: "claude-haiku-4-5",
-      max_tokens: 1024,
-      system: [
-        {
-          type: "text",
-          text: "You are evaluating a PE deal analysis trainee's answer. Compare the user's answer against the model answer. Be constructive but honest. Score 1-5 where 3 means 'right direction with notable gaps' and 5 means 'comprehensive, could present this in a deal memo.'",
-        },
-      ],
-      messages: [
-        {
-          role: "user",
-          content: `Question type: ${questionType}\nCompany: ${companyContext || "N/A"}\n\nQuestion: ${questionText}\n\nModel Answer: ${modelAnswer}\n\nUser's Answer: ${userAnswer}`,
-        },
-      ],
-      output_config: {
-        format: jsonSchemaOutputFormat(feedbackSchema),
-      },
-    });
-
-    const feedback = validateFeedback(response.parsed_output);
-    return Response.json(feedback);
+    const response = await getClient().messages.parse(buildGradeRequest(body));
+    return Response.json(validateFeedback(response.parsed_output));
   } catch (err) {
     console.error("Evaluation failed:", err);
     return Response.json({ error: "Evaluation unavailable" }, { status: 502 });

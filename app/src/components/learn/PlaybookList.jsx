@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { PLAYBOOKS } from "../../data/playbooks";
 import { COMPANIES } from "../../data/companies";
 import usePlaybookProgress from "../../hooks/usePlaybookProgress";
+import ItemStatus from "./ItemStatus";
 
 export default function PlaybookList() {
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ export default function PlaybookList() {
       </p>
       {(visited > 0 || practiced > 0) && (
         <p className="text-xs text-on-surface-variant mb-6">
-          {visited}/{PLAYBOOKS.length} studied · {practiced}/{PLAYBOOKS.length} practiced
+          {visited}/{PLAYBOOKS.length} opened · {practiced}/{PLAYBOOKS.length} attempted
         </p>
       )}
 
@@ -26,8 +27,6 @@ export default function PlaybookList() {
         {PLAYBOOKS.map((playbook) => {
           const company = COMPANIES.find((c) => c.id === playbook.companyId);
           const progress = getPlaybook(playbook.id);
-          const hasVisited = !!progress.lastVisited;
-          const hasPracticed = progress.exerciseAttempted;
 
           const initiativeCount = Object.values(playbook.timeline).reduce(
             (sum, phase) => sum + phase.initiatives.length,
@@ -44,18 +43,11 @@ export default function PlaybookList() {
                 <h4 className="text-sm font-bold text-on-surface leading-tight">
                   {company?.name || playbook.companyId}
                 </h4>
-                <div className="flex gap-1 shrink-0">
-                  {hasVisited && (
-                    <span className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container">
-                      Studied
-                    </span>
-                  )}
-                  {hasPracticed && (
-                    <span className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container">
-                      Practiced
-                    </span>
-                  )}
-                </div>
+                <ItemStatus
+                  opened={Boolean(progress.lastVisited)}
+                  attempted={Boolean(progress.exerciseAttempted)}
+                  score={progress.exerciseScore}
+                />
               </div>
 
               <p className="text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">
@@ -67,7 +59,7 @@ export default function PlaybookList() {
               </p>
 
               <div className="flex flex-wrap gap-2 items-center text-[10px]">
-                <span className="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container">
+                <span className="px-1.5 py-0.5 rounded bg-secondary-container text-on-surface">
                   ${playbook.entryMetrics.revenue}M revenue
                 </span>
                 <span className="px-1.5 py-0.5 rounded bg-tertiary-container text-on-tertiary-container">

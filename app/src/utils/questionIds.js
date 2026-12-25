@@ -11,3 +11,6 @@ export function withQuestionIds(company) {
     ),
   };
 }
+
+/** Key of a question inside a case draft; falls back to its position. */
+export const questionKey = (question, index) => question.id ?? `${question.type}-${index}`;

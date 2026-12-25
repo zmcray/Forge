@@ -16,7 +16,7 @@ function saveNotes(notes) {
 
 // Shared module-level store: every useNotes instance reads and writes the same
 // state, so a stale instance can no longer clobber notes saved by another.
-const store = createStore({ load: loadNotes, save: saveNotes });
+const store = createStore({ key: STORAGE_KEY, load: loadNotes, save: saveNotes });
 
 const setNoteText = (noteId, text) =>
   store.setState((prev) => ({

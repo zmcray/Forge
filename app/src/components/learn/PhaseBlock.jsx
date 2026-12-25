@@ -1,80 +1,88 @@
+import { useId, useState } from "react";
 import InitiativeCard from "./InitiativeCard";
 
 const PHASE_META = {
   "months-1-6": {
     label: "Months 1-6",
-    tag: "Foundation & Quick Wins",
     color: "bg-primary-container text-on-primary-container",
   },
   "months-7-18": {
     label: "Months 7-18",
-    tag: "Optimize & Scale",
     color: "bg-tertiary-container text-on-tertiary-container",
   },
   "months-19-36": {
     label: "Months 19-36",
-    tag: "Scale & Exit Prep",
     color: "bg-secondary-container text-on-secondary-container",
   },
 };
 
-export default function PhaseBlock({ phaseKey, phase }) {
+function ValueStat({ label, value, accent }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-xs text-on-surface-variant">{label}</p>
+      <p className={`text-sm font-semibold break-words ${accent ? "text-primary" : "text-on-surface"}`}>
+        {value}
+      </p>
+    </div>
+  );
+}
+
+/** One phase of a playbook. The header always shows the payoff; the plan folds away. */
+export default function PhaseBlock({ phaseKey, phase, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const bodyId = useId();
   const meta = PHASE_META[phaseKey] || {
     label: phaseKey,
-    tag: "",
     color: "bg-surface-container-high text-on-surface",
   };
-
   const ev = phase.expectedValueCreation;
 
   return (
-    <section className="mb-8">
-      {/* Phase header */}
-      <div className="flex items-center gap-2 mb-3">
-        <span
-          className={`text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full font-semibold ${meta.color}`}
+    <section className="mb-4 rounded-xl border border-outline-variant/60 overflow-hidden">
+      <h3>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls={bodyId}
+          className="w-full flex items-start gap-3 p-4 text-left bg-surface-container-low hover:bg-surface-container-high transition-colors"
         >
-          {meta.label}
-        </span>
-        <h3 className="text-base font-bold text-on-surface">{phase.name}</h3>
-      </div>
+          <span className="flex-1 min-w-0">
+            <span
+              className={`inline-block text-[11px] px-2 py-0.5 mb-1 rounded-full font-semibold ${meta.color}`}
+            >
+              {meta.label}
+            </span>
+            <span className="block text-base font-bold text-on-surface">{phase.name}</span>
+            <span className="block text-xs font-normal font-body text-on-surface-variant mt-0.5">
+              {phase.initiatives.length} initiatives, EBITDA uplift by the end of the phase{" "}
+              {ev.ebitdaDollars.replace(/^\+/, "")}
+            </span>
+          </span>
+          <span aria-hidden="true" className="material-symbols-outlined text-on-surface-variant">
+            {open ? "expand_less" : "expand_more"}
+          </span>
+        </button>
+      </h3>
 
-      {/* Objective */}
-      <div className="bg-surface-container-lowest ghost-border rounded-lg p-3 mb-4">
-        <p className="text-[10px] uppercase tracking-widest text-on-surface-variant mb-1">
-          Objective
-        </p>
-        <p className="text-sm text-on-surface leading-snug">
-          {phase.objectiveStatement}
-        </p>
-      </div>
+      <div id={bodyId} hidden={!open} className="p-3 sm:p-4">
+        <p className="text-xs font-semibold text-on-surface-variant mb-1">Objective</p>
+        <p className="text-sm text-on-surface leading-snug mb-4">{phase.objectiveStatement}</p>
 
-      {/* Initiatives */}
-      <div className="space-y-3 mb-4">
-        {phase.initiatives.map((init) => (
-          <InitiativeCard key={init.id} initiative={init} />
-        ))}
-      </div>
+        <div className="space-y-3 mb-4">
+          {phase.initiatives.map((init) => (
+            <InitiativeCard key={init.id} initiative={init} />
+          ))}
+        </div>
 
-      {/* Expected Value Creation */}
-      <div className="bg-surface-container-high/50 rounded-lg p-3">
-        <p className="text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">
-          Expected Value Creation
-        </p>
-        <div className="grid grid-cols-3 gap-3 text-center">
-          <div>
-            <p className="text-xs text-on-surface-variant">Revenue</p>
-            <p className="text-sm font-semibold text-on-surface">{ev.revenue}</p>
-          </div>
-          <div>
-            <p className="text-xs text-on-surface-variant">EBITDA Margin</p>
-            <p className="text-sm font-semibold text-on-surface">
-              {ev.ebitdaMargin}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-on-surface-variant">EBITDA $</p>
-            <p className="text-sm font-semibold text-primary">{ev.ebitdaDollars}</p>
+        <div className="bg-surface-container-high/50 rounded-lg p-3">
+          <p className="text-xs font-semibold text-on-surface-variant mb-2">
+            Expected Value Creation
+          </p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <ValueStat label="Revenue" value={ev.revenue} />
+            <ValueStat label="EBITDA Margin" value={ev.ebitdaMargin} />
+            <ValueStat label="EBITDA uplift over entry" value={ev.ebitdaDollars} accent />
           </div>
         </div>
       </div>

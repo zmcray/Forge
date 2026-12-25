@@ -21,7 +21,7 @@ export default function BridgeAttribution({ bridge }) {
 
   return (
     <div className="bg-surface-container-low border border-outline-variant/40 rounded-lg p-4">
-      <div className="space-y-2">
+      <div className="space-y-3">
         {ROW_ORDER.map((key) => {
           const style = ROW_STYLES[key];
           const pct = attr[key];
@@ -32,27 +32,21 @@ export default function BridgeAttribution({ bridge }) {
           // never disagree. Entry equity is always the basis, never "negative" in this sense.
           const isNegativeContributor = key !== "entryEquity" && value < 0;
           const barColor = isNegativeContributor ? "bg-error" : style.color;
-          const dotColor = isNegativeContributor ? "bg-error" : style.color;
 
           return (
-            <div key={key} className="flex items-center gap-3">
-              <div className="flex items-center gap-2 w-40 shrink-0">
-                <span className={`w-2 h-2 rounded-full ${dotColor}`} />
+            <div key={key}>
+              <div className="flex items-baseline justify-between gap-3 mb-1">
                 <span className="text-xs text-on-surface">{style.label}</span>
+                <span className="flex items-baseline gap-2 font-mono text-xs">
+                  <span className="text-on-surface-variant">{formatCurrency(value)}</span>
+                  <span className="font-semibold text-on-surface">{formatPercent(pct)}</span>
+                </span>
               </div>
-              <div className="flex-1 bg-surface-container-lowest border border-outline-variant/30 rounded h-5 relative overflow-hidden">
+              <div className="bg-surface-container-lowest border border-outline-variant/40 rounded h-3 overflow-hidden">
                 <div
-                  className={`h-full ${barColor} opacity-60 rounded-l transition-all duration-200`}
+                  className={`h-full ${barColor} transition-all duration-200`}
                   style={{ width: `${barWidthPct}%` }}
                 />
-              </div>
-              <div className="flex items-baseline gap-2 w-32 shrink-0 justify-end">
-                <span className="text-xs text-on-surface-variant font-mono">
-                  {formatCurrency(value)}
-                </span>
-                <span className="text-xs font-semibold text-on-surface font-mono">
-                  {formatPercent(pct)}
-                </span>
               </div>
             </div>
           );

@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { VALUE_LEVERS, LEVER_CATEGORIES } from "../../data/valueLevers";
 import useLeverProgress from "../../hooks/useLeverProgress";
+import ItemStatus from "./ItemStatus";
 
 const CATEGORY_STYLES = {
   revenue: {
@@ -41,7 +42,7 @@ export default function LeverList() {
       </p>
       {(studied > 0 || practiced > 0) && (
         <p className="text-xs text-on-surface-variant mb-6">
-          {studied}/{VALUE_LEVERS.length} studied · {practiced}/{VALUE_LEVERS.length} practiced
+          {studied}/{VALUE_LEVERS.length} opened · {practiced}/{VALUE_LEVERS.length} attempted
         </p>
       )}
 
@@ -69,8 +70,6 @@ export default function LeverList() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {levers.map((lever) => {
                   const progress = getLever(lever.id);
-                  const hasStudied = !!progress.lastStudied;
-                  const hasPracticed = progress.exerciseAttempted;
 
                   return (
                     <button
@@ -82,18 +81,11 @@ export default function LeverList() {
                         <h4 className="text-sm font-bold text-on-surface leading-tight">
                           {lever.title}
                         </h4>
-                        <div className="flex gap-1 shrink-0">
-                          {hasStudied && (
-                            <span className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container">
-                              Studied
-                            </span>
-                          )}
-                          {hasPracticed && (
-                            <span className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container">
-                              Practiced
-                            </span>
-                          )}
-                        </div>
+                        <ItemStatus
+                          opened={Boolean(progress.lastStudied)}
+                          attempted={Boolean(progress.exerciseAttempted)}
+                          score={progress.exerciseScore}
+                        />
                       </div>
                       <p className="text-xs text-on-surface-variant mb-3 leading-snug line-clamp-2">
                         {lever.oneLiner}

@@ -4,7 +4,10 @@
  *
  * Shape in `forge-drafts`:
  * { version: 1, drafts: { [key]: {
- *     runId, updatedAt, order: string[] | null, elapsed: seconds,
+ *     runId, startedAt, updatedAt, order: string[] | null, elapsed: seconds,
+ *     current: string | null,   // id of the question in focus
+ *     finished: boolean,        // Finish was pressed; the debrief is showing
+ *     closed: boolean,          // debrief closed, kept only until its last grade lands
  *     results: [],              // scored answers of this run, for the summary
  *     cards: { [questionId]: { phase, text, numeric, committedText, ... } }
  * } } }
@@ -18,14 +21,20 @@ import { hasSaveFailed, loadJSON, saveJSON } from "./storage";
 
 export const DRAFTS_STORAGE_KEY = "forge-drafts";
 const MAX_DRAFTS = 20;
+/** One draft holds every Learn answer, so it is not one of MAX_DRAFTS and is never evicted. */
+export const LEARN_DRAFT_KEY = "learn";
 const DEFAULT_STATE = { version: 1, drafts: {} };
 const NO_RESULTS = [];
 
 const normalizeDraft = (draft) => ({
   runId: String(draft.runId),
+  startedAt: Number(draft.startedAt) || Number(draft.updatedAt) || 0,
   updatedAt: Number(draft.updatedAt) || 0,
   order: Array.isArray(draft.order) ? draft.order : null,
   elapsed: Number.isFinite(draft.elapsed) ? draft.elapsed : 0,
+  current: typeof draft.current === "string" ? draft.current : null,
+  finished: draft.finished === true,
+  closed: draft.closed === true,
   results: Array.isArray(draft.results) ? draft.results.filter(isRecord) : NO_RESULTS,
   cards: stripNonRecords(draft.cards),
 });
@@ -75,20 +84,38 @@ export function readStoredCard(key, runId, id) {
   return drafts[key]?.runId === runId ? (drafts[key].cards[id] ?? null) : null;
 }
 
+/** Typed or revealed work that waits on the user before it can be scored. */
+const isPending = (card) => {
+  if (card.phase === "commit" || card.phase === "hint") {
+    return Boolean(card.text?.trim()) || (card.numeric ?? null) !== null;
+  }
+  return card.phase === "reveal" && Boolean(card.needsSelfScore);
+};
+/** Submitted, with no AI grade yet. */
+const isUngraded = (card) => card.phase === "reveal" && !card.needsSelfScore;
+const hasFirstScore = (card) => card?.phase === "scored" || Boolean(card?.retry);
+
+export const pendingCount = (draft) => Object.values(draft?.cards ?? {}).filter(isPending).length;
+export const ungradedCount = (draft) => Object.values(draft?.cards ?? {}).filter(isUngraded).length;
+
 /**
- * True when re-entering a case should start a new run, so its attempts count:
- * nothing is waiting on the user or the grader, and every question was scored
- * or the draft dates from an earlier local day.
+ * Where a run stands. Opening a case and Home's next step both read this, so
+ * they cannot disagree about whether there is work to keep.
+ * - "empty": opened, nothing answered
+ * - "open": has answers, input or a grade to wait for; opening it resumes it
+ * - "finished": Finish was pressed or every question is scored, and the debrief
+ *   is still to be closed; opening it shows the debrief
+ * - "closed": the debrief was closed and nothing is left to grade; opening the
+ *   case starts a new run
  */
-export function isSpentDraft(key, questionIds) {
-  const draft = getDraft(key);
-  if (!draft || countPendingInput(key) > 0) return false;
-  if (Object.values(draft.cards).some((card) => card.phase === "reveal")) return false;
-  const allScored = questionIds.every((id) => {
-    const card = draft.cards[id];
-    return card?.phase === "scored" || Boolean(card?.retry);
-  });
-  return allScored || new Date(draft.updatedAt).toDateString() !== new Date().toDateString();
+export function runStatus(draft) {
+  if (!draft) return "empty";
+  const cards = Object.values(draft.cards);
+  if (draft.closed) return cards.some(isUngraded) ? "finished" : "closed";
+  if (draft.finished) return "finished";
+  if (cards.some((card) => isPending(card) || isUngraded(card))) return "open";
+  if (draft.order?.length && draft.order.every((id) => hasFirstScore(draft.cards[id]))) return "finished";
+  return draft.results.length > 0 || cards.some(hasFirstScore) ? "open" : "empty";
 }
 
 export const selectResults = (key) => getDraft(key)?.results ?? NO_RESULTS;
@@ -104,6 +131,20 @@ function update(key, runId, change) {
   });
 }
 
+// What to keep when there are too many: unscored work, then scores, then the rest.
+function keepRank(draft) {
+  if (pendingCount(draft) + ungradedCount(draft) > 0) return 2;
+  return draft.results.length > 0 && !draft.closed ? 1 : 0;
+}
+
+function evict(drafts, limit) {
+  const { [LEARN_DRAFT_KEY]: learn, ...rest } = drafts;
+  const kept = Object.entries(rest)
+    .sort(([, a], [, b]) => keepRank(b) - keepRank(a) || b.updatedAt - a.updatedAt)
+    .slice(0, limit);
+  return { ...Object.fromEntries(kept), ...(learn && { [LEARN_DRAFT_KEY]: learn }) };
+}
+
 /** Return the draft for a case, starting an empty one if there is none. */
 export function openDraft(key) {
   draftStore.setState((prev) => {
@@ -112,10 +153,8 @@ export function openDraft(key) {
       runId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       updatedAt: Date.now(),
     });
-    const others = Object.entries(prev.drafts)
-      .sort(([, a], [, b]) => b.updatedAt - a.updatedAt)
-      .slice(0, MAX_DRAFTS - 1);
-    return { ...prev, drafts: { ...Object.fromEntries(others), [key]: draft } };
+    const limit = key === LEARN_DRAFT_KEY ? MAX_DRAFTS : MAX_DRAFTS - 1;
+    return { ...prev, drafts: { ...evict(prev.drafts, limit), [key]: draft } };
   });
   return getDraft(key);
 }
@@ -138,11 +177,4 @@ export function clearDraft(key) {
 }
 
 /** Typed or revealed work that has not been recorded as a score yet. */
-export function countPendingInput(key) {
-  return Object.values(getDraft(key)?.cards ?? {}).filter((card) => {
-    if (card.phase === "commit" || card.phase === "hint") {
-      return Boolean(card.text?.trim()) || (card.numeric ?? null) !== null;
-    }
-    return card.phase === "reveal" && Boolean(card.needsSelfScore);
-  }).length;
-}
+export const countPendingInput = (key) => pendingCount(getDraft(key));

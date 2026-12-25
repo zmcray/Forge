@@ -1,24 +1,34 @@
-import { STATUS_CHIP_COLORS } from "../utils/format";
+import { coveredFactors } from "./practice/debriefEntries";
+import Icon from "./practice/Icon";
 
+/**
+ * Self-check list for when no AI grade is available. A literal word match can
+ * miss a point made in other words, so unmatched factors are prompts, not errors.
+ */
 export default function KeywordFeedback({ text, keywords }) {
-  const lower = text.toLowerCase();
-  const found = keywords.filter((k) => lower.includes(k.toLowerCase()));
+  const factors = coveredFactors(text, keywords);
+  const covered = factors.filter((f) => f.covered).length;
 
   return (
-    <div className="bg-secondary-container/50 border border-outline-variant/30 rounded-lg p-3 mb-3 text-sm">
-      <p className="font-semibold text-on-secondary-container mb-1">
-        Key Factors: {found.length}/{keywords.length} identified
+    <div className="bg-surface-container-low border border-outline-variant/30 rounded-lg p-3 mb-3 text-sm">
+      <p className="font-semibold text-on-surface">Check whether you covered these</p>
+      <p className="text-xs text-on-surface-variant mt-0.5">
+        {covered}/{factors.length} identified by word match. You may have made the others in your own words.
       </p>
-      <div className="flex flex-wrap gap-1.5 mt-1">
-        {keywords.map((k) => (
-          <span
-            key={k}
-            className={`text-xs px-2 py-0.5 rounded-full ${found.includes(k) ? STATUS_CHIP_COLORS.success : STATUS_CHIP_COLORS.error}`}
-          >
-            {found.includes(k) ? "\u2713" : "\u2717"} {k}
-          </span>
+      <ul className="mt-2 grid gap-1.5">
+        {factors.map(({ factor, covered: ticked }) => (
+          <li key={factor} className="flex items-start gap-2 text-on-surface">
+            <Icon
+              name={ticked ? "check_circle" : "radio_button_unchecked"}
+              className={`leading-5! ${ticked ? "text-success" : "text-on-surface-variant"}`}
+            />
+            <span className="first-letter:uppercase min-w-0">
+              {factor}
+              {ticked && <span className="sr-only"> (found in your answer)</span>}
+            </span>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

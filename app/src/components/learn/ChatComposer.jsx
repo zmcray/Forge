@@ -17,6 +17,7 @@ export default function ChatComposer({ input, setInput, isStreaming, onSend, inp
         <div className="flex-1 relative">
           <textarea
             ref={inputRef}
+            aria-label="Your question"
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -24,7 +25,7 @@ export default function ChatComposer({ input, setInput, isStreaming, onSend, inp
             disabled={isStreaming}
             rows={1}
             maxLength={MAX_MESSAGE_LENGTH}
-            className="w-full resize-none rounded-lg border border-outline-variant/30 bg-surface-container-low px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary disabled:opacity-50"
+            className="w-full resize-none rounded-lg border border-outline-variant/30 bg-surface-container-low px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary disabled:opacity-50"
             style={{ minHeight: "36px", maxHeight: "96px" }}
             onInput={e => {
               e.target.style.height = "36px";
@@ -42,8 +43,9 @@ export default function ChatComposer({ input, setInput, isStreaming, onSend, inp
           disabled={!input.trim() || isStreaming}
           className="p-2 rounded-lg bg-primary text-on-primary hover:opacity-90 transition-opacity disabled:opacity-40 flex-shrink-0"
           title="Send"
+          aria-label="Send"
         >
-          <span className="material-symbols-outlined text-lg">send</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-lg">send</span>
         </button>
       </div>
     </div>
