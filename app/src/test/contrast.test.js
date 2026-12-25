@@ -7,8 +7,6 @@ import { describe, expect, it } from "vitest";
 
 const SRC = join(import.meta.dirname, "..");
 const AA = 4.5;
-// Components no screen imports any more.
-const UNUSED = ["JourneyView.jsx", "FocusView.jsx"];
 
 const css = readFileSync(join(SRC, "index.css"), "utf8");
 const tokensIn = (selector) => {
@@ -55,7 +53,7 @@ function sourceFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return sourceFiles(path);
-    return /\.jsx$/.test(entry.name) && !/\.test\./.test(entry.name) && !UNUSED.includes(entry.name)
+    return /\.jsx$/.test(entry.name) && !/\.test\./.test(entry.name)
       ? [path]
       : [];
   });
